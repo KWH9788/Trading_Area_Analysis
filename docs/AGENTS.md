@@ -1,0 +1,12 @@
+# 문서 안내
+
+| 분류 | 문서 |
+| --- | --- |
+| planning | [핵심 기준](planning/core-decisions.md), [분석 스토리](planning/analysis-story.md), [로드맵](planning/roadmap.md), [열린 과제](planning/open-issues.md) |
+| architecture | [시스템 구조](architecture/overview.md) |
+| api | [데이터 명세](api/data-contract.md). 서비스 API 명세는 구현 시 추가 |
+| operations | [개발 환경](operations/development.md), [팀 Git 운영](operations/team-github.md). 수집·서비스 운영 문서는 구현 시 추가 |
+| implementation | [구현 기록 템플릿](implementation/TEMPLATE.md) |
+| agent-guidelines | [공통 개발·검증 원칙](agent-guidelines/AGENTS.md), [스킬·플러그인](agent-guidelines/skills-and-plugins.md) |
+
+기존 `docs/` 바로 아래의 분석 스토리·로드맵·열린 과제는 `planning/`으로, 시스템 구조는 `architecture/overview.md`로, 데이터 명세는 `api/data-contract.md`로 이동했습니다. 내용의 초안 상태는 유지합니다.

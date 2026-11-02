@@ -1,0 +1,57 @@
+name: PR checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repository-checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - run: python scripts/check_repository.py
+      - name: Check whitespace
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "$BASE_SHA" ] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            git diff --check "$BASE_SHA" HEAD
+          else
+            git show --format= --check HEAD
+          fi
+
+  workflow-tests:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - name: Test workflow with isolated Git and mocked GitHub
+        shell: powershell
+        run: ./scripts/test-team-workflow.ps1
+
+  required-checks:
+    if: ${{ always() }}
+    needs: [repository-checks, workflow-tests]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require every check to succeed
+        env:
+          REPOSITORY_RESULT: ${{ needs.repository-checks.result }}
+          WORKFLOW_RESULT: ${{ needs.workflow-tests.result }}
+        run: |
+          test "$REPOSITORY_RESULT" = success
+          test "$WORKFLOW_RESULT" = success

@@ -1,18 +1,69 @@
 # 상권 분석 웹 대시보드
 
-예비 창업자가 서울의 후보 상권을 비교할 수 있도록 분기별 상권 통계와 현재 인구 현황을 제공하는 데이터 분석 프로젝트입니다.
+예비 창업자가 서울의 후보 상권을 비교할 수 있도록 **분기별 상권 통계와 현재 인구 현황**을 제공하는 데이터 분석 프로젝트입니다.
 
-현재 단계는 **실제 개발 시작 전 설계 및 구조 준비**입니다. 데이터 수집, 분석, 웹 서비스는 아직 구현되지 않았습니다.
+현재는 **개발 시작 전 설계 및 구조 준비 단계**입니다. 데이터 수집, 분석, 웹 서비스와 제품 기능 테스트는 아직 구현되지 않았습니다. 폴더가 있다는 사실은 해당 기능의 구현을 의미하지 않습니다.
 
 ## 프로젝트 구조
 
-- `backend/`: Spring 기반 API 및 데이터 수집 파이프라인 예정
-- `frontend/`: 지도와 비교 대시보드 예정 (기술 미정)
-- `analysis/`: 탐색적 분석, 가설 검증 및 재현 가능한 분석 코드
-- `data/`: 로컬 데이터 보관 안내 (원본 데이터는 Git에 올리지 않음)
-- `docs/`: 분석 스토리, 아키텍처, 데이터 명세 및 과제
-- `AGENTS.md`: Codex 등 에이전트를 위한 프로젝트 작업 지침
+```text
+Trading_Area_Analysis/
+├── .github/              # PR 템플릿·CI·보호 정책
+├── backend/src/           # Spring 기반 수집·조회 API 구현 예정
+├── frontend/src/          # 지도·상권 비교 화면 구현 예정
+├── analysis/
+│   ├── notebooks/        # 탐색적 분석 노트북
+│   ├── src/              # 재사용 가능한 분석 코드
+│   └── tests/            # 분석 계산 검증
+├── configs/              # 비밀값 없는 공통 설정
+├── infra/                # DB·캐시·배포 환경 설정 예정
+├── docs/
+│   ├── planning/         # 분석 스토리·핵심 기준·로드맵·열린 과제
+│   ├── architecture/     # 시스템 구성과 설계
+│   ├── api/              # 원천 데이터·서비스 API 명세
+│   ├── operations/       # 환경 준비·실행·운영 안내
+│   ├── implementation/   # 구현 및 검증 기록
+│   └── agent-guidelines/ # 공통 개발·검증 원칙
+├── scripts/              # 수집·검사·운영 보조 스크립트
+├── tests/
+│   ├── integration/      # 외부 API·DB·서비스 연동 검증
+│   └── e2e/              # 수집부터 화면까지 흐름 검증
+├── evals/                # 데이터 품질·공간 결합·분석 평가 기준
+├── data/
+│   ├── raw/              # 로컬 원본 데이터 (Git 제외)
+│   └── processed/        # 로컬 정제 데이터 (Git 제외)
+├── workspace/            # 실행 결과·차트·보고서 (Git 제외)
+├── AGENTS.md             # 프로젝트 개발 지침
+├── .python-version       # 분석용 Python 기준 버전
+└── requirements.txt      # 분석용 직접 의존성
+```
 
-실행 가능한 애플리케이션과 테스트 명령은 아직 없습니다. 개발 순서는 [로드맵](docs/roadmap.md)을 참고하세요.
+| 영역 | 책임과 안내 |
+| --- | --- |
+| [backend](backend/AGENTS.md) | 수집, 정제·저장, 조회 API |
+| [frontend](frontend/AGENTS.md) | 지도·상권 비교, 기준 시점과 데이터 상태 표시 |
+| [analysis](analysis/AGENTS.md) | 탐색적 분석, 가설 검증, 재현 가능한 분석 코드 |
+| [configs](configs/AGENTS.md) / [infra](infra/AGENTS.md) | 공통 설정과 실행 인프라 분리 |
+| [scripts](scripts/AGENTS.md) / [tests](tests/AGENTS.md) / [evals](evals/AGENTS.md) | 실행 보조, 기능 검증, 데이터·분석 품질 평가 |
+| [data](data/AGENTS.md) / [workspace](workspace/AGENTS.md) | 로컬 데이터와 생성물 분리 |
+| [docs](docs/AGENTS.md) | 기획·명세·설계·운영·구현 기록 |
 
-분석용 Python 가상환경 생성 및 실행 방법은 [analysis/README.md](analysis/README.md)를 참고하세요. Python 기준 버전과 직접 의존성은 각각 `.python-version`, `requirements.txt`에 기록합니다.
+## 개발 시작
+
+작업 지침은 [AGENTS.md](AGENTS.md), 필수 기준은 [핵심 기준](docs/planning/core-decisions.md)을 확인합니다. 다음 작업은 [로드맵](docs/planning/roadmap.md)과 [확인 과제](docs/planning/open-issues.md)를 따릅니다.
+
+분석용 Python 준비는 [개발 환경 안내](docs/operations/development.md)에 있습니다. 실행 가능한 애플리케이션과 제품 테스트 명령은 아직 없습니다. Spring Boot·Spring Batch·PostgreSQL/PostGIS·Redis는 제안 기술이며 프런트엔드와 배포 방식은 미정입니다.
+
+## 데이터와 해석
+
+분기 통계는 과거 기간의 지표이고 현재 인구는 개별 관측 시점의 현황입니다. 통계 상권과 실시간 장소도 서로 다른 공간 단위이므로 매핑 검증 전에는 결합하지 않습니다. 출처·기준 기간·관측 시각·단위·결측·한계는 결과와 함께 기록합니다.
+
+`dev-agent-local-llm`의 역할별 폴더와 문서 구성을 참고했습니다. 해당 프로젝트의 제품 요구사항과 장비·모델 조건은 승계하지 않습니다. Git 협업은 아래의 프로젝트별 활성화 조건을 따릅니다.
+
+## 팀 협업과 에이전트
+
+[공통 에이전트 지침](docs/agent-guidelines/AGENTS.md)에 구현·검증 스킬 사본과 팀원별 적용 방법을 보관합니다. [스킬·플러그인 기준](docs/agent-guidelines/skills-and-plugins.md)은 작업별 사용 조건과 연결 확인 방법을 안내합니다.
+
+[팀 Git 운영](docs/operations/team-github.md)에 작업 브랜치·PR·필수 CI·자동 병합·정리 절차가 있습니다. 비공개 GitHub 저장소에 main 보호·필수 CI 3개·squash 자동 병합·병합 후 브랜치 삭제 설정을 적용했습니다. 초기 CI 및 병합 결과는 [초기 설정 PR](https://github.com/KWH9788/Trading_Area_Analysis/pull/1)에서 확인할 수 있습니다. 제품 기능 테스트는 미구현입니다.
+
+README는 이 파일 하나로 유지합니다. 하위 영역의 역할·구현 상태·작업 규칙은 위 표의 `AGENTS.md`에 정리하고, 상세 명세와 운영 절차는 `docs/`에서 관리합니다.
