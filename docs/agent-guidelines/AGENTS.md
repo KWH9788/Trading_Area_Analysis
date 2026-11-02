@@ -26,4 +26,4 @@
 
 - [karpathy-guidelines.md](karpathy-guidelines.md): 원문의 MIT 메타데이터 보존. 출처는 [andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills/blob/main/skills/karpathy-guidelines/SKILL.md)이며 링크의 최신 내용을 동기화한 것은 아닙니다.
 - [verification-before-completion.md](verification-before-completion.md): [superpowers](https://github.com/obra/superpowers/blob/main/skills/verification-before-completion/SKILL.md) 기반 사본. [MIT 라이선스](superpowers-LICENSE.txt)를 함께 보관합니다.
-- 답변 스타일은 이 프로젝트용으로 새로 정리했으며 참고 문서의 개인 건강 상태 가정은 가져오지 않았습니다.
+- [Attention-kind](../../attention-kind.md)는 사용자 요청에 따라 2026-11-02 참고 프로젝트 `dev-agent-local-llm/attention-kind.md`의 원문 전체로 교체했습니다. 원문의 메타데이터·문구·서식을 그대로 보존하며 upstream 최신 버전을 조회한 것은 아닙니다.
