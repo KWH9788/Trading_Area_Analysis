@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   repository-checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,7 +46,7 @@ jobs:
   required-checks:
     if: ${{ always() }}
     needs: [repository-checks, workflow-tests]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Require every check to succeed
         env:
