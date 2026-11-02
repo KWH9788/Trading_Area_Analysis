@@ -15,7 +15,7 @@ Git, Python 3.10 이상(프로젝트 분석 기준은 3.13.5), Windows PowerShel
 1. 기존 변경을 보존한 작업 브랜치에서 이 구성과 검사 결과를 검토합니다. 도입 전부터 main에 있던 미커밋 변경은 버리거나 자동 커밋하지 않습니다.
 2. 워크플로 파일을 GitHub에 반영하고 PR에서 검사 이름과 실제 성공 결과를 확인합니다.
 3. 관리자는 현재 보호 설정을 조회해 [.github/main-protection.json](../../.github/main-protection.json)과 비교합니다. 기존의 더 강한 규칙·추가 필수 검사를 제거하지 않습니다. 파일은 원하는 최소 정책이며 자동 적용되지 않습니다.
-4. main에 PR 경유, 관리자 보호, 최신 main 반영, 필수 검사 3개, 강제 푸시·삭제 금지를 설정합니다. 사람 리뷰 0명은 기본 제안이며 기존 더 강한 리뷰 조건은 유지합니다.
+4. main에 PR 경유, 관리자 보호, 최신 main 반영, 필수 검사 4개, 강제 푸시·삭제 금지를 설정합니다. 사람 리뷰 0명은 기본 제안이며 기존 더 강한 리뷰 조건은 유지합니다.
 5. squash 병합과 자동 병합을 활성화합니다. 원격 작업 브랜치 자동 삭제는 선택 사항이며 Complete도 병합 증거 확인 후 처리합니다.
 6. 아래 보호 조회가 성공하고 실제 PR의 CI 결과가 확인된 뒤 협업 운영 활성화를 기록합니다. 실제 결과는 PR의 필수 검사와 MERGED 상태를 확인합니다.
 
@@ -24,7 +24,7 @@ gh repo view --json nameWithOwner,defaultBranchRef,viewerPermission
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-main-protection.ps1 -Repository KWH9788/Trading_Area_Analysis
 ```
 
-보호 검사는 일반 branch protection API를 사용합니다. 조회 권한이 없거나 ruleset만 사용하는 환경에서는 자동 병합을 진행하지 않습니다. 관리자의 확인·적절한 읽기 권한 또는 검증 코드 보완이 필요합니다. 참고 프로젝트의 전용 GitHub App·장비 설정은 이 프로젝트에 복사하지 않았습니다.
+협업자의 Publish는 branch protection API를 조회하지 않습니다. Administration: read 권한만 가진 GitHub App이 CI에서 보호 설정을 검사하고, 협업자는 자신의 Write 계정으로 현재 HEAD의 main-protection 검사 결과만 읽습니다. App 인증이 없거나 보호 설정·결과 조회가 실패하면 자동 병합을 차단합니다. ruleset만 사용하는 환경은 별도 검증 코드가 필요합니다.
 
 ## 작업 시작
 
@@ -48,7 +48,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/team-workflow.ps1 -A
 
 본문 파일은 실행 전에 저장소 밖에 UTF-8로 작성합니다. 문제·변경 결과·관련 기준·검증·한계를 기록합니다. 경로 예시의 `path/to/task-file`은 실제 작업 파일로 바꿉니다.
 
-Publish는 미선택 변경이 남으면 중단하고, 문서 검사와 협업 스크립트 검사를 실행합니다. 명시적으로 stage한 파일만 커밋한 뒤 push하고 PR을 생성 또는 갱신합니다. 서버 보호 검증 후 현재 HEAD를 지정해 squash 자동 병합을 요청합니다. 보호 조회가 실패하면 이미 만든 PR과 브랜치를 보존하고 병합 요청은 하지 않습니다. 자동 병합 예약은 병합 완료가 아닙니다.
+Publish는 미선택 변경이 남으면 중단하고, 문서 검사와 협업 스크립트 검사를 실행합니다. 명시적으로 stage한 파일만 커밋한 뒤 push하고 PR을 생성 또는 갱신합니다. 현재 HEAD의 main-protection CI 성공을 확인한 후 현재 HEAD를 지정해 squash 자동 병합을 요청합니다. 보호 CI 결과 조회가 실패하면 이미 만든 PR과 브랜치를 보존하고 병합 요청은 하지 않습니다. 대기는 최대 10분이며 시간 초과 시 PR 검사를 확인한 뒤 Publish를 재실행합니다. 자동 병합 예약은 병합 완료가 아닙니다.
 
 기능 구현 시 관련 기능 테스트를 별도로 실행하고 CI에 추가합니다. 현재 스크립트 검사는 제품 기능 검사를 대신하지 않습니다.
 
@@ -56,7 +56,8 @@ Publish는 미선택 변경이 남으면 중단하고, 문서 검사와 협업 �
 
 - `repository-checks`: 문서 링크, 에이전트 연결, 공통 사본 해시, Git 제외 규칙과 공백 검사.
 - `workflow-tests`: 임시 로컬 Git 저장소와 GitHub 모의 응답으로 협업 스크립트 동작 검사.
-- `required-checks`: 앞선 두 검사가 모두 성공했을 때만 통과. 실패·취소·건너뜀은 통과가 아닙니다.
+- `main-protection`: App 토큰으로 관리자 보호·최신 main 요구·필수 검사 4개·PR 요구·강제 push 및 삭제 금지를 확인합니다.
+- `required-checks`: 선행 검사 3개가 모두 성공했을 때만 통과. 실패·취소·건너뜀은 통과가 아닙니다.
 
 경로 필터로 필수 검사를 생략하지 않습니다. 기능 테스트를 추가하면 job, 최종 gate의 needs·성공 조건, 보호 정책과 실제 서버 설정을 함께 갱신합니다. 현재 체크는 비밀정보 전체 탐지기나 제품 동작·데이터 품질 보증이 아닙니다.
 
@@ -82,4 +83,15 @@ main이 앞서면 작업 브랜치에 origin/main을 merge하고 관련 검사�
 
 ## 저장소 생성 확인 (2026-11-02)
 
-사용자가 기존 GitHub 저장소를 아직 생성하지 않았다고 확인했습니다. 인증된 계정에 [KWH9788/Trading_Area_Analysis](https://github.com/KWH9788/Trading_Area_Analysis)를 비공개로 생성했습니다. 이전 404 기록은 생성 전 상태이며 origin을 해당 계정으로 수정했습니다. main 기본 브랜치, 필수 검사 3개와 관리자 보호, 최신 main 요구, 강제 push·삭제 금지, squash 자동 병합과 병합 후 작업 브랜치 삭제 설정을 적용하고 API로 확인했습니다. 이전의 미확인·접근 실패 기록은 생성 전 이력입니다. 실제 CI·병합 결과는 [초기 설정 PR #1](https://github.com/KWH9788/Trading_Area_Analysis/pull/1)에 남깁니다. GitHub 플러그인의 새 저장소 접근은 별도이며 이번 설정에는 인증된 GitHub CLI를 사용했습니다.
+사용자가 기존 GitHub 저장소를 아직 생성하지 않았다고 확인했습니다. 인증된 계정에 [KWH9788/Trading_Area_Analysis](https://github.com/KWH9788/Trading_Area_Analysis)를 비공개로 생성했습니다. 이전 404 기록은 생성 전 상태이며 origin을 해당 계정으로 수정했습니다. main 기본 브랜치, 필수 검사 4개와 관리자 보호, 최신 main 요구, 강제 push·삭제 금지, squash 자동 병합과 병합 후 작업 브랜치 삭제 설정을 적용하고 API로 확인했습니다. 이전의 미확인·접근 실패 기록은 생성 전 이력입니다. 실제 CI·병합 결과는 [초기 설정 PR #1](https://github.com/KWH9788/Trading_Area_Analysis/pull/1)에 남깁니다. GitHub 플러그인의 새 저장소 접근은 별도이며 이번 설정에는 인증된 GitHub CLI를 사용했습니다.
+
+## Write 협업자 지원 활성화
+
+1. 기존 보호 검사 App(ID `5523428`)을 이 저장소에 설치하거나 기존 설치의 Selected repositories에 이 저장소를 추가합니다. 권한은 Administration: read와 필수 Metadata: read로 제한합니다.
+2. 저장소 Actions 변수 `PROTECTION_APP_ID`에 App ID를, Actions secret `PROTECTION_APP_PRIVATE_KEY`에 App 개인키를 등록합니다. 개인키를 Git·채팅·PR 본문·로그에 넣지 않습니다. 기존 저장소의 secret을 다시 읽어 복사할 수는 없습니다.
+3. PR의 main-protection과 최종 required-checks 성공을 확인합니다. 키 설정 전에는 실패가 정상이며 생략·우회하지 않습니다.
+4. Write 계정으로 Publish를 실행해 확인합니다. 실제 협업자 계정 검증 전에는 모의 검사와 구분합니다.
+
+토큰은 고정 커밋의 공식 actions/create-github-app-token v2로 현재 저장소에 한정하여 발급하고 작업 종료 시 폐기합니다. App의 권한을 쓰기로 확대하지 않습니다. fork PR에는 secret이 제공되지 않아 검사에 실패할 수 있습니다. 이 팀 절차는 동일 저장소의 작업 브랜치를 사용하며 pull_request_target에서 외부 PR 코드를 실행하지 않습니다.
+
+보호 API 검사는 CI에서만 App 인증으로 수행합니다. 위의 check-main-protection 수동 명령은 관리자 진단용이고 협업자가 실행할 필수 명령이 아닙니다.
