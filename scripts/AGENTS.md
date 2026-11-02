@@ -1,0 +1,14 @@
+# 저장소 운영 스크립트
+
+저장소 루트에서 실행합니다. 상세 절차는 [팀 Git 운영](../docs/operations/team-github.md)을 따릅니다.
+
+| 파일 | 역할 |
+| --- | --- |
+| `check_repository.py` | 네트워크 없이 문서 링크·지침 연결·사본 해시·Git 제외 규칙 확인 |
+| `team-workflow.ps1` | Start / Publish / Complete로 작업 브랜치·PR·자동 병합 요청·병합 후 정리 |
+| `check-main-protection.ps1` | GitHub 보호 설정 조회. 누락·조회 실패 시 자동 병합 차단 |
+| `test-team-workflow.ps1` | 임시 로컬 Git 저장소와 GitHub 모의 응답으로 협업 흐름 검증 |
+
+협업 테스트는 시스템 임시 폴더에 고유한 Git 저장소를 만들며 진단을 위해 경로를 출력하고 보관합니다. GitHub에는 쓰지 않습니다. 실제 Publish·Complete는 원격 쓰기 작업이므로 요청 범위와 운영 활성화 상태를 먼저 확인합니다.
+
+수집·분석 실행 스크립트는 아직 없습니다. 추후 추가 시 입력·출력·필요 환경 변수·재실행과 실패 처리를 문서화합니다.

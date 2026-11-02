@@ -10,7 +10,7 @@ data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
-analysis/.ipynb_checkpoints/
+.ipynb_checkpoints/
 __pycache__/
 .venv/
 
@@ -24,3 +24,9 @@ tmp/
 .vscode/
 *.log
 *.class
+
+# Local generated artifacts
+/workspace/*
+!/workspace/AGENTS.md
+*.pyc
+.pytest_cache/

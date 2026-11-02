@@ -1,0 +1,30 @@
+# Analysis 작업 지침
+
+## Module Context
+
+[루트 지침](../AGENTS.md), [분석 스토리](../docs/planning/analysis-story.md), [데이터 명세](../docs/api/data-contract.md)를 확인한다.
+
+## Tech Stack & Constraints
+
+Python 기준 버전은 `.python-version`, 직접 의존성은 `requirements.txt`를 따른다. 상세 준비는 [개발 환경](../docs/operations/development.md)에 있다.
+
+## Implementation Patterns
+
+- 질문·분석 단위·기간·변수·분모·제외 기준을 기록하고 탐색과 가설 검증을 구분한다.
+- 서로 다른 기간·공간 단위를 검증 없이 결합하지 않는다. 매핑과 경계 버전을 기록한다.
+- 입력 버전, 전처리, 실행 환경과 해당 시 난수 시드를 기록한다.
+- 원본·정제 데이터는 `data/`, 생성 결과는 `workspace/`에 둔다. 노트북 커밋 전에 출력의 원본 데이터·비밀정보·생성물을 제거한다.
+
+## Testing Strategy
+
+합성 표본으로 계산·분모·결측·중복 처리를 검증한다. 실제 데이터 품질은 `evals/`에서 평가하고 표본 수와 한계를 기록한다. 상관관계를 인과관계로 보고하지 않는다.
+
+## 폴더 구성과 구현 상태
+
+아직 분석 코드와 노트북은 없습니다.
+
+| 위치 | 역할 |
+| --- | --- |
+| `notebooks/` | 질문·탐색·시각화 과정 |
+| `src/` | 재사용 가능한 전처리와 지표 계산 |
+| `tests/` | 계산·결측 처리·재현성 검증 |

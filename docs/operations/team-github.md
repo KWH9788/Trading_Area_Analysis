@@ -1,0 +1,85 @@
+# 팀 Git 협업 운영
+
+## 적용 범위와 현재 상태
+
+원격 저장소는 `origin`의 `KWH9788/Trading_Area_Analysis`이며 현재 로컬 기본 브랜치는 `main`입니다. 2026-11-02 인증된 KWH9788 계정에 비공개 저장소를 생성했습니다. 서버 설정과 CI는 초기 구성 과정에서 확인합니다. 스크립트는 `main`을 기준으로 하므로 다른 기본 브랜치를 사용하는 경우 먼저 정책과 스크립트를 함께 수정합니다.
+
+한 작업은 한 `codex/<작업명>` 브랜치와 한 PR로 관리합니다. 각자 별도 clone을 사용하고 같은 PC의 동시 작업은 별도 worktree로 분리합니다. 타인의 변경을 자동 stash·reset·폐기하지 않습니다.
+
+협업 운영이 활성화된 뒤의 개발 변경 요청은 브랜치 생성 → 검사 → 작업 파일 커밋·푸시 → PR → 필수 검사 통과 후 자동 병합 → 병합 확인 후 정리를 기본 흐름으로 합니다. 사용자가 로컬 작업 등으로 범위를 제한하면 우선합니다. 이 구성 작업 자체는 로컬 도입 단계이며 아직 서버 적용·PR 발행·병합을 완료한 상태가 아닙니다.
+
+## 환경과 최초 활성화
+
+Git, Python 3.10 이상(프로젝트 분석 기준은 3.13.5), Windows PowerShell 5.1 또는 PowerShell 7, 본인 계정으로 인증한 `gh`가 필요합니다. `gh auth login`은 팀원별로 진행하며 토큰을 저장소에 넣지 않습니다.
+
+1. 기존 변경을 보존한 작업 브랜치에서 이 구성과 검사 결과를 검토합니다. 도입 전부터 main에 있던 미커밋 변경은 버리거나 자동 커밋하지 않습니다.
+2. 워크플로 파일을 GitHub에 반영하고 PR에서 검사 이름과 실제 성공 결과를 확인합니다.
+3. 관리자는 현재 보호 설정을 조회해 [.github/main-protection.json](../../.github/main-protection.json)과 비교합니다. 기존의 더 강한 규칙·추가 필수 검사를 제거하지 않습니다. 파일은 원하는 최소 정책이며 자동 적용되지 않습니다.
+4. main에 PR 경유, 관리자 보호, 최신 main 반영, 필수 검사 3개, 강제 푸시·삭제 금지를 설정합니다. 사람 리뷰 0명은 기본 제안이며 기존 더 강한 리뷰 조건은 유지합니다.
+5. squash 병합과 자동 병합을 활성화합니다. 원격 작업 브랜치 자동 삭제는 선택 사항이며 Complete도 병합 증거 확인 후 처리합니다.
+6. 아래 보호 조회가 성공하고 실제 PR의 CI 결과가 확인된 뒤 협업 운영 활성화를 기록합니다. 이 단계는 현재 미확인입니다.
+
+```powershell
+gh repo view --json nameWithOwner,defaultBranchRef,viewerPermission
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-main-protection.ps1 -Repository KWH9788/Trading_Area_Analysis
+```
+
+보호 검사는 일반 branch protection API를 사용합니다. 조회 권한이 없거나 ruleset만 사용하는 환경에서는 자동 병합을 진행하지 않습니다. 관리자의 확인·적절한 읽기 권한 또는 검증 코드 보완이 필요합니다. 참고 프로젝트의 전용 GitHub App·장비 설정은 이 프로젝트에 복사하지 않았습니다.
+
+## 작업 시작
+
+```powershell
+git status --short
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/team-workflow.ps1 -Action Start -Name feature-name
+```
+
+Start는 깨끗한 작업 트리에서 최신 origin/main을 가져와 새 브랜치를 생성합니다. 기존 브랜치 이름이나 미커밋 변경이 있으면 보존하고 중단합니다. 이미 작업 중인 브랜치는 상태와 PR을 확인한 후 재사용합니다.
+
+## 검사·PR·자동 병합
+
+```powershell
+python scripts/check_repository.py
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-team-workflow.ps1
+git diff --check
+git add -- path/to/task-file
+git diff --cached
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/team-workflow.ps1 -Action Publish -Title "변경 목적" -BodyFile "$env:TEMP\trading-pr.md"
+```
+
+본문 파일은 실행 전에 저장소 밖에 UTF-8로 작성합니다. 문제·변경 결과·관련 기준·검증·한계를 기록합니다. 경로 예시의 `path/to/task-file`은 실제 작업 파일로 바꿉니다.
+
+Publish는 미선택 변경이 남으면 중단하고, 문서 검사와 협업 스크립트 검사를 실행합니다. 명시적으로 stage한 파일만 커밋한 뒤 push하고 PR을 생성 또는 갱신합니다. 서버 보호 검증 후 현재 HEAD를 지정해 squash 자동 병합을 요청합니다. 보호 조회가 실패하면 이미 만든 PR과 브랜치를 보존하고 병합 요청은 하지 않습니다. 자동 병합 예약은 병합 완료가 아닙니다.
+
+기능 구현 시 관련 기능 테스트를 별도로 실행하고 CI에 추가합니다. 현재 스크립트 검사는 제품 기능 검사를 대신하지 않습니다.
+
+## 필수 CI
+
+- `repository-checks`: 문서 링크, 에이전트 연결, 공통 사본 해시, Git 제외 규칙과 공백 검사.
+- `workflow-tests`: 임시 로컬 Git 저장소와 GitHub 모의 응답으로 협업 스크립트 동작 검사.
+- `required-checks`: 앞선 두 검사가 모두 성공했을 때만 통과. 실패·취소·건너뜀은 통과가 아닙니다.
+
+경로 필터로 필수 검사를 생략하지 않습니다. 기능 테스트를 추가하면 job, 최종 gate의 needs·성공 조건, 보호 정책과 실제 서버 설정을 함께 갱신합니다. 현재 체크는 비밀정보 전체 탐지기나 제품 동작·데이터 품질 보증이 아닙니다.
+
+## 병합 확인과 정리
+
+```powershell
+gh pr checks <번호> --required
+gh pr view <번호> --json state,mergeStateStatus,url
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/team-workflow.ps1 -Action Complete -PullRequest <번호>
+```
+
+Complete는 동일 저장소·main 대상·현재 브랜치와 정확히 같은 HEAD의 MERGED PR인지 확인합니다. 병합 커밋이 origin/main에 포함되어야 합니다. 원격 브랜치에 추가 커밋이 있으면 삭제하지 않습니다. 동일 SHA에 대한 lease로 원격 브랜치를 삭제하고 main을 fast-forward한 뒤 로컬 작업 브랜치를 정리합니다. squash 이력을 확인했기 때문에 이때만 로컬 강제 삭제를 사용합니다.
+
+다른 worktree가 main을 사용하거나 로컬 main을 fast-forward할 수 없으면 정리를 중단합니다. 원격 삭제가 먼저 완료됐을 수 있으므로 상태를 확인해 재개합니다. 미병합 브랜치는 삭제하지 않습니다.
+
+## 실패와 복구
+
+main이 앞서면 작업 브랜치에 origin/main을 merge하고 관련 검사를 다시 실행합니다. 불명확한 충돌은 의미를 확인합니다. 강제 push나 `--admin` 병합 우회는 하지 않습니다. 권한·네트워크 문제는 원인과 남은 상태를 보고하고 필요한 설정이 복구된 뒤 재개합니다.
+
+2026-11-02 GitHub 플러그인의 해당 소유자 목록은 빈 결과였습니다. CLI는 샌드박스에서 연결 오류, 네트워크 접근을 허용한 읽기 전용 재조회에서 저장소 조회 실패·보호 API 404를 반환했습니다. 원격 URL 또는 현재 계정의 접근 권한을 확인해야 합니다. 서버 설정·CI·실제 자동 병합은 검증되지 않았습니다. 로컬 검사 결과는 [도입 기록](../implementation/2026-11-02-agent-collaboration.md)에 구분해 남깁니다.
+
+공식 참고: [GitHub 자동 병합 설정](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-auto-merge-for-pull-requests-in-your-repository), [gh pr merge](https://cli.github.com/manual/gh_pr_merge).
+
+## 저장소 생성 확인 (2026-11-02)
+
+사용자가 기존 GitHub 저장소를 아직 생성하지 않았다고 확인했습니다. 인증된 계정에 [KWH9788/Trading_Area_Analysis](https://github.com/KWH9788/Trading_Area_Analysis)를 비공개로 생성했습니다. 이전 404 기록은 생성 전 상태이며 원격 주소도 해당 계정으로 수정합니다. CI·보호 설정·자동 병합은 초기 설정 작업에서 별도로 확인합니다.
