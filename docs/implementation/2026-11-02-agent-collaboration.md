@@ -29,4 +29,4 @@ GitHub 도구의 대상 소유자 저장소 목록은 빈 결과였습니다. CL
 
 ## 저장소 생성 확인 (2026-11-02)
 
-사용자가 기존 GitHub 저장소를 아직 생성하지 않았다고 확인했습니다. 인증된 계정에 [KWH9788/Trading_Area_Analysis](https://github.com/KWH9788/Trading_Area_Analysis)를 비공개로 생성했습니다. 이전 404 기록은 생성 전 상태이며 원격 주소도 해당 계정으로 수정합니다. CI·보호 설정·자동 병합은 초기 설정 작업에서 별도로 확인합니다.
+사용자가 기존 GitHub 저장소를 아직 생성하지 않았다고 확인했습니다. 인증된 계정에 [KWH9788/Trading_Area_Analysis](https://github.com/KWH9788/Trading_Area_Analysis)를 비공개로 생성했습니다. 이전 404 기록은 생성 전 상태이며 origin을 해당 계정으로 수정했습니다. main 기본 브랜치, 필수 검사 3개와 관리자 보호, 최신 main 요구, 강제 push·삭제 금지, squash 자동 병합과 병합 후 작업 브랜치 삭제 설정을 적용하고 API로 확인했습니다. 이전의 미확인·접근 실패 기록은 생성 전 이력입니다. 실제 CI·병합 결과는 [초기 설정 PR #1](https://github.com/KWH9788/Trading_Area_Analysis/pull/1)에 남깁니다. GitHub 플러그인의 새 저장소 접근은 별도이며 이번 설정에는 인증된 GitHub CLI를 사용했습니다.

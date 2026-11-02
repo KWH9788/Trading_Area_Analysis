@@ -64,6 +64,6 @@ Trading_Area_Analysis/
 
 [공통 에이전트 지침](docs/agent-guidelines/AGENTS.md)에 구현·검증 스킬 사본과 팀원별 적용 방법을 보관합니다. [스킬·플러그인 기준](docs/agent-guidelines/skills-and-plugins.md)은 작업별 사용 조건과 연결 확인 방법을 안내합니다.
 
-[팀 Git 운영](docs/operations/team-github.md)에 작업 브랜치·PR·필수 CI·자동 병합·정리 절차가 있습니다. 로컬 운영 스크립트와 CI 설정을 추가했으며 서버 보호 설정·실제 CI·자동 병합 활성화는 아직 미확인입니다. 제품 기능 테스트는 미구현입니다.
+[팀 Git 운영](docs/operations/team-github.md)에 작업 브랜치·PR·필수 CI·자동 병합·정리 절차가 있습니다. 비공개 GitHub 저장소에 main 보호·필수 CI 3개·squash 자동 병합·병합 후 브랜치 삭제 설정을 적용했습니다. 초기 CI 및 병합 결과는 [초기 설정 PR](https://github.com/KWH9788/Trading_Area_Analysis/pull/1)에서 확인할 수 있습니다. 제품 기능 테스트는 미구현입니다.
 
 README는 이 파일 하나로 유지합니다. 하위 영역의 역할·구현 상태·작업 규칙은 위 표의 `AGENTS.md`에 정리하고, 상세 명세와 운영 절차는 `docs/`에서 관리합니다.
