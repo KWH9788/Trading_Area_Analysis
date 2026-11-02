@@ -1,0 +1,26 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Data and generated analysis
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+analysis/.ipynb_checkpoints/
+__pycache__/
+.venv/
+
+# Build and local tools
+.gradle/
+build/
+node_modules/
+dist/
+tmp/
+.idea/
+.vscode/
+*.log
+*.class
