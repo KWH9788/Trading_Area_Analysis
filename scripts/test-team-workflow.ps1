@@ -22,6 +22,8 @@ $global:mockPublished = $false
 $global:mockEdited = $false
 $global:mockMerged = $false
 $global:mockApiFailure = $false
+$global:mockAdminRead = $false
+$global:mockCheckOverride = $null
 $policy = Get-Content (Join-Path $source '.github/main-protection.json') -Raw | ConvertFrom-Json
 $global:mockProtection = @{
     enforce_admins=@{enabled=$true}; required_status_checks=@{strict=$true; checks=$policy.required_status_checks.checks}
@@ -31,7 +33,15 @@ $global:mockProtection = @{
 function global:gh {
     $global:LASTEXITCODE = 0
     if ($args[0] -eq 'repo') { '{"nameWithOwner":"fixture/repo"}'; return }
+    if ($args[0] -eq 'api' -and $args[1] -like '*/check-runs?*') {
+        if ($global:mockApiFailure) { $global:LASTEXITCODE = 1; return }
+        $check = @{id=1; name='main-protection'; head_sha=(git rev-parse HEAD); app=@{id=15368}; status='completed'; conclusion='success'}
+        if ($null -ne $global:mockCheckOverride) { $check = $global:mockCheckOverride }
+        ConvertTo-Json -InputObject @(@{check_runs=@($check)}) -Depth 10
+        return
+    }
     if ($args[0] -eq 'api' -and $args[1] -eq 'repos/fixture/repo/branches/main/protection') {
+        if (-not $global:mockAdminRead) { throw 'Write collaborator cannot read protection API.' }
         if ($global:mockApiFailure) { $global:LASTEXITCODE = 1; return }
         $global:mockProtection | ConvertTo-Json -Depth 10
         return
@@ -85,9 +95,37 @@ try {
     Write-Output 'PASS: Publish creates or updates PR and pins merge to HEAD'
     $global:mockMerged = $false
     $global:mockApiFailure = $true
-    Reject 'unreadable protection blocks merge' { & $workflow -Action Publish -Title Test -BodyFile README.md } 'Cannot read main protection'
+    Reject 'unreadable protection blocks merge' { & $workflow -Action Publish -Title Test -BodyFile README.md } 'Cannot read protection check evidence'
     if ($global:mockMerged) { throw 'Merged without protection evidence.' }
     $global:mockApiFailure = $false
+    $waitProtection = Join-Path $source 'scripts/wait-protection-check.ps1'
+    $evidenceSha = git rev-parse HEAD
+    $goodCheck = @{id=1; name='main-protection'; head_sha=$evidenceSha; app=@{id=15368}; status='completed'; conclusion='success'}
+    foreach ($conclusion in @('failure', 'cancelled', 'skipped', 'neutral', 'timed_out', 'action_required', 'stale', $null)) {
+        $global:mockCheckOverride = $goodCheck.Clone()
+        $global:mockCheckOverride.conclusion = $conclusion
+        Reject "unsuccessful evidence $conclusion rejected" { & $waitProtection -Repository fixture/repo -HeadSha $evidenceSha -TimeoutSeconds 0 } 'did not succeed'
+    }
+    foreach ($field in @('head_sha', 'name', 'app', 'status')) {
+        $global:mockCheckOverride = $goodCheck.Clone()
+        $global:mockCheckOverride[$field] = $null
+        Reject "missing evidence $field rejected" { & $waitProtection -Repository fixture/repo -HeadSha $evidenceSha -TimeoutSeconds 0 } 'Timed out'
+    }
+    $global:mockCheckOverride = $goodCheck.Clone()
+    $global:mockCheckOverride.app = @{id=1}
+    Reject 'foreign evidence app rejected' { & $waitProtection -Repository fixture/repo -HeadSha $evidenceSha -TimeoutSeconds 0 } 'Timed out'
+    $global:mockCheckOverride = $goodCheck.Clone()
+    $global:mockCheckOverride.head_sha = '0000000000000000000000000000000000000000'
+    Reject 'previous commit evidence rejected' { & $waitProtection -Repository fixture/repo -HeadSha $evidenceSha -TimeoutSeconds 0 } 'Timed out'
+    $global:mockCheckOverride = @()
+    Reject 'absent evidence rejected' { & $waitProtection -Repository fixture/repo -HeadSha $evidenceSha -TimeoutSeconds 0 } 'Timed out'
+    $newFailure = $goodCheck.Clone()
+    $newFailure.id = 2
+    $newFailure.conclusion = 'failure'
+    $global:mockCheckOverride = @($goodCheck, $newFailure)
+    Reject 'old success cannot hide newer failure' { & $waitProtection -Repository fixture/repo -HeadSha $evidenceSha -TimeoutSeconds 0 } 'did not succeed'
+    $global:mockCheckOverride = $null
+    $global:mockAdminRead = $true
     $checkProtection = Join-Path $PSScriptRoot 'check-main-protection.ps1'
     foreach ($flag in @('enforce_admins', 'allow_force_pushes', 'allow_deletions')) {
         $original = $global:mockProtection[$flag].enabled

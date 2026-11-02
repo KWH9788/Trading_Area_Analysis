@@ -43,15 +43,50 @@ jobs:
         shell: powershell
         run: ./scripts/test-team-workflow.ps1
 
+  main-protection:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Create repository-scoped read-only App token
+        id: protection-token
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
+        with:
+          app-id: ${{ vars.PROTECTION_APP_ID }}
+          private-key: ${{ secrets.PROTECTION_APP_PRIVATE_KEY }}
+          permission-administration: read
+      - name: Verify live main protection
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ steps.protection-token.outputs.token }}
+          TARGET_REPOSITORY: ${{ github.repository }}
+        run: ./scripts/check-main-protection.ps1 -Repository $env:TARGET_REPOSITORY
+
   required-checks:
     if: ${{ always() }}
-    needs: [repository-checks, workflow-tests]
+    needs: [repository-checks, workflow-tests, main-protection]
+    permissions:
+      contents: read
+      checks: read
     runs-on: ubuntu-24.04
     steps:
       - name: Require every check to succeed
         env:
           REPOSITORY_RESULT: ${{ needs.repository-checks.result }}
+          PROTECTION_RESULT: ${{ needs.main-protection.result }}
           WORKFLOW_RESULT: ${{ needs.workflow-tests.result }}
         run: |
           test "$REPOSITORY_RESULT" = success
           test "$WORKFLOW_RESULT" = success
+          test "$PROTECTION_RESULT" = success
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify protection evidence with non-admin token
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_REPOSITORY: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: ./scripts/wait-protection-check.ps1 -Repository $env:TARGET_REPOSITORY -HeadSha $env:HEAD_SHA -TimeoutSeconds 0

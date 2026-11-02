@@ -6,7 +6,8 @@
 | --- | --- |
 | `check_repository.py` | 네트워크 없이 문서 링크·지침 연결·사본 해시·Git 제외 규칙 확인 |
 | `team-workflow.ps1` | Start / Publish / Complete로 작업 브랜치·PR·자동 병합 요청·병합 후 정리 |
-| `check-main-protection.ps1` | GitHub 보호 설정 조회. 누락·조회 실패 시 자동 병합 차단 |
+| `check-main-protection.ps1` | CI 전용 App 인증으로 GitHub 보호 설정 조회. 누락·조회 실패 시 자동 병합 차단 |
+| `wait-protection-check.ps1` | Write 권한으로 현재 HEAD의 main-protection 검사 결과만 조회 |
 | `test-team-workflow.ps1` | 임시 로컬 Git 저장소와 GitHub 모의 응답으로 협업 흐름 검증 |
 
 협업 테스트는 시스템 임시 폴더에 고유한 Git 저장소를 만들며 진단을 위해 경로를 출력하고 보관합니다. GitHub에는 쓰지 않습니다. 실제 Publish·Complete는 원격 쓰기 작업이므로 요청 범위와 운영 활성화 상태를 먼저 확인합니다.

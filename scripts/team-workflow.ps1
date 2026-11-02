@@ -58,7 +58,7 @@ try {
         }
         $sha = Invoke-Git @('rev-parse', 'HEAD')
         # Do not enable automatic merging without verified server-side gates.
-        & (Join-Path $PSScriptRoot 'check-main-protection.ps1') -Repository $repo
+        & (Join-Path $PSScriptRoot 'wait-protection-check.ps1') -Repository $repo -HeadSha $sha
         Invoke-Gh @('pr', 'merge', $branch, '--repo', $repo, '--auto', '--squash', '--match-head-commit', $sha)
         Write-Output 'Auto-merge requested. Monitor the PR; run Complete only after MERGED.'
         return
