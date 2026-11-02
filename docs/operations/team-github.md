@@ -95,3 +95,5 @@ main이 앞서면 작업 브랜치에 origin/main을 merge하고 관련 검사�
 토큰은 고정 커밋의 공식 actions/create-github-app-token v2로 현재 저장소에 한정하여 발급하고 작업 종료 시 폐기합니다. App의 권한을 쓰기로 확대하지 않습니다. fork PR에는 secret이 제공되지 않아 검사에 실패할 수 있습니다. 이 팀 절차는 동일 저장소의 작업 브랜치를 사용하며 pull_request_target에서 외부 PR 코드를 실행하지 않습니다.
 
 보호 API 검사는 CI에서만 App 인증으로 수행합니다. 위의 check-main-protection 수동 명령은 관리자 진단용이고 협업자가 실행할 필수 명령이 아닙니다.
+
+2026-11-02 App 접근·secret 등록 후 실제 App CI 성공을 확인했습니다. 최종 gate는 관리자 권한 없는 contents: read·checks: read 토큰으로 현재 HEAD의 보호 검사 결과도 조회합니다. 실제 다른 협업자 계정의 Publish 실행 여부와는 구분합니다.

@@ -68,4 +68,4 @@ Trading_Area_Analysis/
 
 README는 이 파일 하나로 유지합니다. 하위 영역의 역할·구현 상태·작업 규칙은 위 표의 `AGENTS.md`에 정리하고, 상세 명세와 운영 절차는 `docs/`에서 관리합니다.
 
-Write 협업자는 보호 API 대신 `main-protection` CI 결과를 조회합니다. GitHub App 연결·개인키 등록과 실제 CI 검증을 완료해야 사용할 수 있습니다. 설정 방법은 [팀 Git 운영](docs/operations/team-github.md)을 따릅니다.
+Write 협업자는 보호 API 대신 `main-protection` CI 결과를 조회합니다. GitHub App 연결·개인키 등록 후 실제 보호 CI 성공을 확인했습니다. 설정 방법은 [팀 Git 운영](docs/operations/team-github.md)을 따릅니다.

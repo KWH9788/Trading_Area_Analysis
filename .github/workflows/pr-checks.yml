@@ -66,6 +66,9 @@ jobs:
   required-checks:
     if: ${{ always() }}
     needs: [repository-checks, workflow-tests, main-protection]
+    permissions:
+      contents: read
+      checks: read
     runs-on: ubuntu-24.04
     steps:
       - name: Require every check to succeed
@@ -77,3 +80,13 @@ jobs:
           test "$REPOSITORY_RESULT" = success
           test "$WORKFLOW_RESULT" = success
           test "$PROTECTION_RESULT" = success
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify protection evidence with non-admin token
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_REPOSITORY: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: ./scripts/wait-protection-check.ps1 -Repository $env:TARGET_REPOSITORY -HeadSha $env:HEAD_SHA -TimeoutSeconds 0
