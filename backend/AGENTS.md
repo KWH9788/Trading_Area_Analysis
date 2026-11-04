@@ -17,6 +17,8 @@ Spring Boot·Spring Batch·PostgreSQL/PostGIS·Redis는 제안 기술이다. 코
 
 ## Testing Strategy
 
+[엔지니어링 목표](../docs/architecture/overview.md)의 호출 예산·재시작·장애 격리·성능 측정을 구현별 검증에 연결한다. 기술 선택 이유, 비교 조건과 측정 결과를 구현 기록에 남긴다.
+
 변환·계산 단위 검사와 API·DB 연동 검사를 구분한다. 누락 필드, 빈 응답, 중복 적재, 호출 제한, 재실행 및 오래된 현재값을 확인한다. 실제 명령은 구현 후 운영 문서에 기록한다.
 
 ## 폴더 구성과 구현 상태
