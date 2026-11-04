@@ -12,6 +12,8 @@
 
 Git, Python 3.10 이상(프로젝트 분석 기준은 3.13.5), Windows PowerShell 5.1 또는 PowerShell 7, 본인 계정으로 인증한 `gh`가 필요합니다. `gh auth login`은 팀원별로 진행하며 토큰을 저장소에 넣지 않습니다.
 
+macOS에서는 `brew install gh powershell`로 도구를 준비하고 `gh auth login --hostname github.com --web --git-protocol https`로 본인 계정을 연결합니다. 아래 명령의 `powershell`은 macOS·Linux에서 `pwsh`로 바꿉니다. Publish 내부 검사는 실행 중인 PowerShell 호스트를 재사용하므로 Windows 전용 실행 파일명에 의존하지 않습니다. `python --version`, `pwsh --version`, `gh auth status`, `gh repo view --json nameWithOwner,viewerPermission`으로 실행 환경과 대상 저장소 접근을 확인합니다.
+
 1. 기존 변경을 보존한 작업 브랜치에서 이 구성과 검사 결과를 검토합니다. 도입 전부터 main에 있던 미커밋 변경은 버리거나 자동 커밋하지 않습니다.
 2. 워크플로 파일을 GitHub에 반영하고 PR에서 검사 이름과 실제 성공 결과를 확인합니다.
 3. 관리자는 현재 보호 설정을 조회해 [.github/main-protection.json](../../.github/main-protection.json)과 비교합니다. 기존의 더 강한 규칙·추가 필수 검사를 제거하지 않습니다. 파일은 원하는 최소 정책이며 자동 적용되지 않습니다.

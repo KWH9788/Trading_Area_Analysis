@@ -44,7 +44,9 @@ try {
         $base = Invoke-Git @('merge-base', 'origin/main', 'HEAD')
         Invoke-Git @('diff', '--cached', '--check', $base)
         Run 'python' @('scripts/check_repository.py')
-        Run 'powershell' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/test-team-workflow.ps1')
+        # Reuse this host: Windows PowerShell is powershell.exe; PowerShell 7 is pwsh.
+        $powerShellExecutable = (Get-Process -Id $PID).Path
+        Run $powerShellExecutable @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/test-team-workflow.ps1')
         if (Invoke-Git @('diff', '--cached', '--name-only')) { Invoke-Git @('commit', '-m', $Title) }
         Clean
         if ((Invoke-Git @('rev-list', '--count', 'origin/main..HEAD')) -eq '0') { throw 'No task commits to publish.' }
