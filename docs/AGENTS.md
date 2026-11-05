@@ -2,7 +2,7 @@
 
 | 분류 | 문서 |
 | --- | --- |
-| planning | [핵심 기준](planning/core-decisions.md), [분석 스토리](planning/analysis-story.md), [로드맵](planning/roadmap.md), [1주 교대 로드맵](planning/week-one-roadmap.md), [열린 과제](planning/open-issues.md) |
+| planning | [핵심 기준](planning/core-decisions.md), [분석 스토리](planning/analysis-story.md), [로드맵](planning/roadmap.md), [1주 구현 체크리스트](planning/week-one-roadmap.md), [열린 과제](planning/open-issues.md) |
 | architecture | [시스템 구조](architecture/overview.md) |
 | api | [데이터 명세](api/data-contract.md). 서비스 API 명세는 구현 시 추가 |
 | operations | [개발 환경](operations/development.md), [팀 Git 운영](operations/team-github.md). 수집·서비스 운영 문서는 구현 시 추가 |
