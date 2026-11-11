@@ -2,7 +2,38 @@
 
 ## 현재 상태
 
-실행 가능한 백엔드·프런트엔드·DB 구성과 제품 테스트 명령은 아직 없습니다. `infra/`는 구성 안내 단계이며 `scripts/`에는 저장소 검사·Git 협업 스크립트가 있습니다. Docker 사용 여부와 Java·Node 버전은 최초 구현 때 확정합니다.
+공개 샘플 수집과 Spring 백엔드·로컬 PostgreSQL 초기 구성이 있습니다. 실제 인증키 수집, 프런트엔드, 운영 배포와 제품 전체 흐름은 아직 없습니다.
+
+## 백엔드와 로컬 DB
+
+검증 환경은 Windows, JDK 23.0.2, Spring Boot 4.0.9, Gradle Wrapper 9.8.2, Docker Desktop 엔진 29.4.3과 PostgreSQL 17 이미지입니다. Java 소스 대상은 21이며 JDK 21 자체에서의 실행은 아직 확인하지 않았습니다. Gradle Wrapper는 최초 실행 시 네트워크에서 배포본과 의존성을 받습니다. Spring Boot 버전과 Java 호환 범위는 [공식 안내](https://docs.spring.io/spring-boot/4.0/system-requirements.html)를 참고합니다.
+
+저장소 루트에서 `.env.example`을 `.env`로 복사하고 `TRADING_DB_PASSWORD`를 로컬 개발용 값으로 채웁니다. `.env`는 Git 제외 대상입니다. DB 이름·계정도 필요에 따라 정합니다. API 인증키는 여기에 아직 넣지 않습니다.
+
+```powershell
+Copy-Item .env.example .env
+# .env에서 TRADING_DB_PASSWORD를 입력한 뒤 실행
+docker compose --env-file .env -f infra/compose.yaml up -d --wait
+docker compose --env-file .env -f infra/compose.yaml exec -T postgres psql -U trading -d trading -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/01-schema.sql
+```
+
+위 `psql`의 `trading`은 `.env.example`의 DB 이름·계정을 그대로 사용했을 때의 예시이며 변경했다면 해당 값으로 바꿉니다. DB는 기본적으로 로컬 `127.0.0.1:55432`에만 노출됩니다. 초기화 SQL은 새 볼륨 생성 때 실행되며 위 명령으로 다시 실행해도 기존 `collection_run`을 지우지 않습니다. 스키마 변경 이관·백업·복구는 아직 없습니다. 비밀번호는 이미 생성된 볼륨에 환경변수만 바꾼다고 변경되지 않습니다.
+
+백엔드의 기본 테스트는 메모리 H2에서 `SELECT 1`을 실행합니다. DB 연동을 확인할 때 별도로 Spring 데이터소스 환경변수를 설정합니다. 아래 값은 위 기본 예시를 쓰고 비밀번호를 로컬에 설정했다는 전제입니다. 실제 비밀번호를 저장소나 기록에 남기지 않습니다.
+
+```powershell
+cd backend
+.\gradlew.bat test
+$env:SPRING_DATASOURCE_URL='jdbc:postgresql://127.0.0.1:55432/trading'
+$env:SPRING_DATASOURCE_USERNAME='trading'
+$env:SPRING_DATASOURCE_PASSWORD=Read-Host '로컬 DB 비밀번호'
+.\gradlew.bat test --rerun-tasks
+Remove-Item Env:SPRING_DATASOURCE_PASSWORD
+cd ..
+docker compose --env-file .env -f infra/compose.yaml down
+```
+
+`down`은 컨테이너를 중지하지만 데이터 볼륨은 유지합니다. H2 테스트와 PostgreSQL 연동 검사는 서로 다릅니다. 현재 애플리케이션은 수집·조회 기능을 제공하지 않습니다.
 
 ## 분석용 Python (Windows PowerShell)
 

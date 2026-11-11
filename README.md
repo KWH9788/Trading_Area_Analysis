@@ -4,7 +4,7 @@
 
 지도와 차트로 데이터에 근거한 직관적인 판단을 돕고, 공공 API의 호출 제한과 장애 아래에서 안정적으로 수집·저장·조회하는 백엔드 파이프라인을 설계·검증하는 것이 두 가지 목표입니다. 사용자 경험과 엔지니어링 학습의 구체적인 기준은 [프로젝트 철학](docs/planning/analysis-story.md)을 따릅니다.
 
-현재는 **개발 시작 전 설계 및 구조 준비 단계**입니다. 데이터 수집, 분석, 웹 서비스와 제품 기능 테스트는 아직 구현되지 않았습니다. 폴더가 있다는 사실은 해당 기능의 구현을 의미하지 않습니다.
+현재는 **D1 초기 개발 단계**입니다. 공개 API 샘플 수집과 최소 Spring 백엔드·PostgreSQL 실행 구성을 준비했습니다. 실제 인증키 수집, 분석과 웹 서비스는 아직 구현되지 않았습니다.
 
 ## 프로젝트 구조
 
@@ -54,7 +54,7 @@ Trading_Area_Analysis/
 
 작업 지침은 [AGENTS.md](AGENTS.md), 필수 기준은 [핵심 기준](docs/planning/core-decisions.md)을 확인합니다. 다음 작업은 [로드맵](docs/planning/roadmap.md)과 [확인 과제](docs/planning/open-issues.md)를 따릅니다.
 
-분석용 Python 준비는 [개발 환경 안내](docs/operations/development.md)에 있습니다. 실행 가능한 애플리케이션과 제품 테스트 명령은 아직 없습니다. Spring Boot·Spring Batch·PostgreSQL/PostGIS·Redis는 제안 기술이며 프런트엔드와 배포 방식은 미정입니다.
+분석용 Python과 백엔드·DB 준비 및 검증 명령은 [개발 환경 안내](docs/operations/development.md)에 있습니다. Spring Boot와 PostgreSQL 초기 구성을 검증했고 Spring Batch·PostGIS·Redis는 제안 기술입니다. 프런트엔드와 배포 방식은 미정입니다.
 
 ## 데이터와 해석
 

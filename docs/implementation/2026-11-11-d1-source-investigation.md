@@ -53,4 +53,13 @@ http://openapi.seoul.go.kr:8088/sample/json/citydata/1/5/POI109
 
 - D1-1 진행 중: 실제 인증키별 일일·분당 호출량, 페이징 경계·오류 응답과 안전한 전송 방식을 확인한다. 공개 샘플의 경계와 인구 갱신·이용 조건은 위에 기록했다.
 - 대상 상권 2곳·업종·연속 분기와 장소를 선정하고, 실제 인증키로 재현 가능한 최소 수집 명령과 수집 기록을 구현한다. 비밀값과 원본을 Git에 넣지 않는다.
-- Java·Spring·DB 준비, 실제 적재와 제품 검증은 수행하지 않았다. GitHub CLI 로그인과 저장소 WRITE 권한을 확인했다. 기존 열린 PR은 없었다.
+- 실제 인증키 수집·정제·DB 적재와 제품 전체 흐름 검증은 수행하지 않았다. GitHub CLI 로그인과 저장소 WRITE 권한을 확인했다.
+
+## D1-2 백엔드·DB 초기 구성 (2026-11-11)
+
+공식 Spring Initializr로 Java 대상 21, Spring Boot 4.0.9, Gradle Wrapper 9.8.2, JDBC·PostgreSQL 드라이버 기반의 최소 프로젝트를 만들었다. Docker Compose의 PostgreSQL 17과 `collection_run` 초기 스키마는 비밀값을 환경변수로 받는다. 데이터 원천 테이블과 배치 처리는 아직 없다. 재현 명령·환경변수·초기화 제약은 [개발 환경](../operations/development.md)을 따른다.
+
+- Windows JDK 23.0.2에서 `backend/gradlew.bat test` 종료 코드 0: H2 연결과 `SELECT 1` 확인.
+- Docker Desktop 29.4.3에서 별도 테스트 프로젝트로 PostgreSQL 17 기동과 healthy 상태 확인, `schema.sql` 재실행 후 합성 수집 이력 한 행의 트랜잭션 저장·조회·롤백 확인. 모두 종료 코드 0.
+- 별도 프로세스에 테스트용 PostgreSQL 접속 환경변수를 설정한 `backend/gradlew.bat test --rerun-tasks` 종료 코드 0: Spring JDBC를 통해 PostgreSQL `SELECT 1` 확인.
+- 위 검증은 초기 환경과 합성 데이터의 연결 검사다. 실제 원천 데이터 적재·중복 방지·마이그레이션·영속성 복구는 검증하지 않았다. JDK 21 자체와 다른 팀원 환경에서도 아직 실행하지 않았다.
