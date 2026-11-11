@@ -20,6 +20,19 @@ python -m jupyter lab
 
 ## 변경 확인
 
+### 서울시 공개 API 샘플 수집
+
+저장소 루트에서 Python으로 실행합니다. 인증키 설정 없이 공개 `sample` 키만 사용합니다.
+
+```powershell
+python scripts/collect_public_samples.py
+python -m unittest discover -s tests/integration -p test_public_samples.py -v
+```
+
+매번 `data/raw/seoul-public-samples/` 아래 새로운 실행 폴더에 성공한 원본 JSON과 `run.json` 실행 시각·소스·건수·성공/실패를 기록합니다. 원본과 생성물은 Git에서 제외합니다. 하나라도 실패하면 종료 코드 1을 반환하며, 성공한 다른 원본과 실패 이유는 보존합니다. 결과 코드·표본 행·인구 장소 확인은 전체 데이터 품질 검사가 아닙니다.
+
+샘플 응답은 요청한 장소를 확인하는 데 사용할 수 없고, 조회 범위는 원천의 공개 샘플 제한을 따릅니다. 원천이 안내한 HTTP를 사용하므로 이 명령에 실제 인증키를 넣을 수 없게 했습니다. 운영 인증키로 대상 상권·기간을 수집하는 기능은 아직 없습니다. [조사 기록](../implementation/2026-11-11-d1-source-investigation.md)을 확인합니다.
+
 ```powershell
 git diff --check
 git status --short
