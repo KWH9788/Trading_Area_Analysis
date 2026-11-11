@@ -31,8 +31,16 @@ http://openapi.seoul.go.kr:8088/sample/json/citydata/1/5/POI109
 
 [2025년 공식 공지](https://data.seoul.go.kr/together/notice/datasetNoticeView.do?bbsCd=10008&seq=27399e1302ead42db866fa14824c4c56)는 `POI009`를 광화문·덕수궁, `POI109`를 잠실종합운동장으로 표기한다. 반면 [2026년 3월 공지](https://data.seoul.go.kr/together/notice/datasetNoticeView.do?bbsCd=10008&ditcCd=&pageIndex=1&seq=5b81e643725fe82dc5a8ecaca38a3c7c)는 `POI109`를 광화문·덕수궁으로 표기하여 자료 간 불일치가 있다. 공지의 오기나 실제 변경 여부는 확인되지 않았으며 최신 장소 목록과 발급받은 키의 응답을 대조해야 한다. 요청 코드와 응답 코드는 별도로 보존하고 불일치 시 적재를 보류한다.
 
+### 페이지 경계와 이용 조건 추가 확인
+
+2026-11-11 공개 샘플 키로 매출 `VwsmTrdarSelngQq`와 점포 `VwsmTrdarStorQq` 각각에 `1/5`, `1/6`, `2/2`를 요청했다. 두 서비스 모두 `1/5`는 `INFO-000`과 5행, `2/2`는 `INFO-000`과 1행, `1/6`은 최상위 `RESULT.CODE=ERROR-335`를 반환했다. 성공 응답의 서비스별 `RESULT.CODE`와 오류 응답의 최상위 `RESULT.CODE` 구조가 다르다. 이는 샘플 키에 대한 확인이며 실제 인증키의 최대 페이지 크기나 호출 예산은 확인하지 않았다. [공식 Open API 안내](https://data.seoul.go.kr/together/guide/useGuide.do) 역시 샘플 키의 조회 범위를 5행으로 안내한다.
+
+[실시간 도시데이터 원천 설명](https://data.seoul.go.kr/dataList/OA-21285/A/1/datasetView.do)은 공공누리 1유형을 표시하고 단기체류 외국인(90일 이하)이 인구 추정에서 제외된다고 설명한다. [서비스 안내](https://data.seoul.go.kr/dataVisual/seoul/guide.do)는 실시간 인구를 5분 단위로 설명하며 다른 데이터 항목의 갱신 주기는 서로 다를 수 있다. 원천 갱신 주기와 우리 수집 주기는 별도로 정해야 한다.
+
+샘플 요청은 서울시 문서에 기재된 HTTP 주소를 사용했다. 실제 인증키가 URL 경로에 들어가므로, 운영 수집 구현 전 암호화 전송 지원 여부를 확인하고 키 노출 위험을 검토해야 한다. 이를 확인하기 전 실제 키를 이 명령에 넣지 않는다.
+
 ## 미완료와 다음 행동
 
-- D1-1 진행 중: 인증키별 일일·분당 호출량, 페이징 경계·오류 응답, 갱신 주기 및 인구 이용 조건을 공식 명세와 실제 응답으로 추가 확인한다.
+- D1-1 진행 중: 실제 인증키별 일일·분당 호출량, 페이징 경계·오류 응답과 안전한 전송 방식을 확인한다. 공개 샘플의 경계와 인구 갱신·이용 조건은 위에 기록했다.
 - 대상 상권 2곳·업종·연속 분기와 장소를 선정하고, 실제 인증키로 재현 가능한 최소 수집 명령과 수집 기록을 구현한다. 비밀값과 원본을 Git에 넣지 않는다.
 - Java·Spring·DB 준비, 실제 적재와 제품 검증은 수행하지 않았다. GitHub CLI 로그인과 저장소 WRITE 권한을 확인했다. 기존 열린 PR은 없었다.
