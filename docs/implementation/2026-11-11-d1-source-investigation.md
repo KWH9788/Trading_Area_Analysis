@@ -63,3 +63,11 @@ http://openapi.seoul.go.kr:8088/sample/json/citydata/1/5/POI109
 - Docker Desktop 29.4.3에서 별도 테스트 프로젝트로 PostgreSQL 17 기동과 healthy 상태 확인, `schema.sql` 재실행 후 합성 수집 이력 한 행의 트랜잭션 저장·조회·롤백 확인. 모두 종료 코드 0.
 - 별도 프로세스에 테스트용 PostgreSQL 접속 환경변수를 설정한 `backend/gradlew.bat test --rerun-tasks` 종료 코드 0: Spring JDBC를 통해 PostgreSQL `SELECT 1` 확인.
 - 위 검증은 초기 환경과 합성 데이터의 연결 검사다. 실제 원천 데이터 적재·중복 방지·마이그레이션·영속성 복구는 검증하지 않았다. JDK 21 자체와 다른 팀원 환경에서도 아직 실행하지 않았다.
+
+## 수집 실행 이력 및 CI (2026-11-11)
+
+`CollectionRuns`는 실행 ID·소스·시작 시각을 저장하고 실행 중인 건만 성공·부분 성공·실패로 종료한다. 없는 ID와 이미 끝난 실행의 재종료는 false로 반환하며, 잘못된 상태는 거부한다. 동일 ID 중복은 DB 제약으로 거부한다. 실제 수집기와 아직 연결되지 않았으며 호출량·읽기·적재·제외 건수는 아직 저장하지 않는다.
+
+- `backend/gradlew.bat test --rerun-tasks`: H2와 별도 PostgreSQL 17 환경에서 각각 종료 코드 0. 시작·중복·종료·재종료·없는 ID·잘못된 상태를 합성 데이터로 확인했다. PostgreSQL에서는 중복 삽입 오류 후 트랜잭션이 중단되므로 해당 검사를 마지막에 두고 테스트를 롤백한다.
+- PR 워크플로에 `product-tests`를 추가하고 기존 보호 필수 검사인 `required-checks`의 의존 조건에 넣었다. 서버 보호의 필수 검사 이름은 변경하지 않았다. CI 실행 결과는 PR에서 별도 확인한다. CI는 H2와 공개 샘플의 합성 실패 테스트이며 PostgreSQL 및 실제 API는 실행하지 않는다.
+- 테스트 스키마는 H2와 PostgreSQL의 공통 범위로 별도 정의했으며 운영 스키마와의 차이·마이그레이션 자동화는 추후 점검한다.
