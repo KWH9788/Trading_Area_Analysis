@@ -74,6 +74,16 @@ python scripts/collect_authenticated_sample.py --acknowledge-http
 
 매출·점포 각 1행과 인구 장소 `POI009`를 각각 한 번 요청하고, 성공 응답과 실패 상태를 `data/raw/seoul-authenticated-samples/` 아래 별도 실행 폴더에 기록합니다. 오류 메시지와 URL은 기록하지 않습니다. 실제 키가 응답에 포함되면 원본을 저장하지 않습니다. 세 요청 중 하나라도 실패하면 종료 코드 1입니다. 인구 응답 코드가 `POI009`가 아니면 실패로 처리합니다. 이 명령은 원하는 상권·분기 필터, 페이징, DB 적재 또는 자동 재시도를 제공하지 않습니다. 2026-11-12 세 원천의 실제 소량 요청 결과는 [구현 기록](../implementation/2026-11-11-d1-source-investigation.md)에 있습니다.
 
+### 분기 표본 존재 확인
+
+HTTP로 실제 키가 암호화 없이 전송되는 위험을 수용할 때만 다음 명령을 실행합니다. 2025년 1·2분기의 상권 코드 `3110002`, `3110003`과 커피·음료 `CS100010`을 임시 표본으로 탐색합니다. 이 조합은 아직 원천에서 확인되지 않았으며, 인구 장소와 연결하지 않습니다.
+
+```powershell
+python scripts/probe_quarter_samples.py --acknowledge-http
+```
+
+매출·점포 각 분기별로 한 페이지 최대 1,000행, 최대 30페이지까지 요청하므로 **최대 120회 호출**합니다. 두 표본이 모두 확인되면 해당 분기 탐색은 멈춥니다. `targets_found`는 두 행을 찾았다는 의미이며 조기 종료 시 전체 분기의 완전성이나 중복 부재를 보장하지 않습니다. `targets_missing`은 수신한 전체 페이지에서 찾지 못한 경우, `page_limit`은 30페이지를 읽었으나 미확인인 경우입니다. 오류·반복 페이지는 `failed`입니다. 원본 페이지와 조건·시각·결과는 Git 제외 `data/raw/seoul-quarter-probes/`에 기록합니다. 실제 대상 조회는 아직 실행하지 않았습니다.
+
 ```powershell
 git diff --check
 git status --short

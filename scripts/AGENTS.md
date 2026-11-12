@@ -15,3 +15,5 @@
 `collect_public_samples.py`는 서울시 공개 샘플 키만 사용해 매출·점포·인구 응답을 별도 실행 디렉터리에 저장합니다. 실제 인증키 입력과 운영 수집은 지원하지 않습니다. 실행과 한계는 [개발 환경](../docs/operations/development.md)을 따릅니다.
 
 `collect_authenticated_sample.py`는 실제 키를 숨김 입력받아 원천별 소량 응답을 확인하는 명령입니다. 서울시의 HTTP 전송 위험을 확인해야 실행되며, 수집 파이프라인이나 전체 데이터 검증을 대신하지 않습니다.
+
+`probe_quarter_samples.py`는 두 상권·두 분기의 커피 업종 표본 존재를 제한된 페이지로 확인합니다. 한도 도달 시 미확인으로 표시하며 전체 분기 수집이나 중복 부재 증명이 아닙니다. 실행 조건은 [개발 환경](../docs/operations/development.md)에 있습니다.

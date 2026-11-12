@@ -89,3 +89,9 @@ http://openapi.seoul.go.kr:8088/sample/json/citydata/1/5/POI109
 - 인구는 요청·응답 모두 `POI009`, 광화문·덕수궁이며 원천 관측 시각은 2026-11-12 12:40이다. 수집 시각과 약 30분 차이가 있어 이를 실시간 정상 최신값으로 단정하지 않는다.
 
 이는 세 원천의 실제 인증키 소량 조회 성공이다. 사용자 키의 호출 한도, 두 상권·연속 분기 필터, 데이터 신선도 기준, 실제 DB 적재 및 재실행은 여전히 미확인이다. 원본은 `data/raw/seoul-authenticated-samples/`에만 둔다.
+
+### 분기 표본 탐색 준비
+
+매출 원천의 [요청 명세](https://data.seoul.go.kr/dataList/datasetView.do?currentPageNo=1&infId=OA-15572&serviceKind=1&srvType=A)는 분기 필터만, 점포 [요청 명세](https://data.seoul.go.kr/dataList/datasetView.do?currentPageNo=1&infId=OA-15577&serviceKind=1&srvType=A)는 분기·상권 필터를 제공한다. 두 원천의 동일 비교 조건을 확인하기 위해 `probe_quarter_samples.py`를 준비했다. 2025년 1·2분기와 커피·음료 업종, 상권 2곳은 임시 선택이며 실제 가용성은 미확인이다. 매출 분기를 검색할 수 있도록 두 원천 모두 분기 단위로 탐색하며, 소스·분기마다 30페이지 상한(총 최대 120회)을 둔다.
+
+합성 응답으로 페이지 경계·표본 발견·반복 페이지·호출 한도 도달·비밀값 미기록을 검증했다. 조기 종료 결과는 전체 데이터 누락·중복 여부를 검증하지 않는다. 실제 표본 조회, 인증키별 호출 예산 확인, DB 연결은 남았다. 실행 시 HTTP 키 노출 위험과 호출량은 [개발 환경](../operations/development.md)에 명시한다.
