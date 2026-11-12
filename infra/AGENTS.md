@@ -6,7 +6,7 @@
 
 ## Tech Stack & Constraints
 
-PostgreSQL/PostGIS·Redis는 제안 기술이다. Docker 사용 여부와 배포 환경은 미정이다. 폴더의 존재를 운영 환경 구성 완료로 보고하지 않는다.
+로컬 PostgreSQL은 Docker Compose로 준비한다. PostGIS·Redis와 배포 환경은 미정이다. 로컬 구성을 운영 환경 구성 완료로 보고하지 않는다.
 
 ## Implementation Patterns
 
@@ -20,4 +20,4 @@ PostgreSQL/PostGIS·Redis는 제안 기술이다. Docker 사용 여부와 배포
 
 ## 폴더 구성과 구현 상태
 
-아직 실제 인프라 구성 파일은 없습니다. 최초 구현 시 확인한 버전과 실행·종료·로그·복구 절차를 `docs/operations/`에 기록합니다.
+`compose.yaml`과 `schema.sql`은 로컬 초기 DB와 수집 실행 이력 테이블을 준비합니다. 실행·재실행 방법과 제약은 [개발 환경](../docs/operations/development.md)에 있습니다. 백업·복구는 미구현입니다.

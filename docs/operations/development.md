@@ -2,7 +2,38 @@
 
 ## 현재 상태
 
-실행 가능한 백엔드·프런트엔드·DB 구성과 제품 테스트 명령은 아직 없습니다. `infra/`는 구성 안내 단계이며 `scripts/`에는 저장소 검사·Git 협업 스크립트가 있습니다. Docker 사용 여부와 Java·Node 버전은 최초 구현 때 확정합니다.
+공개 샘플 수집과 Spring 백엔드·로컬 PostgreSQL 초기 구성이 있습니다. 실제 인증키 수집, 프런트엔드, 운영 배포와 제품 전체 흐름은 아직 없습니다.
+
+## 백엔드와 로컬 DB
+
+검증 환경은 Windows, JDK 23.0.2, Spring Boot 4.0.9, Gradle Wrapper 9.8.2, Docker Desktop 엔진 29.4.3과 PostgreSQL 17 이미지입니다. Java 소스 대상은 21이며 JDK 21 자체에서의 실행은 아직 확인하지 않았습니다. Gradle Wrapper는 최초 실행 시 네트워크에서 배포본과 의존성을 받습니다. Spring Boot 버전과 Java 호환 범위는 [공식 안내](https://docs.spring.io/spring-boot/4.0/system-requirements.html)를 참고합니다.
+
+저장소 루트에서 `.env.example`을 `.env`로 복사하고 `TRADING_DB_PASSWORD`를 로컬 개발용 값으로 채웁니다. `.env`는 Git 제외 대상입니다. DB 이름·계정도 필요에 따라 정합니다. API 인증키는 여기에 아직 넣지 않습니다.
+
+```powershell
+Copy-Item .env.example .env
+# .env에서 TRADING_DB_PASSWORD를 입력한 뒤 실행
+docker compose --env-file .env -f infra/compose.yaml up -d --wait
+docker compose --env-file .env -f infra/compose.yaml exec -T postgres psql -U trading -d trading -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/01-schema.sql
+```
+
+위 `psql`의 `trading`은 `.env.example`의 DB 이름·계정을 그대로 사용했을 때의 예시이며 변경했다면 해당 값으로 바꿉니다. DB는 기본적으로 로컬 `127.0.0.1:55432`에만 노출됩니다. 초기화 SQL은 새 볼륨 생성 때 실행되며 위 명령으로 다시 실행해도 기존 `collection_run`을 지우지 않습니다. 스키마 변경 이관·백업·복구는 아직 없습니다. 비밀번호는 이미 생성된 볼륨에 환경변수만 바꾼다고 변경되지 않습니다.
+
+백엔드의 기본 테스트는 메모리 H2에서 `SELECT 1`을 실행합니다. DB 연동을 확인할 때 별도로 Spring 데이터소스 환경변수를 설정합니다. 아래 값은 위 기본 예시를 쓰고 비밀번호를 로컬에 설정했다는 전제입니다. 실제 비밀번호를 저장소나 기록에 남기지 않습니다.
+
+```powershell
+cd backend
+.\gradlew.bat test
+$env:SPRING_DATASOURCE_URL='jdbc:postgresql://127.0.0.1:55432/trading'
+$env:SPRING_DATASOURCE_USERNAME='trading'
+$env:SPRING_DATASOURCE_PASSWORD=Read-Host '로컬 DB 비밀번호'
+.\gradlew.bat test --rerun-tasks
+Remove-Item Env:SPRING_DATASOURCE_PASSWORD
+cd ..
+docker compose --env-file .env -f infra/compose.yaml down
+```
+
+`down`은 컨테이너를 중지하지만 데이터 볼륨은 유지합니다. H2 테스트와 PostgreSQL 연동 검사는 서로 다릅니다. 현재 애플리케이션은 수집·조회 기능을 제공하지 않습니다.
 
 ## 분석용 Python (Windows PowerShell)
 
@@ -19,6 +50,39 @@ python -m jupyter lab
 노트북은 `analysis/notebooks/`, 재사용 코드는 `analysis/src/`, 계산 검증은 `analysis/tests/`에 둡니다. 입력은 로컬 `data/`, 결과는 로컬 `workspace/`에 저장합니다. 노트북 커밋 전 출력에 원본 데이터·개인정보·비밀정보·생성물이 남지 않도록 정리합니다.
 
 ## 변경 확인
+
+### 서울시 공개 API 샘플 수집
+
+저장소 루트에서 Python으로 실행합니다. 인증키 설정 없이 공개 `sample` 키만 사용합니다.
+
+```powershell
+python scripts/collect_public_samples.py
+python -m unittest discover -s tests/integration -p test_public_samples.py -v
+```
+
+매번 `data/raw/seoul-public-samples/` 아래 새로운 실행 폴더에 성공한 원본 JSON과 `run.json` 실행 시각·소스·건수·성공/실패를 기록합니다. 원본과 생성물은 Git에서 제외합니다. 하나라도 실패하면 종료 코드 1을 반환하며, 성공한 다른 원본과 실패 이유는 보존합니다. 결과 코드·표본 행·인구 장소 확인은 전체 데이터 품질 검사가 아닙니다.
+
+샘플 응답은 요청한 장소를 확인하는 데 사용할 수 없고, 조회 범위는 원천의 공개 샘플 제한을 따릅니다. 원천이 안내한 HTTP를 사용하므로 이 명령에 실제 인증키를 넣을 수 없게 했습니다. 운영 인증키로 대상 상권·기간을 수집하는 기능은 아직 없습니다. [조사 기록](../implementation/2026-11-11-d1-source-investigation.md)을 확인합니다.
+
+### 실제 인증키로 소량 확인 (선택)
+
+서울시의 안내에 따르면 실시간 도시데이터 API는 HTTPS를 제공하지 않아 아래 명령의 인증키는 네트워크 구간에서 암호화되지 않습니다. 키 노출 위험을 이해하고 직접 선택할 때만 신뢰할 수 있는 네트워크에서 실행합니다. 환경 변수나 파일에는 키를 쓰지 않고 터미널에서 숨김 입력받습니다. 명령줄에 키 값을 붙이지 않습니다.
+
+```powershell
+python scripts/collect_authenticated_sample.py --acknowledge-http
+```
+
+매출·점포 각 1행과 인구 장소 `POI009`를 각각 한 번 요청하고, 성공 응답과 실패 상태를 `data/raw/seoul-authenticated-samples/` 아래 별도 실행 폴더에 기록합니다. 오류 메시지와 URL은 기록하지 않습니다. 실제 키가 응답에 포함되면 원본을 저장하지 않습니다. 세 요청 중 하나라도 실패하면 종료 코드 1입니다. 인구 응답 코드가 `POI009`가 아니면 실패로 처리합니다. 이 명령은 원하는 상권·분기 필터, 페이징, DB 적재 또는 자동 재시도를 제공하지 않습니다. 2026-11-12 세 원천의 실제 소량 요청 결과는 [구현 기록](../implementation/2026-11-11-d1-source-investigation.md)에 있습니다.
+
+### 분기 표본 존재 확인
+
+HTTP로 실제 키가 암호화 없이 전송되는 위험을 수용할 때만 다음 명령을 실행합니다. 2025년 1·2분기의 상권 코드 `3110002`, `3110003`과 커피·음료 `CS100010`을 임시 표본으로 탐색합니다. 이 조합은 아직 원천에서 확인되지 않았으며, 인구 장소와 연결하지 않습니다.
+
+```powershell
+python scripts/probe_quarter_samples.py --acknowledge-http
+```
+
+매출·점포 각 분기별로 한 페이지 최대 1,000행, 최대 30페이지까지 요청하므로 **최대 120회 호출**합니다. 두 표본이 모두 확인되면 해당 분기 탐색은 멈춥니다. `targets_found`는 두 행을 찾았다는 의미이며 조기 종료 시 전체 분기의 완전성이나 중복 부재를 보장하지 않습니다. `targets_missing`은 수신한 전체 페이지에서 찾지 못한 경우, `page_limit`은 30페이지를 읽었으나 미확인인 경우입니다. 오류·반복 페이지는 `failed`입니다. 원본 페이지와 조건·시각·결과는 Git 제외 `data/raw/seoul-quarter-probes/`에 기록합니다. 2026-11-12 실제 조회에서 네 조합의 대상 행을 찾았습니다. 자세한 범위는 [구현 기록](../implementation/2026-11-11-d1-source-investigation.md)을 확인합니다.
 
 ```powershell
 git diff --check

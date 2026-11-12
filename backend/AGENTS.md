@@ -6,7 +6,7 @@
 
 ## Tech Stack & Constraints
 
-Spring Boot·Spring Batch·PostgreSQL/PostGIS·Redis는 제안 기술이다. 코드와 빌드 설정은 없다. [아키텍처](../docs/architecture/overview.md)와 [데이터 명세](../docs/api/data-contract.md)를 확인한다.
+Spring Boot 4.0.9·Gradle·PostgreSQL 초기 구성이 있다. Spring Batch·PostGIS·Redis는 제안 기술이다. [아키텍처](../docs/architecture/overview.md), [데이터 명세](../docs/api/data-contract.md), [개발 환경](../docs/operations/development.md)을 확인한다.
 
 ## Implementation Patterns
 
@@ -23,4 +23,4 @@ Spring Boot·Spring Batch·PostgreSQL/PostGIS·Redis는 제안 기술이다. 코
 
 ## 폴더 구성과 구현 상태
 
-수집·조회 API는 `src/`에 구현할 예정입니다. 수집, 정제·저장, 조회 책임을 분리하고 상세 패키지 구조는 최초 구현에서 정합니다.
+`src/`에는 애플리케이션 진입점, 수집 실행 이력의 시작·종료 저장과 JDBC 테스트가 있습니다. 실제 수집기·조회 API는 미구현입니다. 수집, 정제·저장, 조회 책임을 분리합니다.

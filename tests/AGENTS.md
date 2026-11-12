@@ -1,6 +1,6 @@
 # Tests
 
-제품 기능 테스트와 실행 도구는 아직 없습니다. 저장소 협업 스크립트 검사는 `scripts/test-team-workflow.ps1`에 있으며 [팀 Git 운영](../docs/operations/team-github.md)을 따릅니다. 아래는 구현 시의 책임 구분입니다.
+공개 샘플 수집 테스트와 백엔드 JDBC 연결 테스트가 있습니다. 저장소 협업 스크립트 검사는 `scripts/test-team-workflow.ps1`에 있으며 [팀 Git 운영](../docs/operations/team-github.md)을 따릅니다. 아래는 책임 구분입니다.
 
 | 위치 | 검증 대상 |
 | --- | --- |

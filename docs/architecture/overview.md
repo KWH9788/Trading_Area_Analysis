@@ -7,7 +7,7 @@
                               탐색·분석·검증
 ```
 
-Spring Boot, Spring Batch, PostgreSQL/PostGIS, Redis는 제안된 기술이다. 프런트엔드와 배포 방식은 미정이다. 모든 컴포넌트는 아직 구현되지 않았다.
+Spring Boot와 PostgreSQL은 로컬 초기 구성을 검증했다. Spring Batch, PostGIS, Redis는 제안 기술이다. 프런트엔드와 배포 방식은 미정이며 수집·조회 파이프라인은 아직 구현되지 않았다.
 
 - 원본의 키·기준 시점과 수집 실행 정보를 유지하고 재실행 시 중복을 방지한다.
 - 외부 API의 타임아웃, 제한된 재시도, 호출량, 부분 실패와 이전 정상값을 설계한다.
@@ -30,4 +30,4 @@ Spring Boot, Spring Batch, PostgreSQL/PostGIS, Redis는 제안된 기술이다. 
 
 ## 저장소 책임 구분
 
-`backend/`는 수집·저장·조회, `frontend/`는 지도·비교 화면, `analysis/`는 탐색·검증을 담당할 영역입니다. `configs/`와 `infra/`는 공통 설정과 실행 환경을 분리합니다. `tests/`는 연동·전체 흐름 검사, `evals/`는 데이터·분석 품질 평가, `scripts/`는 실행 보조 절차를 관리합니다. `data/`의 입력 데이터와 `workspace/`의 생성물은 로컬에 보관합니다. 제품 영역은 안내 문서와 빈 구현 디렉터리만 있습니다. 저장소 운영용 검사·Git 협업 스크립트와 CI 설정은 추가되어 있으며 [팀 Git 운영](../operations/team-github.md)을 따릅니다.
+`backend/`는 수집·저장·조회, `frontend/`는 지도·비교 화면, `analysis/`는 탐색·검증을 담당할 영역입니다. `configs/`와 `infra/`는 공통 설정과 실행 환경을 분리합니다. `tests/`는 연동·전체 흐름 검사, `evals/`는 데이터·분석 품질 평가, `scripts/`는 실행 보조 절차를 관리합니다. `data/`의 입력 데이터와 `workspace/`의 생성물은 로컬에 보관합니다. 백엔드 진입점·JDBC 검사와 로컬 DB 초기 구성이 있으며 제품 파이프라인은 미구현입니다. [팀 Git 운영](../operations/team-github.md)을 따릅니다.

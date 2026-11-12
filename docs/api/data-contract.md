@@ -14,3 +14,21 @@
 현재값 캐시와 함께 인구 관측 이력을 DB에 저장하는 방향을 검토한다. 수집 주기는 발급받은 키의 실제 호출 한도와 원천 갱신 주기를 확인하여 확정한다. 120개 장소를 15분마다 조회하면 재시도 전 하루 11,520회다.
 
 공식 출처: [서울 실시간 도시데이터](https://data.seoul.go.kr/dataList/OA-21285/A/1/datasetView.do), [서울시 추정매출 데이터](https://data.seoul.go.kr/dataList/OA-15572/F/1/datasetView.do), [서울시 인증키 안내](https://data.seoul.go.kr/together/mypage/actkeyMain.do).
+
+## 공개 샘플로 확인한 필드 (2026-11-11)
+
+아래는 [공개 샘플 수집 기록](../implementation/2026-11-11-d1-source-investigation.md)과 공식 안내를 대조한 초안이다. 샘플의 필드 존재 확인은 실제 운영 응답의 완전성·범위·식별자 유일성을 보장하지 않는다.
+
+| 원천 | 확인한 필드 | 의미와 남은 확인 |
+| --- | --- | --- |
+| 추정매출 `VwsmTrdarSelngQq` | `STDR_YYQU_CD`, `TRDAR_CD`, `SVC_INDUTY_CD`, `THSMON_SELNG_AMT`, `THSMON_SELNG_CO` | 분기·상권·업종, 추정매출 금액(원)·건수. 실제 집계 대상 및 매출과 점포 수의 분모 일치 확인 필요 |
+| 점포 `VwsmTrdarStorQq` | `STDR_YYQU_CD`, `TRDAR_CD`, `SVC_INDUTY_CD`, `SIMILR_INDUTY_STOR_CO`, `STOR_CO`, `FRC_STOR_CO` | 분기·상권·업종과 전체·일반·프랜차이즈 점포 수. 일반점포를 개인가게와 동일시하지 않음. [원천 설명](https://data.seoul.go.kr/dataList/OA-15577/A/1/datasetView.do) |
+| 실시간 인구 `citydata` | `AREA_CD`, `AREA_NM`, `LIVE_PPLTN_STTS`, `PPLTN_TIME`, `AREA_PPLTN_MIN`, `AREA_PPLTN_MAX` | 장소와 원천 관측 시각, 추정인구 하한·상한(명). 별도 수집 시각을 기록하고 샘플의 장소 코드를 운영 코드 확정에 사용하지 않음 |
+
+두 분기 데이터의 `(기준 분기, 상권 코드, 업종 코드)`는 결합·중복 검사의 **키 후보**이다. 원천의 범위·공간 구분과 실제 표본을 검증하기 전 유일키로 확정하지 않는다. 최초 샘플의 매출·점포 분기는 서로 달라 결합 표본이 아니다. 이후 실제 키로 2025년 1·2분기 커피·음료 업종의 독립문역 1번(`3110002`)과 세검정초등학교(`3110003`)가 양쪽 데이터에서 존재함을 확인했다. 부분 페이지 탐색 결과이므로 전체 분기의 유일성·정합성 증거는 아니다. [표본 확인 기록](../implementation/2026-11-11-d1-source-investigation.md)을 따른다.
+
+정상 분기 통계 응답은 서비스 객체 안의 `RESULT.CODE`, 오류는 최상위 `RESULT.CODE`가 반환되는 사례를 확인했다. 도시데이터 샘플은 최상위 `RESULT`의 `RESULT.CODE`를 사용한다. HTTP 성공만으로 수집 성공을 판정하지 않는다. 누락·불일치·실패는 0으로 대체하지 않는다.
+
+매출·점포 API의 한 번 요청 범위는 공식 안내상 최대 1,000행이며, 실제 키로 1,000행 단위의 표본 조회를 확인했다. 이는 일일 호출 한도가 아니다. 인증키별·서비스별 일일 및 시간당 제한과 한도 초과 응답은 확정되지 않았다. 실시간 통합 도시데이터는 한 번에 한 장소를 요청한다. [분기 표본 확인 및 호출 조건](../implementation/2026-11-11-d1-source-investigation.md)에 실제 호출 범위와 공식 안내의 차이를 기록한다.
+
+서울시는 실시간 도시데이터 API에 HTTPS 제공이 불가하다고 [공식 답변](https://data.seoul.go.kr/together/notice/inquireView.do?bbsCd=10003&ditcCd=QNA01&seq=1d2186fcde0d53cbbb2814bec743624a)했다. 해당 답변을 다른 데이터셋의 모든 접속 경로에 일반화하지 않는다. API 키가 URL에 포함되는 요청의 전송·로그 노출 위험과 이용 조건을 검토하기 전 운영 인증키를 전송하지 않는다.

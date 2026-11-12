@@ -1,0 +1,56 @@
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from scripts.probe_quarter_samples import probe
+
+
+class QuarterProbeTest(unittest.TestCase):
+    def test_bounded_pages_find_targets_without_leaking_key(self):
+        def opener(url, timeout):
+            quarter = url.rstrip('/').split('/')[-1]
+            service = 'VwsmTrdarSelngQq' if 'VwsmTrdarSelngQq' in url else 'VwsmTrdarStorQq'
+            first = '/1/2/' in url
+            areas = ['3110002', '9999999'] if first else ['3110003']
+            rows = [{'STDR_YYQU_CD': quarter, 'TRDAR_CD': a, 'SVC_INDUTY_CD': 'CS100010'} for a in areas]
+            return io.BytesIO(json.dumps({service: {'RESULT': {'CODE': 'INFO-000'}, 'list_total_count': 3, 'row': rows}}).encode())
+
+        with tempfile.TemporaryDirectory() as tmp, patch('scripts.probe_quarter_samples.PAGE_SIZE', 2):
+            run, report = probe('privatekey9876', Path(tmp), opener)
+            self.assertEqual(len(report['results']), 4)
+            self.assertTrue(all(x['status'] == 'targets_found' and x['pages'] == 2 for x in report['results']))
+            for path in run.iterdir():
+                self.assertNotIn(b'privatekey9876', path.read_bytes())
+
+    def test_repeated_pages_are_failed_and_other_sources_continue(self):
+        def opener(url, timeout):
+            quarter = url.rstrip('/').split('/')[-1]
+            service = 'VwsmTrdarSelngQq' if 'VwsmTrdarSelngQq' in url else 'VwsmTrdarStorQq'
+            rows = [{'STDR_YYQU_CD': quarter, 'TRDAR_CD': '9999999', 'SVC_INDUTY_CD': 'CS100010'}] * 2
+            return io.BytesIO(json.dumps({service: {'RESULT': {'CODE': 'INFO-000'}, 'list_total_count': 10, 'row': rows}}).encode())
+
+        with tempfile.TemporaryDirectory() as tmp, patch('scripts.probe_quarter_samples.PAGE_SIZE', 2):
+            _, report = probe('privatekey9876', Path(tmp), opener)
+            self.assertTrue(all(x['status'] == 'failed' and x['pages'] == 2 for x in report['results']))
+
+    def test_empty_key_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaises(ValueError):
+            probe('', Path(tmp), lambda *args, **kwargs: self.fail('unexpected request'))
+
+    def test_page_limit_never_claims_a_complete_scan(self):
+        def opener(url, timeout):
+            quarter = url.rstrip('/').split('/')[-1]
+            service = 'VwsmTrdarSelngQq' if 'VwsmTrdarSelngQq' in url else 'VwsmTrdarStorQq'
+            rows = [{'STDR_YYQU_CD': quarter, 'TRDAR_CD': '9999999', 'SVC_INDUTY_CD': 'CS100010'}] * 2
+            return io.BytesIO(json.dumps({service: {'RESULT': {'CODE': 'INFO-000'}, 'list_total_count': 10, 'row': rows}}).encode())
+
+        with tempfile.TemporaryDirectory() as tmp, patch('scripts.probe_quarter_samples.PAGE_SIZE', 2), patch('scripts.probe_quarter_samples.MAX_PAGES', 1):
+            _, report = probe('privatekey9876', Path(tmp), opener)
+            self.assertTrue(all(x['status'] == 'page_limit' and not x['complete_scan'] for x in report['results']))
+
+
+if __name__ == '__main__':
+    unittest.main()

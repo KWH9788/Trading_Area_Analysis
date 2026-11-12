@@ -43,6 +43,25 @@ jobs:
         shell: powershell
         run: ./scripts/test-team-workflow.ps1
 
+  product-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Test collection probes and secret handling
+        run: python -m unittest discover -s tests/integration -p 'test_*.py' -v
+      - name: Test backend with in-memory database
+        working-directory: backend
+        run: bash gradlew test
+
   main-protection:
     runs-on: windows-latest
     steps:
@@ -65,7 +84,7 @@ jobs:
 
   required-checks:
     if: ${{ always() }}
-    needs: [repository-checks, workflow-tests, main-protection]
+    needs: [repository-checks, workflow-tests, main-protection, product-tests]
     permissions:
       contents: read
       checks: read
@@ -76,10 +95,12 @@ jobs:
           REPOSITORY_RESULT: ${{ needs.repository-checks.result }}
           PROTECTION_RESULT: ${{ needs.main-protection.result }}
           WORKFLOW_RESULT: ${{ needs.workflow-tests.result }}
+          PRODUCT_RESULT: ${{ needs.product-tests.result }}
         run: |
           test "$REPOSITORY_RESULT" = success
           test "$WORKFLOW_RESULT" = success
           test "$PROTECTION_RESULT" = success
+          test "$PRODUCT_RESULT" = success
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
