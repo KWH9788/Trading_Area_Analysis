@@ -72,7 +72,7 @@ python -m unittest discover -s tests/integration -p test_public_samples.py -v
 python scripts/collect_authenticated_sample.py --acknowledge-http
 ```
 
-매출·점포 각 1행과 인구 장소 `POI009`를 각각 한 번 요청하고, 성공 응답과 실패 상태를 `data/raw/seoul-authenticated-samples/` 아래 별도 실행 폴더에 기록합니다. 오류 메시지와 URL은 기록하지 않습니다. 실제 키가 응답에 포함되면 원본을 저장하지 않습니다. 세 요청 중 하나라도 실패하면 종료 코드 1입니다. 인구 응답 코드가 `POI009`가 아니면 실패로 처리합니다. 이 명령은 원하는 상권·분기 필터, 페이징, DB 적재 또는 자동 재시도를 제공하지 않습니다. 최초 실제 실행은 아직 확인되지 않았습니다.
+매출·점포 각 1행과 인구 장소 `POI009`를 각각 한 번 요청하고, 성공 응답과 실패 상태를 `data/raw/seoul-authenticated-samples/` 아래 별도 실행 폴더에 기록합니다. 오류 메시지와 URL은 기록하지 않습니다. 실제 키가 응답에 포함되면 원본을 저장하지 않습니다. 세 요청 중 하나라도 실패하면 종료 코드 1입니다. 인구 응답 코드가 `POI009`가 아니면 실패로 처리합니다. 이 명령은 원하는 상권·분기 필터, 페이징, DB 적재 또는 자동 재시도를 제공하지 않습니다. 2026-11-12 세 원천의 실제 소량 요청 결과는 [구현 기록](../implementation/2026-11-11-d1-source-investigation.md)에 있습니다.
 
 ```powershell
 git diff --check
