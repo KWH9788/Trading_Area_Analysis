@@ -64,6 +64,16 @@ python -m unittest discover -s tests/integration -p test_public_samples.py -v
 
 샘플 응답은 요청한 장소를 확인하는 데 사용할 수 없고, 조회 범위는 원천의 공개 샘플 제한을 따릅니다. 원천이 안내한 HTTP를 사용하므로 이 명령에 실제 인증키를 넣을 수 없게 했습니다. 운영 인증키로 대상 상권·기간을 수집하는 기능은 아직 없습니다. [조사 기록](../implementation/2026-11-11-d1-source-investigation.md)을 확인합니다.
 
+### 실제 인증키로 소량 확인 (선택)
+
+서울시의 안내에 따르면 실시간 도시데이터 API는 HTTPS를 제공하지 않아 아래 명령의 인증키는 네트워크 구간에서 암호화되지 않습니다. 키 노출 위험을 이해하고 직접 선택할 때만 신뢰할 수 있는 네트워크에서 실행합니다. 환경 변수나 파일에는 키를 쓰지 않고 터미널에서 숨김 입력받습니다. 명령줄에 키 값을 붙이지 않습니다.
+
+```powershell
+python scripts/collect_authenticated_sample.py --acknowledge-http
+```
+
+매출·점포 각 1행과 인구 장소 `POI009`를 각각 한 번 요청하고, 성공 응답과 실패 상태를 `data/raw/seoul-authenticated-samples/` 아래 별도 실행 폴더에 기록합니다. 오류 메시지와 URL은 기록하지 않습니다. 실제 키가 응답에 포함되면 원본을 저장하지 않습니다. 세 요청 중 하나라도 실패하면 종료 코드 1입니다. 인구 응답 코드가 `POI009`가 아니면 실패로 처리합니다. 이 명령은 원하는 상권·분기 필터, 페이징, DB 적재 또는 자동 재시도를 제공하지 않습니다. 최초 실제 실행은 아직 확인되지 않았습니다.
+
 ```powershell
 git diff --check
 git status --short

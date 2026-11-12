@@ -56,8 +56,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Test public sample failure handling
-        run: python -m unittest discover -s tests/integration -p test_public_samples.py -v
+      - name: Test sample collection and secret handling
+        run: python -m unittest discover -s tests/integration -p 'test_*sample*.py' -v
       - name: Test backend with in-memory database
         working-directory: backend
         run: bash gradlew test

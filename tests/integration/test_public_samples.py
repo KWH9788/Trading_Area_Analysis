@@ -39,6 +39,22 @@ class SampleCollectionTest(unittest.TestCase):
             self.assertFalse((run / "population.json").exists())
             self.assertEqual(report["sources"]["sales"]["error"], "TimeoutError")
 
+    def test_malformed_structures_do_not_abort_other_sources(self):
+        def opener(url, timeout):
+            if "VwsmTrdarSelngQq" in url:
+                return io.BytesIO(b'[]')
+            if "VwsmTrdarStorQq" in url:
+                return io.BytesIO(b'{"VwsmTrdarStorQq":{"RESULT":null}}')
+            return io.BytesIO(b'{"RESULT":{"RESULT.CODE":"INFO-000"},"CITYDATA":{"AREA_CD":"POI009","LIVE_PPLTN_STTS":{"bad":1}}}')
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run, report = collect(Path(tmp), opener)
+            self.assertEqual([report["sources"][x]["status"] for x in ("sales", "stores", "population")], ["failed"] * 3)
+            self.assertTrue((run / "run.json").exists())
+            self.assertEqual(report["sources"]["sales"]["error"], "ValueError")
+            self.assertEqual(report["sources"]["stores"]["error"], "ValueError")
+            self.assertFalse((run / "population.json").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

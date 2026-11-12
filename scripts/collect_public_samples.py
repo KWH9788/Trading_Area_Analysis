@@ -28,18 +28,27 @@ def collect(output_root, opener=urlopen):
             with opener(f"{BASE}/{service}/{query}/", timeout=15) as response:
                 raw = response.read()
             payload = json.loads(raw)
+            if not isinstance(payload, dict):
+                raise ValueError("response must be an object")
             container = payload.get(service, payload) if service != "citydata" else payload
+            if not isinstance(container, dict):
+                raise ValueError("service result must be an object")
             result = container.get("RESULT", {})
+            if not isinstance(result, dict):
+                raise ValueError("result must be an object")
             code = result.get("CODE", result.get("RESULT.CODE"))
             if code != "INFO-000":
                 entry["error"] = f"API result {code or 'missing'}"
                 continue
             if name == "population":
                 data = payload.get("CITYDATA", {})
-                if data.get("AREA_CD") != "POI009" or not data.get("LIVE_PPLTN_STTS"):
+                if not isinstance(data, dict):
+                    raise ValueError("city result must be an object")
+                observations = data.get("LIVE_PPLTN_STTS")
+                if data.get("AREA_CD") != "POI009" or not isinstance(observations, list) or not observations:
                     entry["error"] = "unexpected sample place or missing population"
                     continue
-                entry["records"] = len(data["LIVE_PPLTN_STTS"])
+                entry["records"] = len(observations)
             else:
                 rows = container.get("row")
                 if not isinstance(rows, list) or not rows:
