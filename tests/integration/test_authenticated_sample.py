@@ -3,8 +3,9 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from scripts.collect_authenticated_sample import collect
+from scripts.collect_authenticated_sample import collect, main
 
 
 class AuthenticatedSampleTest(unittest.TestCase):
@@ -41,6 +42,14 @@ class AuthenticatedSampleTest(unittest.TestCase):
             run, report = collect("privatekey9876", Path(tmp), opener)
             self.assertEqual(report["sources"]["population"]["status"], "failed")
             self.assertFalse((run / "population.json").exists())
+
+    def test_cli_reports_key_and_directory_failures_separately(self):
+        with patch("scripts.collect_authenticated_sample.getpass.getpass", return_value="  sample  "), patch("builtins.print") as output:
+            self.assertEqual(main(["--acknowledge-http"]), 1)
+            self.assertIn("Key format", output.call_args.args[0])
+        with patch("scripts.collect_authenticated_sample.getpass.getpass", return_value=" validkey "), patch("scripts.collect_authenticated_sample.collect", side_effect=PermissionError), patch("builtins.print") as output:
+            self.assertEqual(main(["--acknowledge-http"]), 1)
+            self.assertIn("output directory", output.call_args.args[0])
 
 
 if __name__ == "__main__":

@@ -70,17 +70,24 @@ def collect(key, output_root, opener=urlopen):
     return run, report
 
 
-if __name__ == "__main__":
-    if sys.argv[1:] != ["--acknowledge-http"]:
+def main(args):
+    if args != ["--acknowledge-http"]:
         print("HTTP sends the API key without transport encryption. Pass --acknowledge-http to accept this risk.")
-        sys.exit(2)
+        return 2
     try:
-        key = getpass.getpass("Seoul API key (input hidden): ")
+        key = getpass.getpass("Seoul API key (input hidden): ").strip()
         path, report = collect(key, ROOT / "data" / "raw" / "seoul-authenticated-samples")
-    except (ValueError, OSError):
-        print("Invalid key or unable to create output directory.")
-        sys.exit(1)
+    except ValueError:
+        print("Key format rejected before any request. Copy the issued key only, without quotes or URL.")
+        return 1
+    except OSError:
+        print("Unable to create or write the local output directory. Check folder permissions and disk space.")
+        return 1
     print(f"Sample run: {path}")
     for name, entry in report["sources"].items():
         print(f"{name}: {entry['status']} {entry.get('error', '')}")
-    sys.exit(0 if all(entry["status"] == "success" for entry in report["sources"].values()) else 1)
+    return 0 if all(entry["status"] == "success" for entry in report["sources"].values()) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
