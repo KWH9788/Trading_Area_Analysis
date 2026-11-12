@@ -82,7 +82,7 @@ HTTP로 실제 키가 암호화 없이 전송되는 위험을 수용할 때만 �
 python scripts/probe_quarter_samples.py --acknowledge-http
 ```
 
-매출·점포 각 분기별로 한 페이지 최대 1,000행, 최대 30페이지까지 요청하므로 **최대 120회 호출**합니다. 두 표본이 모두 확인되면 해당 분기 탐색은 멈춥니다. `targets_found`는 두 행을 찾았다는 의미이며 조기 종료 시 전체 분기의 완전성이나 중복 부재를 보장하지 않습니다. `targets_missing`은 수신한 전체 페이지에서 찾지 못한 경우, `page_limit`은 30페이지를 읽었으나 미확인인 경우입니다. 오류·반복 페이지는 `failed`입니다. 원본 페이지와 조건·시각·결과는 Git 제외 `data/raw/seoul-quarter-probes/`에 기록합니다. 실제 대상 조회는 아직 실행하지 않았습니다.
+매출·점포 각 분기별로 한 페이지 최대 1,000행, 최대 30페이지까지 요청하므로 **최대 120회 호출**합니다. 두 표본이 모두 확인되면 해당 분기 탐색은 멈춥니다. `targets_found`는 두 행을 찾았다는 의미이며 조기 종료 시 전체 분기의 완전성이나 중복 부재를 보장하지 않습니다. `targets_missing`은 수신한 전체 페이지에서 찾지 못한 경우, `page_limit`은 30페이지를 읽었으나 미확인인 경우입니다. 오류·반복 페이지는 `failed`입니다. 원본 페이지와 조건·시각·결과는 Git 제외 `data/raw/seoul-quarter-probes/`에 기록합니다. 2026-11-12 실제 조회에서 네 조합의 대상 행을 찾았습니다. 자세한 범위는 [구현 기록](../implementation/2026-11-11-d1-source-investigation.md)을 확인합니다.
 
 ```powershell
 git diff --check
