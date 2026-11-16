@@ -26,11 +26,18 @@ public class QuarterlyImportCommand implements ApplicationRunner {
         runs.start(runId, "quarterly_probe_import", Instant.now());
         try {
             var result = importer.importProbe(Path.of(values.get(0)), runId);
-            if (!runs.finish(runId, "partial", Instant.now())) throw new IllegalStateException("Unable to finish import run");
-            System.out.printf("Partial probe import: run=%s pages=%d read=%d inserted=%d duplicates=%d outside_selection=%d%n",
-                    runId, result.pages(), result.readRows(), result.inserted(), result.duplicates(), result.outsideSelection());
+            String status = result.pagesComplete() ? "success" : "partial";
+            if (!runs.finish(runId, status, Instant.now())) throw new IllegalStateException("Unable to finish import run");
+            System.out.printf("Probe import: run=%s status=%s pages=%d read=%d inserted=%d duplicates=%d outside_selection=%d%n",
+                    runId, status, result.pages(), result.readRows(), result.inserted(), result.duplicates(), result.outsideSelection());
         } catch (Exception ex) {
-            try { runs.finish(runId, "failed", Instant.now()); }
+            String reason = ex instanceof java.io.IOException ? "input_unavailable"
+                    : ex instanceof IllegalArgumentException ? "invalid_data"
+                    : ex instanceof org.springframework.dao.DataAccessException ? "database_error" : "unexpected_error";
+            try {
+                if (!runs.fail(runId, reason, Instant.now()))
+                    ex.addSuppressed(new IllegalStateException("Unable to record failed run"));
+            }
             catch (Exception recordFailure) { ex.addSuppressed(recordFailure); }
             throw ex;
         }

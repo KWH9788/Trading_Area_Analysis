@@ -42,4 +42,15 @@ class BackendApplicationTests {
 		assertThrows(DataIntegrityViolationException.class, () -> runs.start(id, "synthetic", start));
 	}
 
+	@Test
+	void recordsSanitizedFailureCategory() {
+		UUID id = UUID.randomUUID();
+		Instant start = Instant.parse("2025-01-01T00:00:00Z");
+		runs.start(id, "synthetic", start);
+		assertThrows(IllegalArgumentException.class, () -> runs.fail(id, "untrusted details", start));
+		assertTrue(runs.fail(id, "input_unavailable", start.plusSeconds(1)));
+		assertEquals("input_unavailable", jdbc.queryForObject("SELECT failure_reason FROM collection_run WHERE id=?", String.class, id));
+		assertFalse(runs.fail(id, "database_error", start.plusSeconds(2)));
+	}
+
 }

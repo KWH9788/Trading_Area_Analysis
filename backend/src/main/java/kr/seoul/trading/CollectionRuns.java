@@ -26,4 +26,11 @@ public class CollectionRuns {
         return jdbc.update("UPDATE collection_run SET status = ?, finished_at = ? WHERE id = ? AND status = 'running'",
                 status, java.sql.Timestamp.from(finishedAt), id) == 1;
     }
+
+    public boolean fail(UUID id, String reason, Instant finishedAt) {
+        if (!java.util.Set.of("input_unavailable", "invalid_data", "database_error", "unexpected_error").contains(reason))
+            throw new IllegalArgumentException("Invalid failure category");
+        return jdbc.update("UPDATE collection_run SET status = 'failed', failure_reason = ?, finished_at = ? WHERE id = ? AND status = 'running'",
+                reason, java.sql.Timestamp.from(finishedAt), id) == 1;
+    }
 }

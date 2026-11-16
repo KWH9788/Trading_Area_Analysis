@@ -94,4 +94,37 @@ class QuarterlyProbeImportTests {
         assertThrows(IllegalArgumentException.class, () -> importer.importProbe(dir, UUID.randomUUID()));
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM quarterly_observation WHERE probe_id=?", Integer.class, probeId));
     }
+
+    @Test void completedPagesRequireConsistentCounts() throws Exception {
+        Path dir = makeProbe();
+        Path manifest = dir.resolve("run.json");
+        Files.writeString(manifest, Files.readString(manifest).replace("\"status\":\"targets_found\"", "\"status\":\"targets_found\",\"complete_scan\":true,\"total\":2"));
+        for (String source : new String[]{"sales", "stores"}) for (String quarter : new String[]{"20251", "20252"}) {
+            Path page = dir.resolve(source + "-" + quarter + "-1-1000.json");
+            Files.writeString(page, Files.readString(page).replace("\"RESULT\":", "\"list_total_count\":2,\"RESULT\":"));
+        }
+        var result = importer.importProbe(dir, UUID.randomUUID());
+        assertTrue(result.pagesComplete());
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM quarterly_import_run WHERE probe_id=? AND scan_status='pages_read'", Integer.class, probeId));
+    }
+
+    @Test void inaccurateCompleteScanIsRejected() throws Exception {
+        Path dir = makeProbe();
+        Path manifest = dir.resolve("run.json");
+        Files.writeString(manifest, Files.readString(manifest).replace("\"status\":\"targets_found\"", "\"status\":\"targets_found\",\"complete_scan\":true,\"total\":3"));
+        assertThrows(IllegalArgumentException.class, () -> importer.importProbe(dir, UUID.randomUUID()));
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM quarterly_observation WHERE probe_id=?", Integer.class, probeId));
+    }
+
+    @Test void recordsKnownApiCallsAndRejectsInconsistentCounts() throws Exception {
+        Path dir = makeProbe();
+        Path manifest = dir.resolve("run.json");
+        String original = Files.readString(manifest);
+        Files.writeString(manifest, original.replace("\"page_size\":1000", "\"actual_calls\":4,\"retry_count\":0,\"page_size\":1000"));
+        importer.importProbe(dir, UUID.randomUUID());
+        assertEquals(4, jdbc.queryForObject("SELECT api_calls FROM quarterly_import_run WHERE probe_id=?", Integer.class, probeId));
+        Files.writeString(manifest, original.replace("\"page_size\":1000", "\"actual_calls\":3,\"page_size\":1000"));
+        assertThrows(IllegalArgumentException.class, () -> importer.importProbe(dir, UUID.randomUUID()));
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM quarterly_import_run WHERE probe_id=?", Integer.class, probeId));
+    }
 }

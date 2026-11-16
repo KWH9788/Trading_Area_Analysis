@@ -42,6 +42,7 @@ public class QuarterlyProbeImport {
         Set<String> groups = new HashSet<>();
         Set<String> selected = new HashSet<>();
         int pages = 0, read = 0, added = 0, duplicates = 0;
+        boolean pagesComplete = true;
         for (JsonNode entry : entries) {
             String source = required(entry, "source"), quarter = required(entry, "quarter");
             if (!(source.equals("sales") || source.equals("stores")) || !QUARTERS.contains(quarter)
@@ -49,6 +50,12 @@ public class QuarterlyProbeImport {
                 throw new IllegalArgumentException("Probe is incomplete or has invalid source/quarter");
             int pageCount = entry.path("pages").asInt(-1), pageSize = manifest.path("page_size").asInt(-1);
             if (pageCount < 1 || pageCount > 100 || pageSize != 1000) throw new IllegalArgumentException("Invalid paging");
+            boolean groupComplete = entry.path("complete_scan").isBoolean() && entry.path("complete_scan").booleanValue();
+            pagesComplete &= groupComplete;
+            long groupTotal = groupComplete ? entry.path("total").asLong(-1) : -1;
+            long groupRows = 0;
+            if (groupComplete && (groupTotal <= (long) (pageCount - 1) * pageSize || groupTotal > (long) pageCount * pageSize))
+                throw new IllegalArgumentException("Invalid complete scan total");
             String service = source.equals("sales") ? "VwsmTrdarSelngQq" : "VwsmTrdarStorQq";
             for (int page = 0; page < pageCount; page++) {
                 int first = page * pageSize + 1, last = first + pageSize - 1;
@@ -59,6 +66,10 @@ public class QuarterlyProbeImport {
                 JsonNode rows = response.path("row");
                 if (!"INFO-000".equals(response.path("RESULT").path("CODE").asText()) || !rows.isArray() || rows.isEmpty())
                     throw new IllegalArgumentException("Invalid source page");
+                if (groupComplete && (response.path("list_total_count").asLong(-1) != groupTotal
+                        || rows.size() != Math.min((long) pageSize, groupTotal - (long) page * pageSize)))
+                    throw new IllegalArgumentException("Incomplete page or inconsistent source total");
+                groupRows += rows.size();
                 pages++;
                 for (JsonNode row : rows) {
                     read++;
@@ -95,11 +106,16 @@ public class QuarterlyProbeImport {
                     }
                 }
             }
+            if (groupComplete && groupRows != groupTotal) throw new IllegalArgumentException("Incomplete source scan");
         }
         if (selected.size() != 8) throw new IllegalArgumentException("Expected target rows not present");
-        jdbc.update("INSERT INTO quarterly_import_run VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'partial')", importId,
-                probeId, java.sql.Timestamp.from(Instant.now()), pages, read, added, duplicates, read - selected.size());
-        return new Result(pages, read, added, duplicates, read - selected.size());
+        Integer calls = optionalNonnegative(manifest, "actual_calls"), retries = optionalNonnegative(manifest, "retry_count");
+        if (calls != null && calls < pages) throw new IllegalArgumentException("API calls fewer than stored pages");
+        if (calls != null && retries != null && retries > calls) throw new IllegalArgumentException("Invalid retry count");
+        jdbc.update("INSERT INTO quarterly_import_run (id, probe_id, imported_at, pages, read_rows, inserted_rows, duplicate_rows, outside_selection, api_calls, api_retries, scan_status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", importId,
+                probeId, java.sql.Timestamp.from(Instant.now()), pages, read, added, duplicates, read - selected.size(),
+                calls, retries, pagesComplete ? "pages_read" : "partial");
+        return new Result(pages, read, added, duplicates, read - selected.size(), pagesComplete);
     }
 
     private static String required(JsonNode node, String field) {
@@ -108,5 +124,13 @@ public class QuarterlyProbeImport {
         return value.asText();
     }
 
-    public record Result(int pages, int readRows, int inserted, int duplicates, int outsideSelection) {}
+    private static Integer optionalNonnegative(JsonNode node, String field) {
+        JsonNode value = node.path(field);
+        if (value.isMissingNode() || value.isNull()) return null;
+        if (!value.isIntegralNumber() || !value.canConvertToInt() || value.intValue() < 0)
+            throw new IllegalArgumentException("Invalid count: " + field);
+        return value.intValue();
+    }
+
+    public record Result(int pages, int readRows, int inserted, int duplicates, int outsideSelection, boolean pagesComplete) {}
 }

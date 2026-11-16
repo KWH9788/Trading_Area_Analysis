@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS collection_run (
     source VARCHAR(100) NOT NULL,
     started_at TIMESTAMP WITH TIME ZONE NOT NULL,
     finished_at TIMESTAMP WITH TIME ZONE,
+    failure_reason VARCHAR(32),
     status VARCHAR(20) NOT NULL CHECK (status IN ('running', 'success', 'partial', 'failed')),
     CHECK (finished_at IS NULL OR finished_at >= started_at)
 );
@@ -27,5 +28,7 @@ CREATE TABLE IF NOT EXISTS quarterly_import_run (
     inserted_rows INTEGER NOT NULL,
     duplicate_rows INTEGER NOT NULL,
     outside_selection INTEGER NOT NULL,
+    api_calls INTEGER,
+    api_retries INTEGER,
     scan_status VARCHAR(20) NOT NULL
 );
