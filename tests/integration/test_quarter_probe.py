@@ -51,6 +51,53 @@ class QuarterProbeTest(unittest.TestCase):
             _, report = probe('privatekey9876', Path(tmp), opener)
             self.assertTrue(all(x['status'] == 'page_limit' and not x['complete_scan'] for x in report['results']))
 
+    def test_full_scan_does_not_stop_after_finding_targets(self):
+        def opener(url, timeout):
+            quarter = url.rstrip('/').split('/')[-1]
+            service = 'VwsmTrdarSelngQq' if 'VwsmTrdarSelngQq' in url else 'VwsmTrdarStorQq'
+            areas = ['3110002', '3110003'] if '/1/2/' in url else ['9999999']
+            rows = [{'STDR_YYQU_CD': quarter, 'TRDAR_CD': a, 'SVC_INDUTY_CD': 'CS100010'} for a in areas]
+            return io.BytesIO(json.dumps({service: {'RESULT': {'CODE': 'INFO-000'}, 'list_total_count': 3, 'row': rows}}).encode())
+
+        with tempfile.TemporaryDirectory() as tmp, patch('scripts.probe_quarter_samples.PAGE_SIZE', 2):
+            _, report = probe('privatekey9876', Path(tmp), opener, full_scan=True)
+            self.assertEqual(report['actual_calls'], 8)
+            self.assertTrue(all(x['status'] == 'targets_found' and x['complete_scan'] and x['pages'] == 2 for x in report['results']))
+
+    def test_full_scan_stops_at_global_budget(self):
+        def opener(url, timeout):
+            quarter = url.rstrip('/').split('/')[-1]
+            service = 'VwsmTrdarSelngQq' if 'VwsmTrdarSelngQq' in url else 'VwsmTrdarStorQq'
+            page = url.rstrip('/').split('/')[-3]
+            rows = [{'STDR_YYQU_CD': quarter, 'TRDAR_CD': page, 'SVC_INDUTY_CD': 'CS100010'}] * 2
+            return io.BytesIO(json.dumps({service: {'RESULT': {'CODE': 'INFO-000'}, 'list_total_count': 20, 'row': rows}}).encode())
+
+        with tempfile.TemporaryDirectory() as tmp, patch('scripts.probe_quarter_samples.PAGE_SIZE', 2), patch('scripts.probe_quarter_samples.FULL_MAX_CALLS', 3):
+            _, report = probe('privatekey9876', Path(tmp), opener, full_scan=True)
+            self.assertEqual(report['actual_calls'], 3)
+            self.assertTrue(all(x['status'] == 'call_budget_exhausted' and not x['complete_scan'] for x in report['results']))
+
+    def test_no_data_is_not_reported_as_zero_values(self):
+        def opener(url, timeout):
+            return io.BytesIO(b'{"RESULT":{"CODE":"INFO-200","MESSAGE":"no data"}}')
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run, report = probe('privatekey9876', Path(tmp), opener, full_scan=True)
+            self.assertEqual(report['actual_calls'], 4)
+            self.assertTrue(all(x['status'] == 'targets_missing' and x['reason'] == 'source_no_data' for x in report['results']))
+            self.assertTrue((run / 'sales-20251-1-1000.json').exists())
+
+    def test_short_page_with_targets_is_not_claimed_complete(self):
+        def opener(url, timeout):
+            quarter = url.rstrip('/').split('/')[-1]
+            service = 'VwsmTrdarSelngQq' if 'VwsmTrdarSelngQq' in url else 'VwsmTrdarStorQq'
+            rows = [{'STDR_YYQU_CD': quarter, 'TRDAR_CD': a, 'SVC_INDUTY_CD': 'CS100010'} for a in ('3110002', '3110003')]
+            return io.BytesIO(json.dumps({service: {'RESULT': {'CODE': 'INFO-000'}, 'list_total_count': 3, 'row': rows}}).encode())
+
+        with tempfile.TemporaryDirectory() as tmp, patch('scripts.probe_quarter_samples.PAGE_SIZE', 3):
+            _, report = probe('privatekey9876', Path(tmp), opener)
+            self.assertTrue(all(x['status'] == 'failed' for x in report['results']))
+
 
 if __name__ == '__main__':
     unittest.main()

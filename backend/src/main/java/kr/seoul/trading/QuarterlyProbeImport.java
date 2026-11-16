@@ -48,7 +48,7 @@ public class QuarterlyProbeImport {
                     || !groups.add(source + quarter) || !"targets_found".equals(required(entry, "status")))
                 throw new IllegalArgumentException("Probe is incomplete or has invalid source/quarter");
             int pageCount = entry.path("pages").asInt(-1), pageSize = manifest.path("page_size").asInt(-1);
-            if (pageCount < 1 || pageCount > 30 || pageSize != 1000) throw new IllegalArgumentException("Invalid paging");
+            if (pageCount < 1 || pageCount > 100 || pageSize != 1000) throw new IllegalArgumentException("Invalid paging");
             String service = source.equals("sales") ? "VwsmTrdarSelngQq" : "VwsmTrdarStorQq";
             for (int page = 0; page < pageCount; page++) {
                 int first = page * pageSize + 1, last = first + pageSize - 1;
