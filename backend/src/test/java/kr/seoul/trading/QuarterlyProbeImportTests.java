@@ -50,10 +50,10 @@ class QuarterlyProbeImportTests {
 
     @Test void importAndRepeatAreIdempotent() throws Exception {
         Path dir = makeProbe();
-        var first = importer.importProbe(dir);
+        var first = importer.importProbe(dir, UUID.randomUUID());
         assertEquals(8, first.inserted());
         assertEquals(0, first.duplicates());
-        var second = importer.importProbe(dir);
+        var second = importer.importProbe(dir, UUID.randomUUID());
         assertEquals(0, second.inserted());
         assertEquals(8, second.duplicates());
         assertEquals(8, jdbc.queryForObject("SELECT count(*) FROM quarterly_observation WHERE probe_id=?", Integer.class, probeId));
@@ -63,7 +63,7 @@ class QuarterlyProbeImportTests {
     @Test void missingPageRollsBackPriorInserts() throws Exception {
         Path dir = makeProbe();
         Files.delete(dir.resolve("stores-20252-1-1000.json"));
-        assertThrows(Exception.class, () -> importer.importProbe(dir));
+        assertThrows(Exception.class, () -> importer.importProbe(dir, UUID.randomUUID()));
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM quarterly_observation WHERE probe_id=?", Integer.class, probeId));
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM quarterly_import_run WHERE probe_id=?", Integer.class, probeId));
     }
@@ -72,16 +72,16 @@ class QuarterlyProbeImportTests {
         Path dir = makeProbe();
         Path page = dir.resolve("sales-20252-1-1000.json");
         Files.writeString(page, Files.readString(page).replace("\"THSMON_SELNG_CO\":0.0", "\"THSMON_SELNG_CO\":null"));
-        assertThrows(IllegalArgumentException.class, () -> importer.importProbe(dir));
+        assertThrows(IllegalArgumentException.class, () -> importer.importProbe(dir, UUID.randomUUID()));
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM quarterly_observation WHERE probe_id=?", Integer.class, probeId));
     }
 
     @Test void changedObservationDoesNotOverwritePreviousVersion() throws Exception {
         Path dir = makeProbe();
-        importer.importProbe(dir);
+        importer.importProbe(dir, UUID.randomUUID());
         Path page = dir.resolve("sales-20252-1-1000.json");
         Files.writeString(page, Files.readString(page).replace("\"THSMON_SELNG_AMT\":100.0", "\"THSMON_SELNG_AMT\":101.0"));
-        assertThrows(IllegalArgumentException.class, () -> importer.importProbe(dir));
+        assertThrows(IllegalArgumentException.class, () -> importer.importProbe(dir, UUID.randomUUID()));
         assertEquals(8, jdbc.queryForObject("SELECT count(*) FROM quarterly_observation WHERE probe_id=?", Integer.class, probeId));
         String saved = jdbc.queryForObject("SELECT raw_json FROM quarterly_observation WHERE source='sales' AND quarter='20252' AND area_code='3110002' AND probe_id=?", String.class, probeId);
         assertTrue(saved.contains("100.0"));
@@ -91,7 +91,7 @@ class QuarterlyProbeImportTests {
         Path dir = makeProbe();
         Path page = dir.resolve("stores-20252-1-1000.json");
         Files.writeString(page, Files.readString(page).replace("\"FRC_STOR_CO\":1.0", "\"FRC_STOR_CO\":2.0"));
-        assertThrows(IllegalArgumentException.class, () -> importer.importProbe(dir));
+        assertThrows(IllegalArgumentException.class, () -> importer.importProbe(dir, UUID.randomUUID()));
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM quarterly_observation WHERE probe_id=?", Integer.class, probeId));
     }
 }

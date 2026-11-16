@@ -31,7 +31,7 @@ public class QuarterlyProbeImport {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Result importProbe(Path dir) throws IOException, NoSuchAlgorithmException {
+    public Result importProbe(Path dir, UUID importId) throws IOException, NoSuchAlgorithmException {
         String probeId = dir.getFileName().toString();
         if (!probeId.matches("[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}")) throw new IllegalArgumentException("Invalid probe directory name");
         JsonNode manifest = mapper.readTree(Files.readAllBytes(dir.resolve("run.json")));
@@ -97,7 +97,7 @@ public class QuarterlyProbeImport {
             }
         }
         if (selected.size() != 8) throw new IllegalArgumentException("Expected target rows not present");
-        jdbc.update("INSERT INTO quarterly_import_run VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'partial')", UUID.randomUUID(),
+        jdbc.update("INSERT INTO quarterly_import_run VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'partial')", importId,
                 probeId, java.sql.Timestamp.from(Instant.now()), pages, read, added, duplicates, read - selected.size());
         return new Result(pages, read, added, duplicates, read - selected.size());
     }
