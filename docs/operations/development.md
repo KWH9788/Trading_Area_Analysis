@@ -35,6 +35,26 @@ docker compose --env-file .env -f infra/compose.yaml down
 
 `down`은 컨테이너를 중지하지만 데이터 볼륨은 유지합니다. H2 테스트와 PostgreSQL 연동 검사는 서로 다릅니다. 현재 애플리케이션은 수집·조회 기능을 제공하지 않습니다.
 
+### D1 분기 탐색 원본의 표본 적재 (D2 진행 중)
+
+PostgreSQL이 실행 중이고 위 `.env.example`의 계정·DB 이름을 사용한다는 전제입니다. 기존 DB에도 D2 스키마를 별도로 적용할 수 있습니다. 다음 SQL은 테이블이 이미 있으면 내용을 지우지 않지만, 기존 테이블 구조를 변경하는 마이그레이션은 아닙니다.
+
+```powershell
+Get-Content -Raw infra/quarterly_schema.sql | docker compose --env-file .env -f infra/compose.yaml exec -T postgres psql -U trading -d trading -v ON_ERROR_STOP=1
+cd backend
+$env:SPRING_DATASOURCE_URL='jdbc:postgresql://127.0.0.1:55432/trading'
+$env:SPRING_DATASOURCE_USERNAME='trading'
+$env:SPRING_DATASOURCE_PASSWORD=Read-Host '로컬 DB 비밀번호'
+.\gradlew.bat bootRun --args='--quarterly-probe-dir=../data/raw/seoul-quarter-probes/20261112T041523Z-8d9dfb06'
+Remove-Item Env:SPRING_DATASOURCE_PASSWORD
+cd ..
+docker compose --env-file .env -f infra/compose.yaml exec -T postgres psql -U trading -d trading -c 'SELECT source, quarter, count(*) FROM quarterly_observation GROUP BY source, quarter ORDER BY source, quarter;'
+```
+
+경로의 실행 ID는 최초 검증에 사용한 예시이며, 다른 PC에는 원본이 없을 수 있습니다. 그 경우 [분기 표본 존재 확인](#분기-표본-존재-확인)을 실행해 생긴 폴더로 바꿉니다. 인증키가 다시 필요하며 HTTP 노출과 호출량을 확인합니다. 경로는 `data/raw/`에 로컬 보존하고 Git에 넣지 않습니다.
+
+이 명령은 매출·점포와 두 분기·두 상권·커피 업종에 해당하는 8행만 적재합니다. 원본 파일명·SHA-256·탐색 ID·수집 시각과 원본 행 JSON을 저장하며, 조회 대상 밖의 행은 별도 건수로 기록합니다. 동일한 키와 내용은 중복으로 세고, 같은 키의 내용이 달라지거나 필수 지표가 없으면 전체 트랜잭션을 되돌립니다. `quarterly_import_run`은 성공한 적재의 건수와 부분 탐색 상태를 기록합니다. 실패 시 DB 실행 기록과 자동 복구, 전체 페이지 수집·원본 변경 이력은 아직 구현되지 않았습니다. 테스트는 반드시 비어 있는 별도 DB에서 실행합니다.
+
 ## 분석용 Python (Windows PowerShell)
 
 Python 기준 버전은 루트 `.python-version`의 **3.13.5**입니다. 사용자가 선택한 방식으로 가상환경을 생성·활성화한 뒤 저장소 루트에서 실행합니다.

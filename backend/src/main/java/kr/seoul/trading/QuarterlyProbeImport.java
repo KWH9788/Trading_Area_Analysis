@@ -1,0 +1,112 @@
+package kr.seoul.trading;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.Instant;
+import java.util.HashSet;
+import java.util.HexFormat;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/** Imports only D1's selected records; a probe is not a complete source scan. */
+@Service
+public class QuarterlyProbeImport {
+    private static final Set<String> AREAS = Set.of("3110002", "3110003");
+    private static final Set<String> QUARTERS = Set.of("20251", "20252");
+    private static final String INDUSTRY = "CS100010";
+    private final JdbcTemplate jdbc;
+    private final JsonMapper mapper;
+
+    public QuarterlyProbeImport(JdbcTemplate jdbc, JsonMapper mapper) {
+        this.jdbc = jdbc;
+        this.mapper = mapper;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public Result importProbe(Path dir) throws IOException, NoSuchAlgorithmException {
+        String probeId = dir.getFileName().toString();
+        if (!probeId.matches("[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}")) throw new IllegalArgumentException("Invalid probe directory name");
+        JsonNode manifest = mapper.readTree(Files.readAllBytes(dir.resolve("run.json")));
+        Instant collectedAt = Instant.parse(required(manifest, "started_utc"));
+        JsonNode entries = manifest.path("results");
+        if (!"bounded_probe".equals(required(manifest, "mode")) || !entries.isArray() || entries.size() != 4)
+            throw new IllegalArgumentException("Invalid probe manifest");
+        Set<String> groups = new HashSet<>();
+        Set<String> selected = new HashSet<>();
+        int pages = 0, read = 0, added = 0, duplicates = 0;
+        for (JsonNode entry : entries) {
+            String source = required(entry, "source"), quarter = required(entry, "quarter");
+            if (!(source.equals("sales") || source.equals("stores")) || !QUARTERS.contains(quarter)
+                    || !groups.add(source + quarter) || !"targets_found".equals(required(entry, "status")))
+                throw new IllegalArgumentException("Probe is incomplete or has invalid source/quarter");
+            int pageCount = entry.path("pages").asInt(-1), pageSize = manifest.path("page_size").asInt(-1);
+            if (pageCount < 1 || pageCount > 30 || pageSize != 1000) throw new IllegalArgumentException("Invalid paging");
+            String service = source.equals("sales") ? "VwsmTrdarSelngQq" : "VwsmTrdarStorQq";
+            for (int page = 0; page < pageCount; page++) {
+                int first = page * pageSize + 1, last = first + pageSize - 1;
+                String filename = source + "-" + quarter + "-" + first + "-" + last + ".json";
+                byte[] raw = Files.readAllBytes(dir.resolve(filename));
+                String sha = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(raw));
+                JsonNode response = mapper.readTree(raw).path(service);
+                JsonNode rows = response.path("row");
+                if (!"INFO-000".equals(response.path("RESULT").path("CODE").asText()) || !rows.isArray() || rows.isEmpty())
+                    throw new IllegalArgumentException("Invalid source page");
+                pages++;
+                for (JsonNode row : rows) {
+                    read++;
+                    if (!quarter.equals(required(row, "STDR_YYQU_CD"))) throw new IllegalArgumentException("Unexpected period");
+                    String area = required(row, "TRDAR_CD"), industry = required(row, "SVC_INDUTY_CD");
+                    if (!AREAS.contains(area) || !INDUSTRY.equals(industry)) continue;
+                    String identity = source + quarter + area + industry;
+                    if (!selected.add(identity)) throw new IllegalArgumentException("Duplicate target in probe");
+                    String[] fields = source.equals("sales") ? new String[]{"THSMON_SELNG_AMT", "THSMON_SELNG_CO"}
+                            : new String[]{"SIMILR_INDUTY_STOR_CO", "STOR_CO", "FRC_STOR_CO"};
+                    for (String field : fields) {
+                        JsonNode value = row.path(field);
+                        if (!value.isNumber() || value.decimalValue().signum() < 0)
+                            throw new IllegalArgumentException("Missing or invalid target value: " + field);
+                        try {
+                            value.decimalValue().toBigIntegerExact().longValueExact();
+                        } catch (ArithmeticException ex) {
+                            throw new IllegalArgumentException("Non-integral or out-of-range target value: " + field);
+                        }
+                    }
+                    if (source.equals("stores") && row.path("SIMILR_INDUTY_STOR_CO").decimalValue()
+                            .compareTo(row.path("STOR_CO").decimalValue().add(row.path("FRC_STOR_CO").decimalValue())) != 0)
+                        throw new IllegalArgumentException("Store counts do not reconcile");
+                    String json = mapper.writeValueAsString(row);
+                    var existing = jdbc.query("SELECT raw_json FROM quarterly_observation WHERE source=? AND quarter=? AND area_code=? AND industry_code=?",
+                            (rs, i) -> rs.getString(1), source, quarter, area, industry);
+                    if (!existing.isEmpty()) {
+                        if (!mapper.readTree(existing.get(0)).equals(row)) throw new IllegalArgumentException("Conflicting observation; review source version");
+                        duplicates++;
+                    } else {
+                        jdbc.update("INSERT INTO quarterly_observation VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", source, quarter, area, industry,
+                                json, filename, sha, probeId, java.sql.Timestamp.from(collectedAt));
+                        added++;
+                    }
+                }
+            }
+        }
+        if (selected.size() != 8) throw new IllegalArgumentException("Expected target rows not present");
+        jdbc.update("INSERT INTO quarterly_import_run VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'partial')", UUID.randomUUID(),
+                probeId, java.sql.Timestamp.from(Instant.now()), pages, read, added, duplicates, read - selected.size());
+        return new Result(pages, read, added, duplicates, read - selected.size());
+    }
+
+    private static String required(JsonNode node, String field) {
+        JsonNode value = node.path(field);
+        if (!value.isString() || value.asText().isBlank()) throw new IllegalArgumentException("Missing field: " + field);
+        return value.asText();
+    }
+
+    public record Result(int pages, int readRows, int inserted, int duplicates, int outsideSelection) {}
+}
