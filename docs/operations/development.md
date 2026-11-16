@@ -35,6 +35,34 @@ docker compose --env-file .env -f infra/compose.yaml down
 
 `down`은 컨테이너를 중지하지만 데이터 볼륨은 유지합니다. H2 테스트와 PostgreSQL 연동 검사는 서로 다릅니다. 현재 애플리케이션은 수집·조회 기능을 제공하지 않습니다.
 
+### D1 분기 탐색 원본의 표본 적재 (D2 진행 중)
+
+PostgreSQL이 실행 중이고 위 `.env.example`의 계정·DB 이름을 사용한다는 전제입니다. 기존 DB에도 D2 스키마를 별도로 적용할 수 있습니다. 다음 SQL은 기존 내용을 지우지 않고 D2에 필요한 일부 열을 추가하지만, 모든 기존 테이블 구조를 변경하는 범용 마이그레이션은 아닙니다.
+
+```powershell
+Get-Content -Raw infra/quarterly_schema.sql | docker compose --env-file .env -f infra/compose.yaml exec -T postgres psql -U trading -d trading -v ON_ERROR_STOP=1
+cd backend
+$env:SPRING_DATASOURCE_URL='jdbc:postgresql://127.0.0.1:55432/trading'
+$env:SPRING_DATASOURCE_USERNAME='trading'
+$env:SPRING_DATASOURCE_PASSWORD=Read-Host '로컬 DB 비밀번호'
+.\gradlew.bat bootRun --args='--quarterly-probe-dir=../data/raw/seoul-quarter-probes/20261112T041523Z-8d9dfb06'
+Remove-Item Env:SPRING_DATASOURCE_PASSWORD
+cd ..
+docker compose --env-file .env -f infra/compose.yaml exec -T postgres psql -U trading -d trading -c 'SELECT source, quarter, count(*) FROM quarterly_observation GROUP BY source, quarter ORDER BY source, quarter;'
+```
+
+경로의 실행 ID는 최초 검증에 사용한 예시이며, 다른 PC에는 원본이 없을 수 있습니다. 그 경우 [분기 표본 존재 확인](#분기-표본-존재-확인)을 실행해 생긴 폴더로 바꿉니다. 인증키가 다시 필요하며 HTTP 노출과 호출량을 확인합니다. 경로는 `data/raw/`에 로컬 보존하고 Git에 넣지 않습니다.
+
+이 명령은 매출·점포와 두 분기·두 상권·커피 업종에 해당하는 8행만 적재합니다. 원본 파일명·SHA-256·탐색 ID·탐색 시작 시각(`collected_at`)과 원본 행 JSON을 저장하며, 조회 대상 밖의 행은 별도 건수로 기록합니다. 개별 페이지 수집 시각은 기록하지 않습니다. 동일한 키와 내용은 중복으로 세고, 같은 키의 내용이 달라지거나 필수 지표가 없으면 전체 트랜잭션을 되돌립니다. `collection_run`은 실행의 성공·부분 성공·실패, 실패 범주와 실패 시점의 처리 시도 건수를 기록합니다. 시도한 삽입은 롤백되므로 실제 저장 건수가 아닙니다. 값 충돌은 `quarterly_observation_conflict`에 두 원본의 실행 ID·페이지 해시로 기록하고 덮어쓰지 않습니다. 충돌은 실행당 최초 1건만 기록하며 원본 보관이 필요합니다. 같은 ID의 `quarterly_import_run`은 성공한 적재의 건수와 알려진 API 호출·재시도 횟수를 기록합니다. 과거 실행에서 기록되지 않은 값은 NULL입니다. 네 조합의 페이지가 원천 총 건수와 맞으면 `pages_read`, 조기 종료한 원본이면 `partial`로 표시합니다. `pages_read`는 원천의 완전성이나 응답 순서 안정성을 보장하지 않습니다. 강제 종료나 DB 연결 실패 시 종료 기록을 쓰지 못할 수 있습니다. 테스트는 반드시 별도 DB에서 실행합니다.
+
+같은 DB에 같은 실행 ID로 최초 저장된 8행을 원본 페이지 해시·행 전체와 읽기 전용으로 대조하려면, 위 환경 변수를 설정한 `backend` 폴더에서 다음을 실행합니다. 이미 같은 값이 다른 실행 ID로 저장돼 새 실행이 중복 처리된 경우에는 최초 저장된 실행 폴더를 지정해야 합니다.
+
+```powershell
+.\gradlew.bat bootRun --args='--quarterly-verify-dir=../data/raw/seoul-quarter-probes/20261116T103443Z-60c596c8'
+```
+
+8행 모두 일치하면 `Verified stored observations: 8`과 종료 코드 0을 출력합니다. 누락·변경·해시 불일치는 실패합니다. 적재와 대조 옵션을 동시에 지정하지 않습니다.
+
 ## 분석용 Python (Windows PowerShell)
 
 Python 기준 버전은 루트 `.python-version`의 **3.13.5**입니다. 사용자가 선택한 방식으로 가상환경을 생성·활성화한 뒤 저장소 루트에서 실행합니다.
@@ -83,6 +111,32 @@ python scripts/probe_quarter_samples.py --acknowledge-http
 ```
 
 매출·점포 각 분기별로 한 페이지 최대 1,000행, 최대 30페이지까지 요청하므로 **최대 120회 호출**합니다. 두 표본이 모두 확인되면 해당 분기 탐색은 멈춥니다. `targets_found`는 두 행을 찾았다는 의미이며 조기 종료 시 전체 분기의 완전성이나 중복 부재를 보장하지 않습니다. `targets_missing`은 수신한 전체 페이지에서 찾지 못한 경우, `page_limit`은 30페이지를 읽었으나 미확인인 경우입니다. 오류·반복 페이지는 `failed`입니다. 원본 페이지와 조건·시각·결과는 Git 제외 `data/raw/seoul-quarter-probes/`에 기록합니다. 2026-11-12 실제 조회에서 네 조합의 대상 행을 찾았습니다. 자세한 범위는 [구현 기록](../implementation/2026-11-11-d1-source-investigation.md)을 확인합니다.
+
+### 전체 분기 페이지 확인 (D2 진행 중)
+
+위와 같은 실제 키·HTTP 조건으로, 각 분기의 마지막 페이지까지 계속 조회하려면 아래 명령을 사용합니다. **재시도를 포함해 총 220회 호출, 각 원천·분기당 100페이지가 상한**입니다. 타임아웃·연결 오류·HTTP 5xx에 한해 한 번 재시도하며 1초 대기합니다. HTTP 429와 API 오류 응답은 재시도하지 않습니다. 이전에 관측된 총 행 수를 기준으로 재시도 없이 약 198회가 예상되지만 실제 건수는 변할 수 있고 인증키별 일일·시간당 한도는 미확인입니다.
+
+```powershell
+python scripts/probe_quarter_samples.py --acknowledge-http --full-scan
+```
+
+호출 예산이 소진되면 `call_budget_exhausted`, 페이지 상한에 도달하면 `page_limit`으로 남기고 미완료로 처리합니다. 첫 페이지의 원천 `INFO-200`은 데이터 없음으로 기록하며 0으로 바꾸지 않습니다. 요청 실패·페이지 반복·원천 총 건수 변경은 실패로 표시합니다. 실행 중 호출·재시도 수와 페이지별 원본·중간 상태를 보관하지만, 중단 후 기존 페이지부터 자동 재개하지는 않습니다. 재처리는 새 실행으로 처음부터 진행하며 호출 예산을 다시 소비합니다. 2026-11-16 실제 키로 198페이지를 받았고 네 조합의 총 건수와 일치했습니다. DB에는 선택한 8개 표본만 적재합니다. 아래 검사는 확보한 원본의 후보 키 중복을 확인하나 원천 자체의 누락이나 응답 순서 안정성은 보증하지 않습니다.
+
+중단·실패한 실행을 이전 페이지와 비교하며 재처리하려면 아래 경로를 해당 실행 폴더로 바꿉니다.
+
+```powershell
+python scripts/probe_quarter_samples.py --acknowledge-http --full-scan --restart-from data/raw/seoul-quarter-probes/이전실행ID
+```
+
+기존 폴더를 수정하지 않고 처음부터 다시 요청해 새 실행을 생성합니다. 이전에 저장된 페이지는 새 응답과 바이트 단위로 비교하며 다르면 해당 조합은 `restart_source_changed`로 실패합니다. 새 실행은 최대 220회 호출 예산을 다시 사용하고 키를 다시 입력받습니다. 마지막 페이지부터 이어받는 기능은 아니며, 실 API 재처리는 추가 인증과 호출이 필요해 합성 응답으로만 검증했습니다. 각 새 수집 이력에는 검증·저장한 페이지의 읽은 행과 대상 외 행도 기록합니다.
+
+### 저장된 분기 원본 검사
+
+```powershell
+python evals/check_quarter_raw.py data/raw/seoul-quarter-probes/20261116T103443Z-60c596c8
+```
+
+네 원천·분기 조합의 페이지 수와 행 수, 후보 키 중복, 필수 코드와 선택 지표, 점포 합계를 검사합니다. 0은 별도로 세며 결측으로 바꾸지 않습니다. 종료 코드 0은 이 제한된 검사 통과, 1은 검사 조건 불일치, 2는 입력 파일이나 형식 오류입니다. 결과에 원본 페이지별 내용을 노출하지 않는 실행 기록 및 페이지 묶음 해시가 포함됩니다. 원천이 누락 없이 제공됐는지, 키가 모든 시점에 유일한지는 이 검사로 보증할 수 없습니다.
 
 ```powershell
 git diff --check
