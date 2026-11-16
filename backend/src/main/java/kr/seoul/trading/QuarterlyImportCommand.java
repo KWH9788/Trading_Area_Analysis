@@ -21,11 +21,13 @@ public class QuarterlyImportCommand implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
         if (!args.containsOption("quarterly-probe-dir")) return;
         var values = args.getOptionValues("quarterly-probe-dir");
-        if (values == null || values.size() != 1) throw new IllegalArgumentException("Provide one probe directory");
+        if (values == null || values.size() != 1 || args.containsOption("quarterly-verify-dir"))
+            throw new IllegalArgumentException("Provide one probe directory without a verify option");
         UUID runId = UUID.randomUUID();
+        var progress = new QuarterlyProbeImport.Progress();
         runs.start(runId, "quarterly_probe_import", Instant.now());
         try {
-            var result = importer.importProbe(Path.of(values.get(0)), runId);
+            var result = importer.importProbe(Path.of(values.get(0)), runId, progress);
             String status = result.pagesComplete() ? "success" : "partial";
             if (!runs.finish(runId, status, Instant.now())) throw new IllegalStateException("Unable to finish import run");
             System.out.printf("Probe import: run=%s status=%s pages=%d read=%d inserted=%d duplicates=%d outside_selection=%d%n",
@@ -35,7 +37,7 @@ public class QuarterlyImportCommand implements ApplicationRunner {
                     : ex instanceof IllegalArgumentException ? "invalid_data"
                     : ex instanceof org.springframework.dao.DataAccessException ? "database_error" : "unexpected_error";
             try {
-                if (!runs.fail(runId, reason, Instant.now()))
+                if (!runs.fail(runId, reason, Instant.now(), progress))
                     ex.addSuppressed(new IllegalStateException("Unable to record failed run"));
             }
             catch (Exception recordFailure) { ex.addSuppressed(recordFailure); }

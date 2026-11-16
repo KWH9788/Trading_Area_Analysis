@@ -23,6 +23,7 @@ class QuarterProbeTest(unittest.TestCase):
             run, report = probe('privatekey9876', Path(tmp), opener)
             self.assertEqual(len(report['results']), 4)
             self.assertTrue(all(x['status'] == 'targets_found' and x['pages'] == 2 for x in report['results']))
+            self.assertTrue(all(x['rows_read'] == 3 and x['outside_selection'] == 1 for x in report['results']))
             for path in run.iterdir():
                 self.assertNotIn(b'privatekey9876', path.read_bytes())
 
@@ -36,6 +37,18 @@ class QuarterProbeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch('scripts.probe_quarter_samples.PAGE_SIZE', 2):
             _, report = probe('privatekey9876', Path(tmp), opener)
             self.assertTrue(all(x['status'] == 'failed' and x['pages'] == 1 and x['calls'] == 2 for x in report['results']))
+            self.assertTrue(all(x['rows_read'] == 2 and x['outside_selection'] == 2 for x in report['results']))
+
+    def test_duplicate_target_page_is_not_counted_or_saved(self):
+        def opener(url, timeout):
+            quarter = url.rstrip('/').split('/')[-1]
+            service = 'VwsmTrdarSelngQq' if 'VwsmTrdarSelngQq' in url else 'VwsmTrdarStorQq'
+            rows = [{'STDR_YYQU_CD': quarter, 'TRDAR_CD': '3110002', 'SVC_INDUTY_CD': 'CS100010'}] * 2
+            return io.BytesIO(json.dumps({service: {'RESULT': {'CODE': 'INFO-000'}, 'list_total_count': 2, 'row': rows}}).encode())
+        with tempfile.TemporaryDirectory() as tmp, patch('scripts.probe_quarter_samples.PAGE_SIZE', 2):
+            run, report = probe('privatekey9876', Path(tmp), opener, full_scan=True)
+            self.assertTrue(all(x['error'] == 'duplicate_target' and x['pages'] == 0 and x['rows_read'] == 0 for x in report['results']))
+            self.assertEqual([p.name for p in run.glob('*.json')], ['run.json'])
 
     def test_empty_key_rejected(self):
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(ValueError):
@@ -114,6 +127,37 @@ class QuarterProbeTest(unittest.TestCase):
             self.assertEqual(saved['actual_calls'], 1)
             self.assertEqual(saved['results'][0]['status'], 'running')
             self.assertEqual(saved['results'][0]['pages'], 0)
+
+    def test_restart_checks_saved_pages_and_does_not_change_previous_run(self):
+        calls = 0
+        def opener(url, timeout):
+            nonlocal calls
+            calls += 1
+            quarter = url.rstrip('/').split('/')[-1]
+            service = 'VwsmTrdarSelngQq' if 'VwsmTrdarSelngQq' in url else 'VwsmTrdarStorQq'
+            areas = ['3110002', '9999999'] if '/1/2/' in url else ['3110003']
+            rows = [{'STDR_YYQU_CD': quarter, 'TRDAR_CD': a, 'SVC_INDUTY_CD': 'CS100010'} for a in areas]
+            return io.BytesIO(json.dumps({service: {'RESULT': {'CODE': 'INFO-000'}, 'list_total_count': 3, 'row': rows}}).encode())
+        def interrupted(url, timeout):
+            if calls == 1:
+                raise KeyboardInterrupt()
+            return opener(url, timeout)
+        with tempfile.TemporaryDirectory() as tmp, patch('scripts.probe_quarter_samples.PAGE_SIZE', 2):
+            with self.assertRaises(KeyboardInterrupt):
+                probe('privatekey9876', Path(tmp), interrupted, full_scan=True)
+            previous = next(Path(tmp).iterdir())
+            old_manifest = (previous / 'run.json').read_bytes()
+            run, report = probe('privatekey9876', Path(tmp), opener, full_scan=True, restart_from=previous)
+            self.assertEqual(report['restarted_from'], previous.name)
+            self.assertEqual(report['actual_calls'], 8)
+            self.assertTrue(all(x['status'] == 'targets_found' for x in report['results']))
+            self.assertEqual((previous / 'run.json').read_bytes(), old_manifest)
+            self.assertNotEqual(run, previous)
+            old_page = previous / 'sales-20251-1-2.json'
+            old_page.write_bytes(old_page.read_bytes() + b' ')
+            _, changed = probe('privatekey9876', Path(tmp), opener, full_scan=True, restart_from=previous)
+            self.assertEqual(changed['results'][0]['error'], 'restart_source_changed')
+            self.assertEqual(changed['results'][0]['pages'], 0)
 
     def test_timeout_is_retried_once_and_counted_within_budget(self):
         attempts = {}

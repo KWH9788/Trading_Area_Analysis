@@ -32,6 +32,11 @@ public class QuarterlyProbeImport {
 
     @Transactional(rollbackFor = Exception.class)
     public Result importProbe(Path dir, UUID importId) throws IOException, NoSuchAlgorithmException {
+        return importProbe(dir, importId, new Progress());
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public Result importProbe(Path dir, UUID importId, Progress progress) throws IOException, NoSuchAlgorithmException {
         String probeId = dir.getFileName().toString();
         if (!probeId.matches("[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}")) throw new IllegalArgumentException("Invalid probe directory name");
         JsonNode manifest = mapper.readTree(Files.readAllBytes(dir.resolve("run.json")));
@@ -71,11 +76,16 @@ public class QuarterlyProbeImport {
                     throw new IllegalArgumentException("Incomplete page or inconsistent source total");
                 groupRows += rows.size();
                 pages++;
+                progress.pages++;
                 for (JsonNode row : rows) {
                     read++;
+                    progress.readRows++;
                     if (!quarter.equals(required(row, "STDR_YYQU_CD"))) throw new IllegalArgumentException("Unexpected period");
                     String area = required(row, "TRDAR_CD"), industry = required(row, "SVC_INDUTY_CD");
-                    if (!AREAS.contains(area) || !INDUSTRY.equals(industry)) continue;
+                    if (!AREAS.contains(area) || !INDUSTRY.equals(industry)) {
+                        progress.outsideSelection++;
+                        continue;
+                    }
                     String identity = source + quarter + area + industry;
                     if (!selected.add(identity)) throw new IllegalArgumentException("Duplicate target in probe");
                     String[] fields = source.equals("sales") ? new String[]{"THSMON_SELNG_AMT", "THSMON_SELNG_CO"}
@@ -94,15 +104,21 @@ public class QuarterlyProbeImport {
                             .compareTo(row.path("STOR_CO").decimalValue().add(row.path("FRC_STOR_CO").decimalValue())) != 0)
                         throw new IllegalArgumentException("Store counts do not reconcile");
                     String json = mapper.writeValueAsString(row);
-                    var existing = jdbc.query("SELECT raw_json FROM quarterly_observation WHERE source=? AND quarter=? AND area_code=? AND industry_code=?",
-                            (rs, i) -> rs.getString(1), source, quarter, area, industry);
+                    var existing = jdbc.query("SELECT raw_json, probe_id, raw_sha256 FROM quarterly_observation WHERE source=? AND quarter=? AND area_code=? AND industry_code=?",
+                            (rs, i) -> new Existing(rs.getString(1), rs.getString(2), rs.getString(3)), source, quarter, area, industry);
                     if (!existing.isEmpty()) {
-                        if (!mapper.readTree(existing.get(0)).equals(row)) throw new IllegalArgumentException("Conflicting observation; review source version");
+                        var previous = existing.get(0);
+                        if (!mapper.readTree(previous.json()).equals(row)) {
+                            progress.conflict = new Conflict(source, quarter, area, industry, previous.probeId(), previous.sha(), probeId, filename, sha);
+                            throw new IllegalArgumentException("Conflicting observation; review source version");
+                        }
                         duplicates++;
+                        progress.duplicates++;
                     } else {
                         jdbc.update("INSERT INTO quarterly_observation VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", source, quarter, area, industry,
                                 json, filename, sha, probeId, java.sql.Timestamp.from(collectedAt));
                         added++;
+                        progress.inserts++;
                     }
                 }
             }
@@ -133,4 +149,12 @@ public class QuarterlyProbeImport {
     }
 
     public record Result(int pages, int readRows, int inserted, int duplicates, int outsideSelection, boolean pagesComplete) {}
+
+    public static class Progress {
+        int pages, readRows, inserts, duplicates, outsideSelection;
+        Conflict conflict;
+    }
+    private record Existing(String json, String probeId, String sha) {}
+    public record Conflict(String source, String quarter, String area, String industry, String existingProbe,
+                           String existingSha, String incomingProbe, String filename, String incomingSha) {}
 }

@@ -1,6 +1,11 @@
 -- D2: source rows remain in local raw files; record their hashes and locations.
 BEGIN;
 ALTER TABLE collection_run ADD COLUMN IF NOT EXISTS failure_reason VARCHAR(32);
+ALTER TABLE collection_run ADD COLUMN IF NOT EXISTS attempted_pages INTEGER;
+ALTER TABLE collection_run ADD COLUMN IF NOT EXISTS attempted_read_rows INTEGER;
+ALTER TABLE collection_run ADD COLUMN IF NOT EXISTS attempted_inserts INTEGER;
+ALTER TABLE collection_run ADD COLUMN IF NOT EXISTS attempted_duplicates INTEGER;
+ALTER TABLE collection_run ADD COLUMN IF NOT EXISTS attempted_outside_selection INTEGER;
 CREATE TABLE IF NOT EXISTS quarterly_observation (
     source VARCHAR(10) NOT NULL CHECK (source IN ('sales', 'stores')),
     quarter CHAR(5) NOT NULL,
@@ -25,6 +30,18 @@ CREATE TABLE IF NOT EXISTS quarterly_import_run (
     api_calls INTEGER CHECK (api_calls >= 0),
     api_retries INTEGER CHECK (api_retries >= 0),
     scan_status VARCHAR(20) NOT NULL CHECK (scan_status IN ('partial', 'pages_read'))
+);
+CREATE TABLE IF NOT EXISTS quarterly_observation_conflict (
+    run_id UUID PRIMARY KEY,
+    source VARCHAR(10) NOT NULL,
+    quarter CHAR(5) NOT NULL,
+    area_code VARCHAR(20) NOT NULL,
+    industry_code VARCHAR(20) NOT NULL,
+    existing_probe_id VARCHAR(64) NOT NULL,
+    existing_page_sha256 CHAR(64) NOT NULL,
+    incoming_probe_id VARCHAR(64) NOT NULL,
+    incoming_filename VARCHAR(255) NOT NULL,
+    incoming_page_sha256 CHAR(64) NOT NULL
 );
 -- Upgrade the earlier D2-only constraint without deleting data; PostgreSQL DDL is transactional.
 ALTER TABLE quarterly_import_run ADD COLUMN IF NOT EXISTS api_calls INTEGER CHECK (api_calls >= 0);

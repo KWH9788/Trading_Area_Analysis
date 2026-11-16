@@ -4,7 +4,7 @@
 
 지도와 차트로 데이터에 근거한 직관적인 판단을 돕고, 공공 API의 호출 제한과 장애 아래에서 안정적으로 수집·저장·조회하는 백엔드 파이프라인을 설계·검증하는 것이 두 가지 목표입니다. 사용자 경험과 엔지니어링 학습의 구체적인 기준은 [프로젝트 철학](docs/planning/analysis-story.md)을 따릅니다.
 
-현재는 **D2 분기 통계 수집·적재를 진행하는 단계**입니다. 실제 분기 원본에서 선택한 8개 표본의 PostgreSQL 적재와 재실행을 확인했습니다. 실패 후 자동 재개, 전체 데이터 품질 검증, 분석과 웹 서비스는 아직 구현되지 않았습니다.
+현재는 **D2의 한정 분기 표본 수집·적재를 검증했고 D3 현재 인구 수집을 준비하는 단계**입니다. 실제 분기 원본의 선택 표본 8건을 PostgreSQL에 적재하고 대조했습니다. 마지막 페이지부터 자동 재개, 전체 데이터 품질 검증, 분석과 웹 서비스는 아직 구현되지 않았습니다.
 
 ## 프로젝트 구조
 
@@ -66,7 +66,7 @@ Trading_Area_Analysis/
 
 [공통 에이전트 지침](docs/agent-guidelines/AGENTS.md)에 구현·검증 스킬 사본과 팀원별 적용 방법을 보관합니다. [스킬·플러그인 기준](docs/agent-guidelines/skills-and-plugins.md)은 작업별 사용 조건과 연결 확인 방법을 안내합니다.
 
-[팀 Git 운영](docs/operations/team-github.md)에 작업 브랜치·PR·필수 CI·자동 병합·정리 절차가 있습니다. 비공개 GitHub 저장소에 main 보호·필수 CI 4개·squash 자동 병합·병합 후 브랜치 삭제 설정을 적용했습니다. 초기 CI 및 병합 결과는 [초기 설정 PR](https://github.com/KWH9788/Trading_Area_Analysis/pull/1)에서 확인할 수 있습니다. 제품 기능 테스트는 미구현입니다.
+[팀 Git 운영](docs/operations/team-github.md)에 작업 브랜치·PR·필수 CI·자동 병합·정리 절차가 있습니다. 비공개 GitHub 저장소에 main 보호·필수 CI·squash 자동 병합·병합 후 브랜치 삭제 설정을 적용했습니다. 초기 CI 및 병합 결과는 [초기 설정 PR](https://github.com/KWH9788/Trading_Area_Analysis/pull/1)에서 확인할 수 있습니다. 수집기와 백엔드 기능 검사는 CI에서 실행합니다.
 
 README는 이 파일 하나로 유지합니다. 하위 영역의 역할·구현 상태·작업 규칙은 위 표의 `AGENTS.md`에 정리하고, 상세 명세와 운영 절차는 `docs/`에서 관리합니다.
 

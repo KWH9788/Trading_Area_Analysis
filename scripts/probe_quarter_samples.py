@@ -32,9 +32,23 @@ class ProbeValidationError(Exception):
         self.code = code
 
 
-def probe(key, output_root, opener=urlopen, full_scan=False, progress=None):
+def probe(key, output_root, opener=urlopen, full_scan=False, progress=None, restart_from=None):
     if not re.fullmatch(r"[A-Za-z0-9]+", key) or key == "sample":
         raise ValueError("Invalid private key")
+    previous_pages = {}
+    if restart_from is not None:
+        previous = json.loads((restart_from / "run.json").read_text(encoding="utf-8"))
+        if (previous.get("mode") != "bounded_probe" or previous.get("page_size") != PAGE_SIZE
+                or previous.get("areas") != list(AREAS) or previous.get("industry") != INDUSTRY
+                or previous.get("full_scan_requested", False) != full_scan):
+            raise ValueError("Incompatible previous probe")
+        for item in previous["results"]:
+            group = (item.get("source"), item.get("quarter"))
+            pages = item.get("pages")
+            if (group in previous_pages or group[0] not in SERVICES or group[1] not in QUARTERS
+                    or type(pages) is not int or pages < 0 or pages > (FULL_MAX_PAGES if full_scan else MAX_PAGES)):
+                raise ValueError("Invalid previous probe results")
+            previous_pages[group] = pages
     stamp = datetime.now(timezone.utc)
     run = output_root / (stamp.strftime("%Y%m%dT%H%M%SZ") + "-" + uuid4().hex[:8])
     run.mkdir(parents=True, exist_ok=False)
@@ -49,6 +63,8 @@ def probe(key, output_root, opener=urlopen, full_scan=False, progress=None):
                   "page_size": PAGE_SIZE, "max_pages_per_quarter_source": FULL_MAX_PAGES if full_scan else MAX_PAGES,
                   "full_scan_requested": full_scan, "actual_calls": total_calls,
                   "retry_count": retry_count, "max_calls": FULL_MAX_CALLS if full_scan else 4 * MAX_PAGES, "results": results}
+        if restart_from is not None:
+            report["restarted_from"] = restart_from.name
         temporary = run / "run.json.tmp"
         temporary.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         temporary.replace(run / "run.json")
@@ -57,7 +73,8 @@ def probe(key, output_root, opener=urlopen, full_scan=False, progress=None):
     checkpoint()
     for name, service in SERVICES.items():
         for quarter in QUARTERS:
-            entry = {"source": name, "quarter": quarter, "pages": 0, "calls": 0, "status": "running", "matches": []}
+            entry = {"source": name, "quarter": quarter, "pages": 0, "calls": 0,
+                     "rows_read": 0, "outside_selection": 0, "status": "running", "matches": []}
             results.append(entry)
             seen = set()
             page_hashes = set()
@@ -87,6 +104,10 @@ def probe(key, output_root, opener=urlopen, full_scan=False, progress=None):
                                 raise
                     if key.encode() in raw:
                         raise ProbeValidationError("response_contains_key")
+                    if page < previous_pages.get((name, quarter), 0):
+                        previous_path = restart_from / f"{name}-{quarter}-{start}-{end}.json"
+                        if hashlib.sha256(previous_path.read_bytes()).digest() != hashlib.sha256(raw).digest():
+                            raise ProbeValidationError("restart_source_changed")
                     digest = hashlib.sha256(raw).hexdigest()
                     if digest in page_hashes:
                         raise ProbeValidationError("repeated_page")
@@ -118,14 +139,20 @@ def probe(key, output_root, opener=urlopen, full_scan=False, progress=None):
                     entry["total"] = total
                     if len(rows) != min(PAGE_SIZE, total - start + 1):
                         raise ProbeValidationError("unexpected_page_size")
-                    (run / f"{name}-{quarter}-{start}-{end}.json").write_bytes(raw)
-                    entry["pages"] += 1
+                    next_seen = seen.copy()
+                    selected_on_page = 0
                     for row in rows:
                         area = row.get("TRDAR_CD")
                         if area in AREAS and row.get("SVC_INDUTY_CD") == INDUSTRY:
-                            if area in seen:
+                            if area in next_seen:
                                 raise ProbeValidationError("duplicate_target")
-                            seen.add(area)
+                            next_seen.add(area)
+                            selected_on_page += 1
+                    (run / f"{name}-{quarter}-{start}-{end}.json").write_bytes(raw)
+                    seen = next_seen
+                    entry["pages"] += 1
+                    entry["rows_read"] += len(rows)
+                    entry["outside_selection"] += len(rows) - selected_on_page
                     entry["matches"] = sorted(seen)
                     checkpoint()
                     if progress and (page == 0 or (page + 1) % 10 == 0 or start + len(rows) - 1 >= total):
@@ -169,15 +196,18 @@ def probe(key, output_root, opener=urlopen, full_scan=False, progress=None):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] not in (["--acknowledge-http"], ["--acknowledge-http", "--full-scan"]):
-        print("HTTP exposes the API key in transit; pass --acknowledge-http, optionally followed by --full-scan.")
-        sys.exit(2)
+    import argparse
+    parser = argparse.ArgumentParser(description="HTTP exposes the API key in transit.")
+    parser.add_argument("--acknowledge-http", action="store_true", required=True)
+    parser.add_argument("--full-scan", action="store_true")
+    parser.add_argument("--restart-from", type=Path, help="Reread a previous run from the beginning and compare saved pages")
+    args = parser.parse_args()
     try:
         key = getpass.getpass("Seoul API key (input hidden): ").strip()
-        path, report = probe(key, ROOT / "data" / "raw" / "seoul-quarter-probes", full_scan="--full-scan" in sys.argv[1:],
-                             progress=lambda message: print(message, flush=True))
-    except (OSError, ValueError):
-        print("Key format or local output directory is invalid.")
+        path, report = probe(key, ROOT / "data" / "raw" / "seoul-quarter-probes", full_scan=args.full_scan,
+                             progress=lambda message: print(message, flush=True), restart_from=args.restart_from)
+    except (OSError, ValueError, KeyError, TypeError):
+        print("Key, previous run or local output directory is invalid.")
         sys.exit(1)
     print(f"Probe run: {path}")
     for item in report["results"]:

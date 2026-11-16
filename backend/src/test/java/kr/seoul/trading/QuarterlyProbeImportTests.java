@@ -17,11 +17,14 @@ import static org.junit.jupiter.api.Assertions.*;
 @Sql(scripts = "/schema.sql")
 class QuarterlyProbeImportTests {
     @Autowired QuarterlyProbeImport importer;
+    @Autowired QuarterlyProbeVerify verifier;
+    @Autowired CollectionRuns runs;
     @Autowired JdbcTemplate jdbc;
     @TempDir Path temp;
     private final String probeId = "20251111T120000Z-" + UUID.randomUUID().toString().substring(0, 8);
 
     @AfterEach void clean() {
+        jdbc.update("DELETE FROM quarterly_observation_conflict WHERE incoming_probe_id = ?", probeId);
         jdbc.update("DELETE FROM quarterly_import_run WHERE probe_id = ?", probeId);
         jdbc.update("DELETE FROM quarterly_observation WHERE probe_id = ?", probeId);
     }
@@ -60,10 +63,26 @@ class QuarterlyProbeImportTests {
         assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM quarterly_import_run WHERE probe_id=? AND scan_status='partial'", Integer.class, probeId));
     }
 
+    @Test void verifyDetectsChangedDatabaseAndRawPage() throws Exception {
+        Path dir = makeProbe();
+        importer.importProbe(dir, UUID.randomUUID());
+        assertEquals(8, verifier.verify(dir));
+        jdbc.update("UPDATE quarterly_observation SET raw_json='{}' WHERE probe_id=? AND source='sales' AND quarter='20251' AND area_code='3110002'", probeId);
+        assertThrows(IllegalStateException.class, () -> verifier.verify(dir));
+        jdbc.update("DELETE FROM quarterly_observation WHERE probe_id=?", probeId);
+        importer.importProbe(dir, UUID.randomUUID());
+        Files.writeString(dir.resolve("sales-20251-1-1000.json"), "{}");
+        assertThrows(IllegalStateException.class, () -> verifier.verify(dir));
+    }
+
     @Test void missingPageRollsBackPriorInserts() throws Exception {
         Path dir = makeProbe();
         Files.delete(dir.resolve("stores-20252-1-1000.json"));
-        assertThrows(Exception.class, () -> importer.importProbe(dir, UUID.randomUUID()));
+        var progress = new QuarterlyProbeImport.Progress();
+        assertThrows(Exception.class, () -> importer.importProbe(dir, UUID.randomUUID(), progress));
+        assertEquals(3, progress.pages);
+        assertEquals(6, progress.readRows);
+        assertEquals(6, progress.inserts);
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM quarterly_observation WHERE probe_id=?", Integer.class, probeId));
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM quarterly_import_run WHERE probe_id=?", Integer.class, probeId));
     }
@@ -85,6 +104,25 @@ class QuarterlyProbeImportTests {
         assertEquals(8, jdbc.queryForObject("SELECT count(*) FROM quarterly_observation WHERE probe_id=?", Integer.class, probeId));
         String saved = jdbc.queryForObject("SELECT raw_json FROM quarterly_observation WHERE source='sales' AND quarter='20252' AND area_code='3110002' AND probe_id=?", String.class, probeId);
         assertTrue(saved.contains("100.0"));
+    }
+
+    @Test void failedConflictRecordsBothPageVersionsAfterRollback() throws Exception {
+        Path dir = makeProbe();
+        importer.importProbe(dir, UUID.randomUUID());
+        Path page = dir.resolve("sales-20252-1-1000.json");
+        Files.writeString(page, Files.readString(page).replace("\"THSMON_SELNG_AMT\":100.0", "\"THSMON_SELNG_AMT\":101.0"));
+        UUID runId = UUID.randomUUID();
+        runs.start(runId, "test", java.time.Instant.now());
+        try {
+            var progress = new QuarterlyProbeImport.Progress();
+            assertThrows(IllegalArgumentException.class, () -> importer.importProbe(dir, runId, progress));
+            assertTrue(runs.fail(runId, "invalid_data", java.time.Instant.now(), progress));
+            assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM quarterly_observation_conflict WHERE run_id=? AND existing_page_sha256<>incoming_page_sha256", Integer.class, runId));
+            assertEquals(8, jdbc.queryForObject("SELECT count(*) FROM quarterly_observation WHERE probe_id=?", Integer.class, probeId));
+        } finally {
+            jdbc.update("DELETE FROM quarterly_observation_conflict WHERE run_id=?", runId);
+            jdbc.update("DELETE FROM collection_run WHERE id=?", runId);
+        }
     }
 
     @Test void inconsistentStoreTotalsFailAtomically() throws Exception {
