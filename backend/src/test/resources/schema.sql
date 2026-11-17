@@ -49,3 +49,23 @@ CREATE TABLE IF NOT EXISTS quarterly_observation_conflict (
     incoming_filename VARCHAR(255) NOT NULL,
     incoming_page_sha256 CHAR(64) NOT NULL
 );
+CREATE TABLE IF NOT EXISTS population_observation (
+    area_code VARCHAR(20) NOT NULL,
+    observed_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    population_min INTEGER NOT NULL CHECK (population_min >= 0),
+    population_max INTEGER NOT NULL CHECK (population_max >= population_min),
+    first_collected_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    first_source_run VARCHAR(64) NOT NULL,
+    PRIMARY KEY (area_code, observed_at)
+);
+CREATE TABLE IF NOT EXISTS population_import_run (
+    id UUID PRIMARY KEY,
+    source_run VARCHAR(64) NOT NULL,
+    source_kind VARCHAR(32) NOT NULL,
+    area_code VARCHAR(20) NOT NULL,
+    observed_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    collected_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    collected_time_basis VARCHAR(32) NOT NULL,
+    raw_sha256 CHAR(64) NOT NULL,
+    outcome VARCHAR(16) NOT NULL CHECK (outcome IN ('inserted', 'duplicate'))
+);

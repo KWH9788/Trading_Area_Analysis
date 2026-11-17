@@ -63,6 +63,49 @@ docker compose --env-file .env -f infra/compose.yaml exec -T postgres psql -U tr
 
 8행 모두 일치하면 `Verified stored observations: 8`과 종료 코드 0을 출력합니다. 누락·변경·해시 불일치는 실패합니다. 적재와 대조 옵션을 동시에 지정하지 않습니다.
 
+### D3 현재 인구 표본 수집·적재 (진행 중)
+
+`POI009` 한 장소만 수집합니다. 비밀키가 HTTP로 암호화되지 않은 채 전송되므로 위험을 이해하고 신뢰할 수 있는 네트워크에서만 실행합니다. 수집기 1회 실행은 일시 오류 재시도를 포함해 최대 2회 요청하며 429는 재시도하지 않습니다. 입력 중 인증키는 표시되지 않으며 채팅이나 명령줄에 넣지 않습니다.
+
+```powershell
+python scripts/collect_population_snapshot.py --acknowledge-http
+```
+
+정상 응답은 `data/raw/seoul-population-snapshots/실행ID/`에 저장됩니다. 기존 2026-11-12 실제 표본도 사용할 수 있으나 현재 인구가 아닙니다. 아래는 위 백엔드·DB 준비를 마치고 `.env.example`의 DB 이름·계정을 사용한다고 가정한 명령입니다. 기존 DB에도 기본 `infra/schema.sql`을 먼저 적용해야 합니다.
+
+```powershell
+Get-Content -Raw infra/population_schema.sql | docker compose --env-file .env -f infra/compose.yaml exec -T postgres psql -U trading -d trading -v ON_ERROR_STOP=1
+cd backend
+$env:SPRING_DATASOURCE_URL='jdbc:postgresql://127.0.0.1:55432/trading'
+$env:SPRING_DATASOURCE_USERNAME='trading'
+$env:SPRING_DATASOURCE_PASSWORD=Read-Host '로컬 DB 비밀번호'
+.\gradlew.bat bootRun --args='--population-import-dir=../data/raw/seoul-authenticated-samples/20261112T040954Z-0fe547ff'
+cd ..
+```
+
+새로 받은 자료는 마지막 명령의 디렉터리를 `../data/raw/seoul-population-snapshots/실행ID`로 바꿉니다. `inserted`는 새 관측, `duplicate`는 이미 저장된 같은 관측입니다. 과거 표본의 수집 시각은 당시 실행 시작 시각을 근사값으로 사용합니다. 같은 장소·관측 시각의 범위가 다르면 기존 값을 덮어쓰지 않습니다.
+
+DB에 기록된 관측 시각과 적재된 응답의 수집 시각을 따로 확인할 수 있습니다. 다음 값은 DB에 적재된 응답에 한하며 DB 적재에 실패한 별도 수집은 포함하지 않습니다.
+
+```powershell
+docker compose --env-file .env -f infra/compose.yaml exec -T postgres psql -U trading -d trading -c 'SELECT area_code, observed_at, population_min, population_max FROM population_observation ORDER BY observed_at DESC;'
+docker compose --env-file .env -f infra/compose.yaml exec -T postgres psql -U trading -d trading -c 'SELECT MAX(collected_at) AS latest_imported_response FROM population_import_run;'
+```
+
+15분 간격의 포그라운드 반복 수집은 위 DB 환경변수를 설정한 PowerShell에서 프로젝트 루트로 돌아온 뒤 아래 명령으로 시작하고 `Ctrl+C`로 중지합니다.
+
+```powershell
+python scripts/run_population_loop.py --acknowledge-http
+```
+
+한 컴퓨터에서 이 루프의 중복 실행을 막고, 정상 수집 후 DB 적재에 실패한 원본을 다음 주기·재실행 때 다시 시도합니다. 최대 하루 약 192회는 1장소, 15분 간격, 회당 최대 2회라는 프로젝트 자체 예산이며 서울시의 허용 한도가 아닙니다. 429·유효하지 않은 응답이면 반복을 중단합니다. 키는 프로세스 메모리에만 보관합니다. PC가 꺼지거나 창이 닫히면 멈추고 재시작 시 키가 다시 필요합니다. 다른 PC 간 중복 실행 제어, DB 초기화 후 로컬 적재 완료 표시 무효화, 실제 장시간 운영과 호출 한도는 검증되지 않았습니다. DB 값을 지우거나 복원했다면 로컬 완료 표시만 믿지 말고 재적재해야 합니다.
+
+검증이 끝나면 현재 PowerShell 세션의 비밀번호 변수를 지울 수 있습니다.
+
+```powershell
+Remove-Item Env:SPRING_DATASOURCE_PASSWORD
+```
+
 ## 분석용 Python (Windows PowerShell)
 
 Python 기준 버전은 루트 `.python-version`의 **3.13.5**입니다. 사용자가 선택한 방식으로 가상환경을 생성·활성화한 뒤 저장소 루트에서 실행합니다.
