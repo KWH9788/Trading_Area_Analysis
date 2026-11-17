@@ -21,7 +21,7 @@ public class QuarterlyImportCommand implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
         if (!args.containsOption("quarterly-probe-dir")) return;
         var values = args.getOptionValues("quarterly-probe-dir");
-        if (values == null || values.size() != 1 || args.containsOption("quarterly-verify-dir"))
+        if (values == null || values.size() != 1 || args.containsOption("quarterly-verify-dir") || args.containsOption("population-import-dir") || args.containsOption("population-status"))
             throw new IllegalArgumentException("Provide one probe directory without a verify option");
         UUID runId = UUID.randomUUID();
         var progress = new QuarterlyProbeImport.Progress();
