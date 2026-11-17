@@ -24,6 +24,9 @@ CREATE TABLE IF NOT EXISTS population_import_run (
     collected_at TIMESTAMPTZ NOT NULL,
     collected_time_basis VARCHAR(32) NOT NULL,
     raw_sha256 CHAR(64) NOT NULL,
-    outcome VARCHAR(16) NOT NULL CHECK (outcome IN ('inserted', 'duplicate'))
+    outcome VARCHAR(16) NOT NULL CHECK (outcome IN ('inserted', 'duplicate')),
+    stored_at TIMESTAMPTZ
 );
+-- Older records do not contain DB write time; keep it unknown rather than inventing a value.
+ALTER TABLE population_import_run ADD COLUMN IF NOT EXISTS stored_at TIMESTAMPTZ;
 COMMIT;

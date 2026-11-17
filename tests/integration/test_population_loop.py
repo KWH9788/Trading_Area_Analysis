@@ -1,3 +1,4 @@
+import hashlib
 import json
 import sys
 import tempfile
@@ -6,45 +7,100 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from run_population_loop import database_id, import_pending, local_lock
+from run_population_loop import CollectorAlreadyRunning, database_config, database_lock, import_pending, run_cycle, wait_seconds
+
+
+class Cursor:
+    def __init__(self, rows): self.rows = rows
+    def fetchone(self): return self.rows[0] if self.rows else None
+    def fetchall(self): return self.rows
+
+
+class FakeDatabase:
+    def __init__(self, lock=True, remaining=None):
+        self.rows = {}
+        self.lock = lock
+        self.remaining = remaining
+        self.closed = False
+    def execute(self, sql, params=()):
+        if self.closed: raise ConnectionError("lost database session")
+        if sql == "SELECT 1": return Cursor([(1,)])
+        if "pg_try_advisory_lock" in sql: return Cursor([(self.lock,)])
+        if "EXTRACT(EPOCH" in sql: return Cursor([(self.remaining,)])
+        if "SELECT r.raw_sha256" in sql: return Cursor(self.rows.get(params[0], []))
+        raise AssertionError("unexpected SQL")
+    def close(self): self.closed = True
 
 
 class PopulationLoopTests(unittest.TestCase):
-    def test_failed_import_is_retried_and_success_is_marked_per_database(self):
+    def test_failed_import_is_retried_using_database_not_local_markers(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             run = root / "20250101T000000Z-abcdef12"
             run.mkdir()
             (run / "run.json").write_text(json.dumps({"mode": "population_snapshot", "status": "success"}), encoding="utf-8")
+            (run / "population.json").write_bytes(b"original")
+            (run / "imported-old.json").write_text("{}", encoding="utf-8")
+            db = FakeDatabase()
             calls = []
             def runner(command, **kwargs):
                 calls.append(command)
+                if len(calls) > 1:
+                    db.rows[run.name] = [(hashlib.sha256(b"original").hexdigest(), True)]
                 return types.SimpleNamespace(returncode=1 if len(calls) == 1 else 0)
-            self.assertEqual(import_pending(root, "a" * 64, runner), 1)
-            self.assertFalse((run / ("imported-" + "a" * 64 + ".json")).exists())
-            self.assertEqual(import_pending(root, "a" * 64, runner), 0)
-            self.assertEqual(import_pending(root, "a" * 64, runner), 0)
+            self.assertEqual(import_pending(root, db, runner), 1)
+            self.assertEqual(import_pending(root, db, runner), 0)
+            self.assertEqual(import_pending(root, db, runner), 0)
             self.assertEqual(len(calls), 2)
-            self.assertEqual(import_pending(root, "b" * 64, runner), 0)
+            db.rows[run.name] = [(hashlib.sha256(b"original").hexdigest(), False)]
+            self.assertEqual(import_pending(root, db, runner), 0)
+            self.assertEqual(len(calls), 3)
+            (run / "population.json").write_bytes(b"changed")
+            self.assertEqual(import_pending(root, db, runner), 1)
             self.assertEqual(len(calls), 3)
 
-    def test_lock_is_exclusive_and_released_on_exit(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            lock = Path(tmp) / "loop.lock"
-            with local_lock(lock):
-                with self.assertRaises(OSError):
-                    with local_lock(lock):
-                        self.fail("duplicate loop acquired lock")
-            with local_lock(lock):
-                pass
+    def test_lock_is_released_and_refuses_second_collector(self):
+        env = {"SPRING_DATASOURCE_URL": "jdbc:postgresql://localhost/db", "SPRING_DATASOURCE_USERNAME": "user", "SPRING_DATASOURCE_PASSWORD": "secret"}
+        good = FakeDatabase()
+        with database_lock(env, lambda *a, **kw: good) as connection:
+            self.assertIs(connection, good)
+        self.assertTrue(good.closed)
+        denied = FakeDatabase(lock=False)
+        with self.assertRaises(CollectorAlreadyRunning):
+            with database_lock(env, lambda *a, **kw: denied): pass
+        self.assertTrue(denied.closed)
+
+    def test_resume_wait_and_future_clock_guard(self):
+        self.assertEqual(wait_seconds(FakeDatabase(remaining=None)), 0)
+        self.assertEqual(wait_seconds(FakeDatabase(remaining=200.2)), 201)
+        self.assertEqual(wait_seconds(FakeDatabase(remaining=-20)), 0)
+        with self.assertRaises(ValueError): wait_seconds(FakeDatabase(remaining=1000))
 
     def test_requires_explicit_postgresql_configuration(self):
-        with self.assertRaises(ValueError):
-            database_id({})
+        with self.assertRaises(ValueError): database_config({})
         env = {"SPRING_DATASOURCE_URL": "jdbc:postgresql://localhost:55432/trading",
                "SPRING_DATASOURCE_USERNAME": "trading", "SPRING_DATASOURCE_PASSWORD": "secret"}
-        self.assertNotIn("secret", database_id(env))
+        self.assertEqual(database_config(env)[0], "postgresql://localhost:55432/trading")
+
+    def test_pending_or_lost_database_prevents_new_request(self):
+        db = FakeDatabase()
+        never_collect = lambda *_: self.fail("unexpected API call")
+        delay, keep = run_cycle(db, "secret", Path("unused"), collector=never_collect,
+                                importer=lambda *_: 1, delay_fn=lambda *_: 0)
+        self.assertTrue(keep)
+        self.assertEqual(delay, 900)
+        db.close()
+        with self.assertRaises(ConnectionError):
+            run_cycle(db, "secret", Path("unused"), collector=never_collect,
+                      importer=lambda *_: 0, delay_fn=lambda *_: 0)
+
+    def test_rate_limit_stops_loop(self):
+        db = FakeDatabase()
+        def collector(*_): return Path("run"), {"status": "failed", "actual_calls": 1, "error": "http_429"}
+        delay, keep = run_cycle(db, "secret", Path("unused"), collector=collector,
+                                importer=lambda *_: 0, delay_fn=lambda *_: 0)
+        self.assertFalse(keep)
+        self.assertEqual(delay, 0)
 
 
-if __name__ == "__main__":
-    unittest.main()
+if __name__ == "__main__": unittest.main()

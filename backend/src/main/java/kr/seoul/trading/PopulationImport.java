@@ -74,7 +74,7 @@ public class PopulationImport {
                 throw new IllegalArgumentException("Conflicting population range for same observation time");
             outcome = "duplicate";
         }
-        jdbc.update("INSERT INTO population_import_run VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", id, run, mode, "POI009",
+        jdbc.update("INSERT INTO population_import_run (id, source_run, source_kind, area_code, observed_at, collected_at, collected_time_basis, raw_sha256, outcome, stored_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)", id, run, mode, "POI009",
                 java.sql.Timestamp.from(observed), java.sql.Timestamp.from(collected), basis, sha, outcome);
         return new Result(outcome, observed, collected, min, max, basis);
     }

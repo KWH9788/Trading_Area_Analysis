@@ -18,4 +18,4 @@
 
 `probe_quarter_samples.py`는 두 상권·두 분기의 커피 업종 표본 존재를 제한된 페이지로 확인합니다. 한도 도달 시 미확인으로 표시하며 전체 분기 수집이나 중복 부재 증명이 아닙니다. 실행 조건은 [개발 환경](../docs/operations/development.md)에 있습니다.
 
-`collect_population_snapshot.py`는 `POI009` 한 장소의 인구를 제한된 재시도로 수집합니다. `run_population_loop.py`는 로컬에서 15분 간격으로 수집하며 저장한 자료의 DB 적재를 재시도합니다. 실제 장시간 운영 검증과 다른 PC 사이 중복 실행 제어는 완료되지 않았습니다. [D3 실행 조건](../docs/operations/development.md)을 따릅니다.
+`collect_population_snapshot.py`는 `POI009` 한 장소의 인구를 제한된 재시도로 수집합니다. `run_population_loop.py`는 15분 간격으로 수집하며 DB 세션 잠금과 이력을 이용해 중복 실행·재적재를 제어합니다. 실제 장시간 운영과 물리적으로 다른 PC에서의 인계는 미검증입니다. [D3 실행 조건](../docs/operations/development.md)을 따릅니다.

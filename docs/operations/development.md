@@ -63,9 +63,29 @@ docker compose --env-file .env -f infra/compose.yaml exec -T postgres psql -U tr
 
 8행 모두 일치하면 `Verified stored observations: 8`과 종료 코드 0을 출력합니다. 누락·변경·해시 불일치는 실패합니다. 적재와 대조 옵션을 동시에 지정하지 않습니다.
 
-### D3 현재 인구 표본 수집·적재 (진행 중)
+### D3 현재 인구 표본 수집·적재
 
 `POI009` 한 장소만 수집합니다. 비밀키가 HTTP로 암호화되지 않은 채 전송되므로 위험을 이해하고 신뢰할 수 있는 네트워크에서만 실행합니다. 수집기 1회 실행은 일시 오류 재시도를 포함해 최대 2회 요청하며 429는 재시도하지 않습니다. 입력 중 인증키는 표시되지 않으며 채팅이나 명령줄에 넣지 않습니다.
+
+#### Windows에서 처음부터 반복 수집 실행
+
+Docker Desktop을 실행하고 저장소 루트에서 PowerShell을 사용합니다. 기존 `.env`와 `.venv`는 덮어쓰지 않습니다. `.env`가 없다면 아래 첫 명령으로 만든 뒤 메모장에서 `TRADING_DB_PASSWORD=`에 로컬 DB 비밀번호를 설정하고 저장합니다. 이미 만든 DB 볼륨의 비밀번호는 `.env`만 바꿔서는 바뀌지 않습니다.
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
+if (-not (Test-Path .venv\Scripts\python.exe)) { python -m venv .venv }
+.\.venv\Scripts\python.exe -m pip install 'psycopg[binary]==3.3.9'
+docker compose --env-file .env -f infra/compose.yaml up -d --wait
+docker compose --env-file .env -f infra/compose.yaml exec -T postgres psql -U trading -d trading -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/01-schema.sql
+Get-Content -Raw infra/population_schema.sql | docker compose --env-file .env -f infra/compose.yaml exec -T postgres psql -U trading -d trading -v ON_ERROR_STOP=1
+Set-Item -Path Env:SPRING_DATASOURCE_URL -Value 'jdbc:postgresql://127.0.0.1:55432/trading'
+Set-Item -Path Env:SPRING_DATASOURCE_USERNAME -Value 'trading'
+Set-Item -Path Env:SPRING_DATASOURCE_PASSWORD -Value ([System.Net.NetworkCredential]::new('', (Read-Host 'DB 비밀번호' -AsSecureString)).Password)
+.\.venv\Scripts\python.exe scripts/run_population_loop.py --acknowledge-http
+```
+
+이 예시는 `.env.example`의 DB 이름·계정·포트를 그대로 쓸 때입니다. 바꿨다면 DB 명령과 환경변수의 값도 맞춰야 합니다. 마지막 명령에서 서울시 인증키를 입력하면 글자는 표시되지 않습니다. 기존 로컬 원본이 있으면 먼저 DB 이력과 대조하고, 새로 적재한 직후에는 15분을 기다릴 수 있습니다. 이후 수집 결과가 표시되며 `Ctrl+C`로 중단합니다. 같은 PowerShell에서 `cd backend` 후 `.\gradlew.bat bootRun --args='--population-status'`로 상태를 확인하고 `cd ..`로 돌아옵니다. `Remove-Item Env:SPRING_DATASOURCE_PASSWORD`는 이 PowerShell 세션에서 DB 비밀번호를 제거합니다. Docker를 종료할 때 `docker compose --env-file .env -f infra/compose.yaml down`은 볼륨을 보존합니다.
 
 ```powershell
 python scripts/collect_population_snapshot.py --acknowledge-http
@@ -92,15 +112,18 @@ docker compose --env-file .env -f infra/compose.yaml exec -T postgres psql -U tr
 docker compose --env-file .env -f infra/compose.yaml exec -T postgres psql -U trading -d trading -c 'SELECT MAX(collected_at) AS latest_imported_response FROM population_import_run;'
 ```
 
-위 DB 환경변수를 설정한 `backend` 폴더에서 `.\gradlew.bat bootRun --args='--population-status'`를 실행하면 가장 최근 관측의 추정 범위와 시각, 관측 후 경과 초, DB에 적재된 마지막 응답의 수집 시각을 따로 보여줍니다. 시각은 UTC이며 `freshness=unassessed`는 오래된 정도를 아직 판정하지 않았다는 뜻입니다. DB에 적재되지 않은 수집과 API 자체의 현재 상태를 나타내지는 않습니다.
+위 DB 환경변수를 설정한 `backend` 폴더에서 `.\gradlew.bat bootRun --args='--population-status'`를 실행하면 가장 최근 관측의 추정 범위와 시각, 관측 후 경과 초, DB에 적재된 마지막 응답의 수집 시각을 따로 보여줍니다. 시각은 UTC입니다. 임시 프로젝트 기준으로 `within_window`는 60분 이내, `stale`은 60분 초과, `future_time`은 관측 시각이 미래인 경우입니다. 이는 서울시의 신선도 보증이 아닙니다. DB에 적재되지 않은 수집과 API 자체의 현재 상태를 나타내지는 않습니다.
 
-15분 간격의 포그라운드 반복 수집은 위 DB 환경변수를 설정한 PowerShell에서 프로젝트 루트로 돌아온 뒤 아래 명령으로 시작하고 `Ctrl+C`로 중지합니다.
+15분 간격의 포그라운드 반복 수집은 위 DB 환경변수를 설정한 PowerShell에서 프로젝트 루트로 돌아온 뒤 실행합니다. 먼저 선택한 Python 환경에 PostgreSQL 드라이버를 설치합니다. 가상환경 활성화는 선택 사항이며 아래 명령은 활성 환경에 설치합니다.
 
 ```powershell
+python -m pip install 'psycopg[binary]==3.3.9'
 python scripts/run_population_loop.py --acknowledge-http
 ```
 
-한 컴퓨터에서 이 루프의 중복 실행을 막고, 정상 수집 후 DB 적재에 실패한 원본을 다음 주기·재실행 때 다시 시도합니다. 최대 하루 약 192회는 1장소, 15분 간격, 회당 최대 2회라는 프로젝트 자체 예산이며 서울시의 허용 한도가 아닙니다. 429·유효하지 않은 응답이면 반복을 중단합니다. 키는 프로세스 메모리에만 보관합니다. PC가 꺼지거나 창이 닫히면 멈추고 재시작 시 키가 다시 필요합니다. 다른 PC 간 중복 실행 제어, DB 초기화 후 로컬 적재 완료 표시 무효화, 실제 장시간 운영과 호출 한도는 검증되지 않았습니다. DB 값을 지우거나 복원했다면 로컬 완료 표시만 믿지 말고 재적재해야 합니다.
+같은 DB에 연결한 반복 수집기끼리 PostgreSQL 잠금으로 중복 실행을 막고, DB 연결 실패를 감지하면 중지합니다. 잠금은 동일 DB의 이 수집기에만 적용되며 수동 단건 요청이나 다른 DB를 막지 않습니다. 네트워크가 끊어지는 순간 이미 진행 중인 요청은 겹칠 수 있습니다. 재시작 시 마지막 DB 저장 후 15분이 지나지 않았다면 DB 시계를 기준으로 남은 시간을 기다립니다. 과거 데이터처럼 DB 저장 시각이 없는 기록은 수집 시각을 대신 사용합니다. DB에 아직 적재되지 않은 로컬 원본은 먼저 재적재하고, 이 과정이 실패하면 새 API 요청을 보류합니다. DB가 복원됐을 때도 로컬 표시가 아니라 실제 DB 기록과 원본 해시를 비교합니다.
+
+하루 약 192회는 1장소, 15분 간격, 회당 최대 2회라는 연속 실행의 단순 추정이며 서울시 허용 한도나 프로그램의 일일 상한이 아닙니다. 실패 후 반복적인 수동 재시작이나 별도 단건 요청은 이 추정을 초과할 수 있습니다. 429·유효하지 않은 응답이면 반복을 중단합니다. `Ctrl+C`로 종료하며 키는 프로세스 메모리에만 보관합니다. PC가 꺼지거나 창이 닫히면 멈추고 재시작 시 키가 다시 필요합니다. 물리적으로 다른 PC에서의 인계와 실제 장시간 운영은 아직 확인하지 않았습니다. 이전 PC의 미적재 원본은 새 PC에서 자동 접근할 수 없으므로 별도 보관·전달이 필요합니다. 원본과 DB 이력은 자동 삭제하지 않습니다.
 
 검증이 끝나면 현재 PowerShell 세션의 비밀번호 변수를 지울 수 있습니다.
 

@@ -45,6 +45,20 @@ jobs:
 
   product-tests:
     runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: trading_test
+          POSTGRES_USER: trading_test
+          POSTGRES_PASSWORD: local-test-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U trading_test -d trading_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,11 +70,31 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Install PostgreSQL driver for collector
+        run: python -m pip install 'psycopg[binary]==3.3.9'
       - name: Test collection probes and secret handling
         run: python -m unittest discover -s tests/integration -p 'test_*.py' -v
       - name: Test backend with in-memory database
         working-directory: backend
         run: bash gradlew test
+      - name: Prepare isolated PostgreSQL schema
+        run: |
+          docker exec -i '${{ job.services.postgres.id }}' psql -U trading_test -d trading_test -v ON_ERROR_STOP=1 < infra/schema.sql
+          docker exec -i '${{ job.services.postgres.id }}' psql -U trading_test -d trading_test -v ON_ERROR_STOP=1 < infra/population_schema.sql
+      - name: Test PostgreSQL collector coordination
+        env:
+          D3_TEST_DB: '1'
+          SPRING_DATASOURCE_URL: jdbc:postgresql://127.0.0.1:5432/trading_test
+          SPRING_DATASOURCE_USERNAME: trading_test
+          SPRING_DATASOURCE_PASSWORD: local-test-only
+        run: python -m unittest discover -s tests/integration -p 'test_population_postgres_lock.py' -v
+      - name: Test backend with PostgreSQL
+        working-directory: backend
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://127.0.0.1:5432/trading_test
+          SPRING_DATASOURCE_USERNAME: trading_test
+          SPRING_DATASOURCE_PASSWORD: local-test-only
+        run: bash gradlew test --rerun-tasks
 
   main-protection:
     runs-on: windows-latest

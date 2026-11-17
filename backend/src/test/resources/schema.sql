@@ -67,5 +67,6 @@ CREATE TABLE IF NOT EXISTS population_import_run (
     collected_at TIMESTAMP WITH TIME ZONE NOT NULL,
     collected_time_basis VARCHAR(32) NOT NULL,
     raw_sha256 CHAR(64) NOT NULL,
-    outcome VARCHAR(16) NOT NULL CHECK (outcome IN ('inserted', 'duplicate'))
+    outcome VARCHAR(16) NOT NULL CHECK (outcome IN ('inserted', 'duplicate')),
+    stored_at TIMESTAMP WITH TIME ZONE
 );
