@@ -92,6 +92,8 @@ docker compose --env-file .env -f infra/compose.yaml exec -T postgres psql -U tr
 docker compose --env-file .env -f infra/compose.yaml exec -T postgres psql -U trading -d trading -c 'SELECT MAX(collected_at) AS latest_imported_response FROM population_import_run;'
 ```
 
+위 DB 환경변수를 설정한 `backend` 폴더에서 `.\gradlew.bat bootRun --args='--population-status'`를 실행하면 가장 최근 관측의 추정 범위와 시각, 관측 후 경과 초, DB에 적재된 마지막 응답의 수집 시각을 따로 보여줍니다. 시각은 UTC이며 `freshness=unassessed`는 오래된 정도를 아직 판정하지 않았다는 뜻입니다. DB에 적재되지 않은 수집과 API 자체의 현재 상태를 나타내지는 않습니다.
+
 15분 간격의 포그라운드 반복 수집은 위 DB 환경변수를 설정한 PowerShell에서 프로젝트 루트로 돌아온 뒤 아래 명령으로 시작하고 `Ctrl+C`로 중지합니다.
 
 ```powershell

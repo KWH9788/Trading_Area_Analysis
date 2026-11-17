@@ -19,7 +19,7 @@ public class PopulationImportCommand implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
         if (!args.containsOption("population-import-dir")) return;
         var values = args.getOptionValues("population-import-dir");
-        if (values == null || values.size() != 1 || args.containsOption("quarterly-probe-dir") || args.containsOption("quarterly-verify-dir"))
+        if (values == null || values.size() != 1 || args.containsOption("quarterly-probe-dir") || args.containsOption("quarterly-verify-dir") || args.containsOption("population-status"))
             throw new IllegalArgumentException("Provide only one import or verify option");
         UUID id = UUID.randomUUID();
         runs.start(id, "population_import", Instant.now());

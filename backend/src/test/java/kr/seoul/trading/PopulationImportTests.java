@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @Sql(scripts = "/schema.sql")
 class PopulationImportTests {
     @Autowired PopulationImport importer;
+    @Autowired PopulationStatus status;
     @Autowired JdbcTemplate jdbc;
     @TempDir Path temp;
     private final String run = "20251111T120000Z-" + UUID.randomUUID().toString().substring(0, 8);
@@ -65,5 +66,16 @@ class PopulationImportTests {
         Files.writeString(raw, original.replace("\"AREA_PPLTN_MIN\":\"0\"", "\"AREA_PPLTN_MIN\":\"101\""));
         assertThrows(IllegalArgumentException.class, () -> importer.importRun(dir, UUID.randomUUID()));
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM population_observation WHERE first_source_run=?", Integer.class, run));
+    }
+
+    @Test void latestObservationAndLatestResponseAreDistinct() throws Exception {
+        Path dir = fixture();
+        importer.importRun(dir, UUID.randomUUID());
+        Path manifest = dir.resolve("run.json");
+        Files.writeString(manifest, Files.readString(manifest).replace("2025-01-01T04:00:00Z", "2025-01-01T05:00:00Z"));
+        assertEquals("duplicate", importer.importRun(dir, UUID.randomUUID()).outcome());
+        var result = status.read();
+        assertEquals(Instant.parse("2025-01-01T03:40:00Z"), result.latestObservation().orElseThrow().observedAt());
+        assertEquals(Instant.parse("2025-01-01T05:00:00Z"), result.latestImportedResponse().orElseThrow().collectedAt());
     }
 }
