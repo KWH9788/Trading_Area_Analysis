@@ -1,0 +1,52 @@
+{
+  "version": "d4-input-v1",
+  "quarterly": {
+    "run": "20261116T103443Z-60c596c8",
+    "manifest_sha256": "c0d63f19b3ae4113a14d1e1dd78ab0fb7c8c6b4792f09376928273d0471553c9",
+    "pages_sha256": [
+      "4fdac3fe015ffa843e19c458a1b843dd9e94caea2115297172c8841a5ffb4bfa",
+      "50e4f33b75f4939c779c058c90e3bed1425810810665ee340802d8e164b4289f",
+      "e73404852aa31512e1119712c1684fe018bcf769fafaf0abbac38726c1d04d66",
+      "ddc06db87773552e113ea4788085e331983ef35526f9a9fbfd41fb20807490de"
+    ],
+    "quarters": [
+      "20251",
+      "20252"
+    ],
+    "stored_rows": 8
+  },
+  "population": [
+    {
+      "folder": "seoul-authenticated-samples",
+      "run": "20261112T040954Z-0fe547ff",
+      "manifest_sha256": "7638d5734a9b5df9d118c6cb3b92d2b5af7248d66a0483923ccd49a6d2191e78",
+      "raw_sha256": "3ddaaf3d5dd8ba840950c819299219d41c13730f688c4bcce9c1b71fd2cc181e",
+      "area_code": "POI009",
+      "observed_at": "2026-11-12T12:40:00+09:00"
+    },
+    {
+      "folder": "seoul-population-snapshots",
+      "run": "20261117T124830Z-80eea259",
+      "manifest_sha256": "75e7e0ddeb1f8c269cf6326f1acacd27e611b4c1c75fcd10285fc45ca04f7f2e",
+      "raw_sha256": "21d646d1f3e6ee469238d0dcad86ee354b152feadbd799c0b737fb6f47c02d19",
+      "area_code": "POI009",
+      "observed_at": "2026-11-17T21:20:00+09:00"
+    },
+    {
+      "folder": "seoul-population-snapshots",
+      "run": "20261117T125639Z-13d919b6",
+      "manifest_sha256": "cc8356b2658f7965ca9dd7a56a623d6293b7172f5f9f1f435c4ce3aaeb78ca10",
+      "raw_sha256": "633a1a26bb8624d89dd264bdee08da6f49fb4068068728605c5c82025c3ef35d",
+      "area_code": "POI009",
+      "observed_at": "2026-11-17T21:25:00+09:00"
+    },
+    {
+      "folder": "seoul-population-snapshots",
+      "run": "20261117T131145Z-3c1555bf",
+      "manifest_sha256": "498ab512848781d13141401e7b27629347002dda216c3ae4e12054d58507b510",
+      "raw_sha256": "a05a7f20f4190b4f8eade597c201949d084d235a165f43251744ca1540851059",
+      "area_code": "POI009",
+      "observed_at": "2026-11-17T21:40:00+09:00"
+    }
+  ]
+}
