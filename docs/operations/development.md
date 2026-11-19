@@ -138,10 +138,16 @@ Python 기준 버전은 루트 `.python-version`의 **3.13.5**입니다. 사용�
 ```powershell
 python --version
 python -m pip install -r requirements.txt
-python -m jupyter lab
+python -m jupyterlab --ServerApp.root_dir=. analysis/notebooks/start_eda.ipynb
 ```
 
-첫 명령으로 활성 환경 버전이 기준과 일치하는지 확인합니다. 직접 의존성은 `requirements.txt`에 기록되어 있으며 하위 의존성까지 고정한 잠금 파일은 아닙니다. 이 안내는 설치·실행 검증 완료 기록이 아닙니다.
+첫 명령으로 활성 환경 버전이 기준과 일치하는지 확인합니다. 직접 의존성은 `requirements.txt`에 기록되어 있으며 하위 의존성까지 고정한 잠금 파일은 아닙니다.
+
+실제 자료를 읽으려면 [D4 입력 명세](../../evals/d4-input-v1.json)의 분기 실행 폴더 하나와 인구 실행 폴더 네 개를 이용 조건을 충족하는 방식으로 확보하고, 상대 경로를 유지해 `data/raw/` 아래에 둡니다. 분기는 `seoul-quarter-probes/<run>`, 인구는 각 항목의 `<folder>/<run>`입니다. Git에는 이 폴더들이 없습니다. 로더는 보관 파일을 읽고 해시를 대조하므로 API 키와 DB 연결 없이 실행됩니다.
+
+브라우저에서 Python 3 커널을 선택하고 **Run → Run All Cells**를 실행합니다. `d4-input-v1` 분기 **8행**, 인구 **4행**을 확인합니다. 로딩 오류가 나면 파일 위치·읽기 권한을 확인하고 해시가 다르면 D4 보관본을 복원합니다. 필터에 해당하는 행이 없으면 빈 표가 반환됩니다. 종료할 때는 실행한 PowerShell 창에서 Ctrl+C를 누르고, 확인 메시지가 나오면 `y`를 입력합니다.
+
+로더 동작은 저장소 루트에서 `python -m unittest discover -s analysis/tests -v`로 검사할 수 있습니다. 노트북을 새 커널에서 실행하려면 `python -m nbconvert --to notebook --execute --output-dir workspace analysis/notebooks/start_eda.ipynb`를 사용합니다. 결과 노트북은 로컬에 보관합니다.
 
 노트북은 `analysis/notebooks/`, 재사용 코드는 `analysis/src/`, 계산 검증은 `analysis/tests/`에 둡니다. 입력은 로컬 `data/`, 결과는 로컬 `workspace/`에 저장합니다. 노트북 커밋 전 출력에 원본 데이터·개인정보·비밀정보·생성물이 남지 않도록 정리합니다.
 
