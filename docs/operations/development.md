@@ -138,7 +138,7 @@ Python 기준 버전은 루트 `.python-version`의 **3.13.5**입니다. 사용�
 ```powershell
 python --version
 python -m pip install -r requirements.txt
-python -m jupyterlab analysis/notebooks/start_eda.ipynb
+python -m jupyterlab --ServerApp.root_dir=. analysis/notebooks/start_eda.ipynb
 ```
 
 첫 명령으로 활성 환경 버전이 기준과 일치하는지 확인합니다. 직접 의존성은 `requirements.txt`에 기록되어 있으며 하위 의존성까지 고정한 잠금 파일은 아닙니다.
