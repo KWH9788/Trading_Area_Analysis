@@ -5,7 +5,7 @@
 | 적용 시점 | 필수 문서 |
 | --- | --- |
 | 답변 작성 | [답변 스타일](../../attention-kind.md) |
-| 코드 작성·리뷰·리팩터링 | [Karpathy Guidelines](karpathy-guidelines.md) |
+| 코드·문서 변경 및 검토 | [Karpathy Guidelines](karpathy-guidelines.md) |
 | 완료·수정 성공·검사 통과 보고, 커밋·PR 전 | [Verification Before Completion](verification-before-completion.md) |
 | 팀 환경 준비·외부 도구 사용 | [스킬·플러그인 운영](skills-and-plugins.md) |
 | Git 협업 | [팀 Git 운영](../operations/team-github.md) |
