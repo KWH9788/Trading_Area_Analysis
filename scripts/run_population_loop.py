@@ -80,7 +80,7 @@ def import_pending(output, connection, runner=subprocess.run):
                 continue
             # The fixed relative path and validated run ID keep shell arguments unambiguous on Windows.
             arg = "--args=--population-import-dir=../data/raw/seoul-population-snapshots/" + run.name
-            command = ["cmd.exe", "/d", "/c", "gradlew.bat", "bootRun", arg] if os.name == "nt" else ["./gradlew", "bootRun", arg]
+            command = ["cmd.exe", "/d", "/c", "gradlew.bat", "bootRun", arg] if os.name == "nt" else ["sh", "gradlew", "bootRun", arg]
             completed = runner(command, cwd=ROOT / "backend", capture_output=True, timeout=180)
             if completed.returncode != 0:
                 pending += 1

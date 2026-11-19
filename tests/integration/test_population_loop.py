@@ -1,13 +1,16 @@
 import hashlib
 import json
+import os
 import sys
 import tempfile
 import types
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from run_population_loop import CollectorAlreadyRunning, database_config, database_lock, import_pending, run_cycle, wait_seconds
+import run_population_loop
 
 
 class Cursor:
@@ -33,6 +36,26 @@ class FakeDatabase:
 
 
 class PopulationLoopTests(unittest.TestCase):
+    @unittest.skipIf(os.name == "nt", "POSIX Gradle wrapper invocation")
+    def test_nonexecutable_gradle_wrapper_imports_saved_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            backend = root / "backend"
+            backend.mkdir()
+            wrapper = backend / "gradlew"
+            wrapper.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > invoked.txt\n', encoding="utf-8")
+            wrapper.chmod(0o644)
+            output = root / "snapshots"
+            run = output / "20250101T000000Z-abcdef12"
+            run.mkdir(parents=True)
+            (run / "run.json").write_text(json.dumps({"mode": "population_snapshot", "status": "success"}), encoding="utf-8")
+            (run / "population.json").write_bytes(b"saved snapshot")
+            with patch.object(run_population_loop, "ROOT", root):
+                self.assertEqual(import_pending(output, FakeDatabase()), 0)
+            self.assertEqual((backend / "invoked.txt").read_text().splitlines(), [
+                "bootRun", "--args=--population-import-dir=../data/raw/seoul-population-snapshots/" + run.name,
+            ])
+
     def test_failed_import_is_retried_using_database_not_local_markers(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

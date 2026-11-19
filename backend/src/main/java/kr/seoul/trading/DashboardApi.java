@@ -14,7 +14,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.CannotCreateTransactionException;
+import org.springframework.transaction.TransactionException;
 import org.springframework.web.bind.MissingRequestValueException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -75,7 +75,7 @@ public class DashboardApi {
         return ResponseEntity.badRequest().body(new ApiError("invalid_filter"));
     }
 
-    @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class})
+    @ExceptionHandler({DataAccessException.class, TransactionException.class})
     public ResponseEntity<ApiError> databaseError() {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(new ApiError("database_unavailable"));
     }
