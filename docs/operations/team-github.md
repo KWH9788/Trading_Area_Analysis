@@ -48,7 +48,7 @@ git diff --cached
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/team-workflow.ps1 -Action Publish -Title "변경 목적" -BodyFile "$env:TEMP\trading-pr.md"
 ```
 
-본문 파일은 실행 전에 저장소 밖에 UTF-8로 작성합니다. 문제·변경 결과·관련 기준·검증·한계를 기록합니다. 경로 예시의 `path/to/task-file`은 실제 작업 파일로 바꿉니다.
+본문 파일은 실행 전에 저장소 밖에 UTF-8로 작성하고 [PR 템플릿](../../.github/pull_request_template.md)을 따릅니다. 적용한 지침, 요청한 결과를 확인한 근거, 관련 문서와 실제 구현을 대조한 결과를 해당하는 경우 본문에 적습니다. Publish는 전달한 본문 파일을 그대로 사용합니다. 경로 예시의 `path/to/task-file`은 실제 작업 파일로 바꿉니다.
 
 Publish는 미선택 변경이 남으면 중단하고, 문서 검사와 협업 스크립트 검사를 실행합니다. 명시적으로 stage한 파일만 커밋한 뒤 push하고 PR을 생성 또는 갱신합니다. 현재 HEAD의 main-protection CI 성공을 확인한 후 현재 HEAD를 지정해 squash 자동 병합을 요청합니다. 보호 CI 결과 조회가 실패하면 이미 만든 PR과 브랜치를 보존하고 병합 요청은 하지 않습니다. 대기는 최대 10분이며 시간 초과 시 PR 검사를 확인한 뒤 Publish를 재실행합니다. 자동 병합 예약은 병합 완료가 아닙니다.
 
@@ -59,7 +59,7 @@ Publish는 미선택 변경이 남으면 중단하고, 문서 검사와 협업 �
 - `repository-checks`: 문서 링크, 에이전트 연결, 공통 사본 해시, Git 제외 규칙과 공백 검사.
 - `workflow-tests`: 임시 로컬 Git 저장소와 GitHub 모의 응답으로 협업 스크립트 동작 검사.
 - `main-protection`: App 토큰으로 관리자 보호·최신 main 요구·필수 검사 4개·PR 요구·강제 push 및 삭제 금지를 확인합니다.
-- `product-tests`: 수집기·D5 로더의 합성 입력 테스트, H2 및 CI용 PostgreSQL 백엔드·수집 조정 테스트. 보관된 서울시 원본의 정합성 검사는 로컬에서 수행합니다.
+- `product-tests`: 수집·분석 테스트와 H2 및 CI용 PostgreSQL을 사용한 백엔드 테스트, PostgreSQL 수집 조정 테스트. 보관된 서울시 원본의 정합성 검사는 로컬에서 수행합니다.
 - `required-checks`: 선행 검사 4개가 모두 성공했을 때만 통과. 실패·취소·건너뜀은 통과가 아닙니다. 서버의 필수 검사 이름은 기존 `required-checks`를 유지합니다.
 
 경로 필터로 필수 검사를 생략하지 않습니다. 기능 테스트를 추가하면 job과 최종 gate의 needs·성공 조건을 갱신합니다. 서버 보호의 필수 검사 이름을 바꾸는 경우 보호 정책과 실제 서버 설정도 함께 갱신합니다. 현재 체크는 비밀정보 전체 탐지기나 전체 제품 동작·데이터 품질 보증이 아닙니다.
