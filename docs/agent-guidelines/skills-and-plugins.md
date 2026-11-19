@@ -10,7 +10,7 @@ Codex의 AGENTS.md는 프로젝트 지침이고 스킬은 반복 작업 절차, 
 
 | 작업 | 관련 스킬·도구 | 적용 조건 |
 | --- | --- | --- |
-| 구현·리뷰 | karpathy-guidelines | 저장소 사본 필수 읽기 |
+| 코드·문서 변경 및 검토 | karpathy-guidelines | 저장소 사본 필수 읽기 |
 | 완료 검증 | verification-before-completion | 저장소 사본 필수 읽기 |
 | 요구사항 정리 | deep-interview | 사용자가 요청하거나 목표·범위·완료 기준이 모호할 때 |
 | CSV·Excel 분석·작성 | spreadsheets | 해당 파일을 다룰 때. 원본 이용 조건과 개인정보 확인 |
