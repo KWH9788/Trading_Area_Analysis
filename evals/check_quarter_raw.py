@@ -21,7 +21,7 @@ def valid_number(value):
             and math.isfinite(value) and value >= 0 and value == int(value))
 
 
-def inspect_group(directory, source, quarter, entry, page_size):
+def inspect_group(directory, source, quarter, entry, page_size, on_row=None):
     counts = Counter()
     issues = Counter()
     zeros = Counter()
@@ -73,6 +73,8 @@ def inspect_group(directory, source, quarter, entry, page_size):
             if source == "stores" and all(valid_number(row.get(k)) for k in METRICS[source]):
                 if row["SIMILR_INDUTY_STOR_CO"] != row["STOR_CO"] + row["FRC_STOR_CO"]:
                     issues["store_sum_mismatch"] += 1
+            if on_row is not None:
+                on_row(source, quarter, row)
     actual_files = {f.name for f in directory.glob(f"{source}-{quarter}-*.json")}
     issues["unexpected_page_files"] = len(actual_files - expected_files)
     issues["duplicate_candidate_keys"] = sum(n - 1 for n in counts.values() if n > 1)
@@ -85,7 +87,7 @@ def inspect_group(directory, source, quarter, entry, page_size):
             "zero_counts": dict(zeros), "issues": {k: v for k, v in issues.items() if v}}
 
 
-def inspect(directory):
+def inspect(directory, on_row=None):
     manifest_bytes = (directory / "run.json").read_bytes()
     manifest = json.loads(manifest_bytes)
     page_size = manifest["page_size"]
@@ -96,7 +98,7 @@ def inspect(directory):
     lookup = {(item["source"], item["quarter"]): item for item in entries}
     if len(entries) != len(expected) or set(lookup) != expected:
         raise ValueError("missing, duplicate or unexpected source/quarter")
-    groups = [inspect_group(directory, s, q, lookup[s, q], page_size)
+    groups = [inspect_group(directory, s, q, lookup[s, q], page_size, on_row)
               for s in SOURCES for q in QUARTERS]
     return {"run_id": directory.name, "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
             "candidate_key": list(KEYS), "groups": groups,

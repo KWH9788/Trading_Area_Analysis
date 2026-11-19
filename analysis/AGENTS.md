@@ -21,7 +21,7 @@ Python 기준 버전은 `.python-version`, 직접 의존성은 `requirements.txt
 
 ## 폴더 구성과 구현 상태
 
-아직 분석 코드와 노트북은 없습니다.
+[시작 노트북](notebooks/start_eda.ipynb)은 D4에서 고정한 분기 표본과 인구 관측을 각각 로딩합니다. 실데이터 준비와 실행은 [개발 환경](../docs/operations/development.md#분석용-python-windows-powershell)을 따릅니다.
 
 | 위치 | 역할 |
 | --- | --- |
