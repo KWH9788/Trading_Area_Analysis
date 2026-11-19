@@ -6,7 +6,7 @@
 
 ## Tech Stack & Constraints
 
-프레임워크·지도 라이브러리·빌드 도구는 미정이다. 최초 구현 시 이용 조건과 데이터 표시 요구를 확인하고 선택 근거를 기록한다.
+D9 첫 버전은 HTML·CSS·JavaScript와 Canvas를 사용한다. Spring Boot가 같은 출처에서 정적 파일과 조회 API를 제공한다. 경계는 공식 파일의 지정 두 상권을 사용한다.
 
 ## Implementation Patterns
 
@@ -25,4 +25,4 @@
 
 ## 폴더 구성과 구현 상태
 
-지도·상권 비교 화면은 `src/`에 구현할 예정입니다. 아직 화면 코드와 빌드 설정은 없습니다.
+`src/`에는 두 후보 상권 비교, 참고 경계 지도와 별도 인구 현황 화면이 있습니다. [실행과 결과 확인](../docs/operations/development.md#d8d9-api와-대시보드)을 따릅니다.

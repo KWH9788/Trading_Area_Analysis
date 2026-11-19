@@ -8,7 +8,6 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class PopulationStatusCommand implements ApplicationRunner {
-    static final long MAX_AGE_SECONDS = 3600;
     private final PopulationStatus status;
     public PopulationStatusCommand(PopulationStatus status) { this.status = status; }
 
@@ -26,7 +25,7 @@ public class PopulationStatusCommand implements ApplicationRunner {
             var obs = result.latestObservation().get();
             long age = Duration.between(obs.observedAt(), Instant.now()).getSeconds();
             System.out.printf("Population status: area=POI009 observed_utc=%s range=%d-%d age_seconds=%d freshness=%s max_age_seconds=%d policy=project_provisional%n",
-                    obs.observedAt(), obs.min(), obs.max(), age, freshness(age), MAX_AGE_SECONDS);
+                    obs.observedAt(), obs.min(), obs.max(), age, PopulationStatus.freshness(age), PopulationStatus.MAX_AGE_SECONDS);
         }
         if (result.latestImportedResponse().isEmpty()) {
             System.out.println("Latest imported response: none");
@@ -36,8 +35,4 @@ public class PopulationStatusCommand implements ApplicationRunner {
         }
     }
 
-    static String freshness(long ageSeconds) {
-        if (ageSeconds < 0) return "future_time";
-        return ageSeconds <= MAX_AGE_SECONDS ? "within_window" : "stale";
-    }
 }

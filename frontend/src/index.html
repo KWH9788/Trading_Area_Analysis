@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="서울의 두 후보 상권을 같은 업종과 분기의 데이터로 비교합니다.">
+  <title>서울 상권 비교</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script type="module" src="/dashboard.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 이동</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">
+        <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+        서울 상권 비교
+      </a>
+      <nav aria-label="페이지 메뉴">
+        <a href="#comparison">상권 비교</a>
+        <a href="#population">인구 현황</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell" id="main">
+    <section class="intro">
+      <div>
+        <h1>후보 상권 비교</h1>
+        <p>같은 분기의 추정매출, 거래 건수, 점포 구성을 나란히 살펴보세요.</p>
+      </div>
+      <div class="industry"><span>비교 업종</span><strong>커피·음료</strong></div>
+    </section>
+    <form class="filters" aria-label="비교 조건">
+      <label for="area-a"><span class="swatch blue"></span>후보 상권 A
+        <select id="area-a" name="area-a">
+          <option value="3110002">독립문역 1번</option>
+          <option value="3110003">세검정초등학교</option>
+        </select>
+      </label>
+      <label for="area-b"><span class="swatch teal"></span>후보 상권 B
+        <select id="area-b" name="area-b">
+          <option value="3110002">독립문역 1번</option>
+          <option value="3110003" selected>세검정초등학교</option>
+        </select>
+      </label>
+      <label for="quarter">기준 분기
+        <select id="quarter" name="quarter">
+          <option value="20251">2025년 1분기</option>
+          <option value="20252">2025년 2분기</option>
+          <option value="20253">2025년 3분기</option>
+          <option value="20254" selected>2025년 4분기</option>
+        </select>
+      </label>
+      <button class="primary" type="submit">비교하기</button>
+    </form>
+    <div class="workspace" id="comparison">
+      <section class="card map-card" aria-labelledby="map-title">
+        <div class="card-header">
+          <div><h2 id="map-title">후보 상권 위치</h2><p>공식 상권 경계의 위치와 범위</p></div>
+        </div>
+        <div id="map-frame" class="map-frame">
+          <canvas id="map" role="img" aria-label="독립문역 1번과 세검정초등학교의 상권 참고 경계" hidden></canvas>
+          <p id="map-status" class="map-status" role="status">상권 경계를 불러오는 중입니다.</p>
+        </div>
+        <ul class="legend" id="map-legend" aria-label="지도 범례"></ul>
+        <p id="map-source" class="meta">지도 출처 <a href="https://data.seoul.go.kr/dataList/OA-15560/S/1/datasetView.do">서울 열린데이터광장</a></p>
+      </section>
+      <section class="card comparison-card" aria-labelledby="comparison-title">
+        <div class="card-header comparison-heading">
+          <div><h2 id="comparison-title">분기별 지표</h2><p id="comparison-period">2025년 4분기</p></div>
+          <span class="badge" id="comparison-status" role="status">불러오는 중</span>
+        </div>
+        <p id="comparison-message" class="notice" hidden></p>
+        <div id="metrics"></div>
+        <p class="meta">출처 <a href="https://data.seoul.go.kr/dataList/OA-15572/F/1/datasetView.do">서울시 추정매출</a> · <a href="https://data.seoul.go.kr/dataList/OA-15577/F/1/datasetView.do">서울시 점포</a></p>
+      </section>
+    </div>
+    <section class="card population-card" id="population" aria-labelledby="population-title">
+      <div class="card-header population-heading">
+        <div><h2 id="population-title">인구 현황</h2><p>광화문·덕수궁 · 별도 관측 장소</p></div>
+        <button class="secondary" type="button" id="population-refresh">다시 조회</button>
+      </div>
+      <div class="population-data">
+        <div><span class="label">추정 인구</span><strong id="population-range">—</strong><span id="population-status" class="badge" role="status">불러오는 중</span></div>
+        <dl><div><dt>관측 시각</dt><dd id="population-observed">—</dd></div><div><dt>마지막 적재 응답의 수집 시각</dt><dd id="population-collected">—</dd></div></dl>
+      </div>
+      <p class="meta" id="population-note">관측 시각을 기준으로 데이터 상태를 표시합니다.</p>
+      <p class="meta">출처 <a href="https://data.seoul.go.kr/dataList/OA-21285/A/1/datasetView.do">서울 실시간 도시데이터</a></p>
+    </section>
+  </main>
+</body>
+</html>

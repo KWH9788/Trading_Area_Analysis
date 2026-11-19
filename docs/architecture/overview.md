@@ -7,7 +7,7 @@
                               탐색·분석·검증
 ```
 
-Spring Boot와 PostgreSQL은 로컬 초기 구성을 검증했다. 분기 통계는 D2에서 API 원본을 적재했고 D7에서 공개 연간 파일의 비교 표본을 별도 PostgreSQL에 적재해 대조했다. 다음 단계는 D8 조회 API다. Spring Batch, PostGIS, Redis는 제안 기술이고 프런트엔드와 배포 방식은 미정이다. [D7 검증 기록](../implementation/2026-11-19-d6-d7-comparison-input.md)
+D2와 D7에서 분기 API와 공개 파일을 적재했고 D8·D9에서 Spring Boot·PostgreSQL 기반 로컬 조회와 대시보드를 연결했다. 브라우저와 API는 같은 서버에 있고, 분기·인구 조회는 PostgreSQL을 읽는다. 지도는 검증한 WGS84 GeoJSON을 읽는다. Spring Batch, PostGIS, Redis는 제안 기술이고 배포 방식은 미정이다. [D8·D9 검증 기록](../implementation/2026-11-19-d8-d9-dashboard.md)
 
 - 원본의 키·기준 시점과 수집 실행 정보를 유지하고 재실행 시 중복을 방지한다.
 - 외부 API의 타임아웃, 제한된 재시도, 호출량, 부분 실패와 이전 정상값을 설계한다.
