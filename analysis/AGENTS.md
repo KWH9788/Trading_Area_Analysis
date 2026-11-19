@@ -23,6 +23,8 @@ Python 기준 버전은 `.python-version`, 직접 의존성은 `requirements.txt
 
 [시작 노트북](notebooks/start_eda.ipynb)은 D4에서 고정한 분기 표본과 인구 관측을 각각 로딩합니다. 실데이터 준비와 실행은 [개발 환경](../docs/operations/development.md#분석용-python-windows-powershell)을 따릅니다.
 
+[D11 비교 노트북](notebooks/d11_comparison.ipynb)은 D7 연간 ZIP의 검증된 두 상권·네 분기를 읽어 매출·거래·점포 구성을 비교합니다. 재사용 계산은 `src/d11_comparison.py`, 검사는 `tests/test_d11_comparison.py`에 있습니다. [실행·재현](../docs/operations/d11-analysis.md)과 [관찰 결과·해석 한계](../docs/analysis/2025-coffee-comparison.md)를 따릅니다. D4 입력과 섞거나 점포당 매출·미검증 인구 결합을 추가하지 않습니다.
+
 | 위치 | 역할 |
 | --- | --- |
 | `notebooks/` | 질문·탐색·시각화 과정 |

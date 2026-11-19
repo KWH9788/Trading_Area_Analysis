@@ -4,7 +4,7 @@
 
 지도와 차트로 데이터에 근거한 직관적인 판단을 돕고, 공공 API의 호출 제한과 장애 아래에서 안정적으로 수집·저장·조회하는 백엔드 파이프라인을 설계·검증하는 것이 두 가지 목표입니다. 사용자 경험과 엔지니어링 학습의 구체적인 기준은 [프로젝트 철학](docs/planning/analysis-story.md)을 따릅니다.
 
-**D10에서 다른 컴퓨터인 Mac의 실행·재시작·장애 대응과 응답 성능을 검증했습니다.** 두 후보 상권의 2025년 1~4분기 커피·음료 지표와 별도 인구 관측을 조회합니다. 다음은 D11 기초통계와 분석 스토리입니다. [실행·운영 안내](docs/operations/dashboard-handoff.md) · [D10 검증 범위와 한계](docs/implementation/2026-11-19-d10-operations.md)
+**D11에서 두 상권의 2025년 커피·음료 분석 노트북과 표·차트·해석을 재현했습니다.** 같은 분기의 후보 차이와 각 상권의 분기 변화를 구분하며 인구는 별도 관측으로 유지합니다. [분석 요약](docs/analysis/2025-coffee-comparison.md) · [분석 실행](docs/operations/d11-analysis.md) · [대시보드 실행·운영](docs/operations/dashboard-handoff.md)
 
 ## 프로젝트 구조
 
