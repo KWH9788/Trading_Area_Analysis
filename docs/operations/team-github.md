@@ -80,7 +80,7 @@ Complete는 동일 저장소·main 대상·현재 브랜치와 정확히 같은 
 
 main이 앞서면 작업 브랜치에 origin/main을 merge하고 관련 검사를 다시 실행합니다. 불명확한 충돌은 의미를 확인합니다. 강제 push나 `--admin` 병합 우회는 하지 않습니다. 권한·네트워크 문제는 원인과 남은 상태를 보고하고 필요한 설정이 복구된 뒤 재개합니다.
 
-2026-11-02 GitHub 플러그인의 해당 소유자 목록은 빈 결과였습니다. CLI는 샌드박스에서 연결 오류, 네트워크 접근을 허용한 읽기 전용 재조회에서 저장소 조회 실패·보호 API 404를 반환했습니다. 원격 URL 또는 현재 계정의 접근 권한을 확인해야 합니다. 서버 설정·CI·실제 자동 병합은 검증되지 않았습니다. 로컬 검사 결과는 [도입 기록](../implementation/2026-11-02-agent-collaboration.md)에 구분해 남깁니다.
+2026-11-02 저장소 생성 전에는 CLI의 보호 API 조회가 404를 반환했습니다. 당시 조회 범위와 생성 후 확인 결과는 [설정 이력](../agent-guidelines/skills-and-plugins.md#2026-11-02-설정-이력)에, 로컬 검사 결과는 [도입 기록](../implementation/2026-11-02-agent-collaboration.md)에 있습니다.
 
 공식 참고: [GitHub 자동 병합 설정](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-auto-merge-for-pull-requests-in-your-repository), [gh pr merge](https://cli.github.com/manual/gh_pr_merge).
 
