@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class PopulationStatusCommandTests {
     @Test void evaluatesProjectThresholdWithoutTreatingFutureAsCurrent() {
-        assertEquals("future_time", PopulationStatusCommand.freshness(-1));
-        assertEquals("within_window", PopulationStatusCommand.freshness(0));
-        assertEquals("within_window", PopulationStatusCommand.freshness(3600));
-        assertEquals("stale", PopulationStatusCommand.freshness(3601));
+        assertEquals("future_time", PopulationStatus.freshness(-1));
+        assertEquals("within_window", PopulationStatus.freshness(0));
+        assertEquals("within_window", PopulationStatus.freshness(3600));
+        assertEquals("stale", PopulationStatus.freshness(3601));
     }
 }

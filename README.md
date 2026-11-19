@@ -4,7 +4,7 @@
 
 지도와 차트로 데이터에 근거한 직관적인 판단을 돕고, 공공 API의 호출 제한과 장애 아래에서 안정적으로 수집·저장·조회하는 백엔드 파이프라인을 설계·검증하는 것이 두 가지 목표입니다. 사용자 경험과 엔지니어링 학습의 구체적인 기준은 [프로젝트 철학](docs/planning/analysis-story.md)을 따릅니다.
 
-**D6·D7에서 두 후보 상권의 커피·음료 업종 비교 지표를 확정하고 2025년 1~4분기 매출·점포 16행을 원본·DB와 대조했습니다.** D5의 Jupyter 환경과 인구 표본은 기존 검증 버전을 사용합니다. 다음 단계는 D8 조회 API입니다. [비교 명세](docs/planning/comparison-scope.md), [D7 재현 방법](docs/operations/development.md#d7-분기-비교-입력-적재와-대조)
+**D8·D9에서 로컬 조회 API와 대시보드 첫 버전을 구현했습니다.** 두 후보 상권의 2025년 1~4분기 커피·음료 업종 지표를 비교하고, 공식 참고 경계와 광화문·덕수궁 인구 관측을 볼 수 있습니다. 다음은 D10 운영 검증과 인계입니다. [대시보드 실행과 확인](docs/operations/development.md#d8d9-api와-대시보드)
 
 ## 프로젝트 구조
 
@@ -12,7 +12,7 @@
 Trading_Area_Analysis/
 ├── .github/              # PR 템플릿·CI·보호 정책
 ├── backend/src/           # Spring 기반 수집·조회 API 구현 예정
-├── frontend/src/          # 지도·상권 비교 화면 구현 예정
+├── frontend/src/          # 상권 비교·참고 경계·인구 현황
 ├── analysis/
 │   ├── notebooks/        # 탐색적 분석 노트북
 │   ├── src/              # 재사용 가능한 분석 코드
@@ -54,7 +54,7 @@ Trading_Area_Analysis/
 
 작업 지침은 [AGENTS.md](AGENTS.md), 필수 기준은 [핵심 기준](docs/planning/core-decisions.md)을 확인합니다. 다음 작업은 [로드맵](docs/planning/roadmap.md)과 [확인 과제](docs/planning/open-issues.md)를 따릅니다.
 
-분석용 Python과 백엔드·DB 준비 및 검증 명령은 [개발 환경 안내](docs/operations/development.md)에 있습니다. Spring Boot와 PostgreSQL 초기 구성을 검증했고 Spring Batch·PostGIS·Redis는 제안 기술입니다. 프런트엔드와 배포 방식은 미정입니다.
+분석용 Python과 백엔드·DB 준비 및 검증 명령은 [개발 환경 안내](docs/operations/development.md)에 있습니다. 로컬 대시보드는 Spring Boot에서 HTML·CSS·JavaScript를 제공합니다. Spring Batch·PostGIS·Redis는 제안 기술이며 운영 배포 방식은 미정입니다.
 
 ## 데이터와 해석
 

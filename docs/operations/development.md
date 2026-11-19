@@ -2,7 +2,7 @@
 
 ## 현재 상태
 
-공개 샘플 수집과 Spring 백엔드·로컬 PostgreSQL 초기 구성이 있습니다. 실제 인증키 수집, 프런트엔드, 운영 배포와 제품 전체 흐름은 아직 없습니다.
+분기 통계·인구 수집과 적재, 로컬 PostgreSQL 조회 API와 대시보드가 있습니다. 운영 배포와 다른 PC 인계 검증은 후속 작업입니다. [대시보드 실행](#d8d9-api와-대시보드)
 
 ## 백엔드와 로컬 DB
 
@@ -239,6 +239,46 @@ docker compose --env-file .env.d7 -f infra/compose.yaml -p trading-d7 stop
 ```
 
 첫 명령은 새 DB에서 `inserted: 16`, 같은 입력 재실행에서 `inserted: 0`을 반환합니다. 두 번째 명령은 읽기 전용으로 원본과 DB의 16행을 대조합니다. 코드 0은 통과, 1은 입력 또는 DB 검증 실패입니다. `stop`은 수집 파일과 DB 볼륨을 보존합니다. [검증 결과](../implementation/2026-11-19-d6-d7-comparison-input.md)
+
+## D8·D9 API와 대시보드
+
+저장소 루트에서 [D7 전용 PostgreSQL과 분기 16행](#d7-분기-비교-입력-적재와-대조)을 먼저 준비합니다. 아래 예시는 `.env.d7`에 DB 이름 `trading_d7`, 계정 `trading`, 포트 `55437`과 현지 비밀번호를 설정한 경우입니다. 기존 볼륨의 비밀번호를 사용합니다. 이 화면을 조회하는 데 서울시 API 키는 필요하지 않습니다.
+
+```powershell
+docker compose --env-file .env.d7 -f infra/compose.yaml -p trading-d7 up -d --wait
+Get-Content -Raw infra/population_schema.sql | docker compose --env-file .env.d7 -f infra/compose.yaml -p trading-d7 exec -T postgres psql -U trading -d trading_d7 -v ON_ERROR_STOP=1
+$dashboardDb = Get-Content -Raw .env.d7 | ConvertFrom-StringData
+$env:SPRING_DATASOURCE_URL = 'jdbc:postgresql://127.0.0.1:55437/trading_d7'
+$env:SPRING_DATASOURCE_USERNAME = $dashboardDb.TRADING_DB_USER
+$env:SPRING_DATASOURCE_PASSWORD = $dashboardDb.TRADING_DB_PASSWORD
+Set-Location backend
+.\gradlew.bat bootJar
+java -jar build/libs/backend-0.0.1-SNAPSHOT.jar --population-import-dir=../data/raw/seoul-population-snapshots/20261117T131145Z-3c1555bf
+java -jar build/libs/backend-0.0.1-SNAPSHOT.jar --spring.profiles.active=dashboard --server.port=8080
+```
+
+인구 적재 명령은 [D4 입력 명세](../../evals/d4-input-v1.json)에 있는 보관 파일을 확보했을 때 실행합니다. 보관된 다른 관측도 같은 방법으로 넣을 수 있습니다. 인구 스키마만 있고 관측이 없으면 화면에 `관측 없음`이 표시됩니다. 위 예시 관측은 과거 값으로 표시됩니다. 서버는 Ctrl+C로 중지합니다.
+
+### 상권 경계 준비
+
+서울 열린데이터광장의 [영역-상권 파일](https://data.seoul.go.kr/dataList/OA-15560/F/1/datasetView.do)에서 2023-10-23 ZIP을 내려받아 Git 제외 경로 `data/raw/seoul-trading-areas.zip`에 둡니다. 저장소 루트의 Python 3.13 환경에서 실행합니다.
+
+```powershell
+python -m pip install 'pyshp==3.0.3' 'pyproj==3.7.2' 'shapely==2.1.2'
+python scripts/prepare_dashboard_boundaries.py data/raw/seoul-trading-areas.zip data/processed/d9-boundaries.geojson
+```
+
+성공하면 `3110002`와 `3110003`의 좌표 범위가 출력됩니다. 서버를 `backend`에서 시작하면 기본 경로를 읽습니다. 다른 디렉터리에서 시작한다면 `TRADING_BOUNDARIES_FILE`에 생성된 GeoJSON의 절대 경로를 지정합니다. 파일이 없어도 API와 지표는 조회할 수 있습니다.
+
+### 결과 확인
+
+브라우저에서 [로컬 대시보드](http://127.0.0.1:8080/)를 열고 기준 분기를 1분기로 변경한 뒤 **비교하기**를 누릅니다. 독립문역 1번의 추정매출액이 4분기 60,587,754원에서 1분기 51,907,598원으로 바뀝니다. 상권 순서를 바꾸면 표와 지도 범례가 같은 순서로 바뀝니다. 인구 카드는 광화문·덕수궁의 관측·수집 시각과 상태를 따로 표시합니다. [API 명세](../api/dashboard-api.md)
+
+```powershell
+Invoke-RestMethod 'http://127.0.0.1:8080/api/comparison?quarter=20254&industry=CS100010&area=3110002&area=3110003'
+Invoke-RestMethod 'http://127.0.0.1:8080/api/population?place=POI009'
+Invoke-RestMethod 'http://127.0.0.1:8080/api/boundaries'
+```
 
 ## 협업 환경
 
