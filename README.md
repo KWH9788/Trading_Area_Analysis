@@ -54,7 +54,7 @@ Trading_Area_Analysis/
 
 작업 지침은 [AGENTS.md](AGENTS.md), 필수 기준은 [핵심 기준](docs/planning/core-decisions.md)을 확인합니다. 다음 작업은 [로드맵](docs/planning/roadmap.md)과 [확인 과제](docs/planning/open-issues.md)를 따릅니다.
 
-분석용 Python과 백엔드·DB 준비 및 검증 명령은 [개발 환경 안내](docs/operations/development.md)에 있습니다. 로컬 대시보드는 Spring Boot에서 HTML·CSS·JavaScript를 제공합니다. Spring Batch·PostGIS·Redis는 제안 기술이며 운영 배포 방식은 미정입니다.
+분석용 Python과 백엔드·DB 준비 및 검증 명령은 [개발 환경 안내](docs/operations/development.md)에 있습니다. 로컬 대시보드는 Spring Boot에서 HTML·CSS·JavaScript를 제공합니다. Spring Batch·PostGIS·Redis는 제안 기술이며 대시보드·수집기·분석·PostgreSQL은 팀 서버에 배포했습니다. [프로젝트 서버 운영](docs/operations/project-server.md)
 
 ## 데이터와 해석
 
