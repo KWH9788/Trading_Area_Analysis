@@ -4,7 +4,7 @@
 
 지도와 차트로 데이터에 근거한 직관적인 판단을 돕고, 공공 API의 호출 제한과 장애 아래에서 안정적으로 수집·저장·조회하는 백엔드 파이프라인을 설계·검증하는 것이 두 가지 목표입니다. 사용자 경험과 엔지니어링 학습의 구체적인 기준은 [프로젝트 철학](docs/planning/analysis-story.md)을 따릅니다.
 
-**D4에서 분기 표본 8행과 인구 관측 4행을 원본·DB와 대조했고, D5에서 이 표본을 읽는 팀원용 Jupyter 환경을 로컬 검증했습니다.** 다른 PC 인계, 장시간 운영, 전체 데이터 품질 검증과 웹 서비스는 후속 범위입니다. [D5 실행 방법](docs/operations/development.md#분석용-python-windows-powershell)
+**D6·D7에서 두 후보 상권의 커피·음료 업종 비교 지표를 확정하고 2025년 1~4분기 매출·점포 16행을 원본·DB와 대조했습니다.** D5의 Jupyter 환경과 인구 표본은 기존 검증 버전을 사용합니다. 다음 단계는 D8 조회 API입니다. [비교 명세](docs/planning/comparison-scope.md), [D7 재현 방법](docs/operations/development.md#d7-분기-비교-입력-적재와-대조)
 
 ## 프로젝트 구조
 

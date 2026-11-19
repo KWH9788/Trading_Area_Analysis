@@ -52,3 +52,9 @@
 매출 건수는 거래의 수이고 점포 수는 해당 분기에 집계된 점포의 수다. 같은 분기·상권·업종 코드의 일치는 표본에서 확인했으며 매출 집계에 포함된 점포와 점포 통계의 집계 모집단 간 일치는 미확인이다. 점포당 매출은 D5 기본 입력에 포함하지 않는다. 인구 장소와 분기 상권의 공간 관계는 미매핑으로 기록하고, 두 자료를 별도 입력으로 제공한다.
 
 D5 로더의 분기 표는 `source` 값 `sales`·`stores`로 자료를 구별하고, `quarter`·`area_code`·`industry_code`를 문자열로 제공한다. 지표는 원천 필드명을 유지하며, 해당 자료 종류에 없는 지표는 결측으로 둔다. 인구 표에는 `observed_at`과 `collected_at`을 UTC로 제공하며, `collected_time_basis`는 응답 수신 시각(`response_received`)과 실행 시작 근사값(`run_start_approx`)을 구분한다.
+
+## D7 분기 비교 입력
+
+[D7 입력 버전](../../evals/d7-quarter-input-v1.json)은 서울시의 2025년 매출·점포 ZIP 파일 두 개를 고정한다. 두 파일에서 2025년 1~4분기·두 상권·커피 업종의 원천별 8행을 각각 적재한다. 대상 지표와 제외 기준은 [비교 명세](../planning/comparison-scope.md)를 따른다.
+
+`quarterly_observation`의 키는 `(source, quarter, area_code, industry_code)`다. D7 행에서 `raw_json`은 파일의 비교 키·상권명·선택 지표를 기존 API 필드명으로 정규화한 JSON이며, 지표는 정수로 저장한다. `raw_file`·`raw_sha256`은 원본 ZIP 파일명·해시, `probe_id`는 입력 버전, `collected_at`은 다운로드 완료 시각이다. 원본 CSV 전체는 ZIP으로 보존한다. D2 API 표본과 D7 파일 적재는 별도 DB를 사용한다. [적재와 대조 방법](../operations/development.md#d7-분기-비교-입력-적재와-대조)

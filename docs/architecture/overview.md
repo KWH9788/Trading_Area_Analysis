@@ -1,13 +1,13 @@
 # 시스템 구조 초안
 
 ```text
-분기 통계 API → 배치 수집·정제 → PostgreSQL/PostGIS → 조회 API → 대시보드
+분기 통계 API·공개 파일 → 수집·정제 → PostgreSQL/PostGIS → 조회 API → 대시보드
 현재 인구 API → 주기적 수집 → 관측 이력 DB / 최신값 캐시 → 조회 API
                                       ↓
                               탐색·분석·검증
 ```
 
-Spring Boot와 PostgreSQL은 로컬 초기 구성을 검증했다. D1에서 확보한 부분 탐색 원본의 선택된 분기 표본을 적재하는 D2 초기 기능이 있다. Spring Batch, PostGIS, Redis는 제안 기술이다. 프런트엔드와 배포 방식은 미정이며 전체 수집·조회 파이프라인은 아직 구현되지 않았다.
+Spring Boot와 PostgreSQL은 로컬 초기 구성을 검증했다. 분기 통계는 D2에서 API 원본을 적재했고 D7에서 공개 연간 파일의 비교 표본을 별도 PostgreSQL에 적재해 대조했다. 다음 단계는 D8 조회 API다. Spring Batch, PostGIS, Redis는 제안 기술이고 프런트엔드와 배포 방식은 미정이다. [D7 검증 기록](../implementation/2026-11-19-d6-d7-comparison-input.md)
 
 - 원본의 키·기준 시점과 수집 실행 정보를 유지하고 재실행 시 중복을 방지한다.
 - 외부 API의 타임아웃, 제한된 재시도, 호출량, 부분 실패와 이전 정상값을 설계한다.
