@@ -155,9 +155,14 @@ def write_outputs(frame, tables, output_dir):
                                               for name, table in tables.items()}}
     numeric = output_dir / "tables.json"
     numeric.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    try:
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True,
+                                           stderr=subprocess.DEVNULL).strip()
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        revision = None  # A deployed source archive still has the code and input hashes.
     report = {"executed_utc": datetime.now(timezone.utc).isoformat(), "python": platform.python_version(),
               "pandas": pd.__version__, "matplotlib": matplotlib.__version__, "font": font, "randomness": "none",
-              "git_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+              "git_revision": revision,
               "code_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               "outputs_sha256": {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
                                  for path in (numeric, output_dir / "quarterly-trends.png", output_dir / "stores-composition.png")}}
