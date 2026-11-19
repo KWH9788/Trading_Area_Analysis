@@ -2,11 +2,11 @@
 
 ## 현재 상태
 
-분기 통계·인구 수집과 적재, 로컬 PostgreSQL 조회 API와 대시보드가 있습니다. 운영 배포와 다른 PC 인계 검증은 후속 작업입니다. [대시보드 실행](#d8d9-api와-대시보드)
+분기 통계·인구 수집과 적재, 로컬 PostgreSQL 조회 API와 대시보드가 있습니다. D10에서 기존 Windows 환경과 다른 Mac의 실행·중지·재개를 확인했습니다. 운영 배포는 후속입니다. [macOS 실행·운영](dashboard-handoff.md) · [D10 검증 기록](../implementation/2026-11-19-d10-operations.md) · [Windows 대시보드 실행](#d8d9-api와-대시보드)
 
 ## 백엔드와 로컬 DB
 
-검증 환경은 Windows, JDK 23.0.2, Spring Boot 4.0.9, Gradle Wrapper 9.8.2, Docker Desktop 엔진 29.4.3과 PostgreSQL 17 이미지입니다. Java 소스 대상은 21이며 JDK 21 자체에서의 실행은 아직 확인하지 않았습니다. Gradle Wrapper는 최초 실행 시 네트워크에서 배포본과 의존성을 받습니다. Spring Boot 버전과 Java 호환 범위는 [공식 안내](https://docs.spring.io/spring-boot/4.0/system-requirements.html)를 참고합니다.
+기존 검증 환경은 Windows, JDK 23.0.2, Spring Boot 4.0.9, Gradle Wrapper 9.8.2, Docker Desktop 엔진 29.4.3과 PostgreSQL 17 이미지입니다. Java 소스 대상은 21이며 D10에서 macOS의 JDK 21.0.9 실행을 확인했습니다. Gradle Wrapper는 최초 실행 시 네트워크에서 배포본과 의존성을 받습니다. Spring Boot 버전과 Java 호환 범위는 [공식 안내](https://docs.spring.io/spring-boot/4.0/system-requirements.html)를 참고합니다.
 
 저장소 루트에서 `.env.example`을 `.env`로 복사하고 `TRADING_DB_PASSWORD`를 로컬 개발용 값으로 채웁니다. `.env`는 Git 제외 대상입니다. DB 이름·계정도 필요에 따라 정합니다. API 인증키는 여기에 아직 넣지 않습니다.
 
@@ -33,7 +33,7 @@ cd ..
 docker compose --env-file .env -f infra/compose.yaml down
 ```
 
-`down`은 컨테이너를 중지하지만 데이터 볼륨은 유지합니다. H2 테스트와 PostgreSQL 연동 검사는 서로 다릅니다. 현재 애플리케이션은 수집·조회 기능을 제공하지 않습니다.
+`down`은 컨테이너를 중지하지만 데이터 볼륨은 유지합니다. H2 테스트와 PostgreSQL 연동 검사는 서로 다릅니다. 기본 실행은 수집·적재 명령에, 조회 서버는 `dashboard` 프로필에 사용합니다.
 
 ### D1 분기 탐색 원본의 표본 적재 (D2 진행 중)
 

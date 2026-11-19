@@ -9,6 +9,7 @@
 | `check-main-protection.ps1` | CI 전용 App 인증으로 GitHub 보호 설정 조회. 누락·조회 실패 시 자동 병합 차단 |
 | `wait-protection-check.ps1` | Write 권한으로 현재 HEAD의 main-protection 검사 결과만 조회 |
 | `test-team-workflow.ps1` | 임시 로컬 Git 저장소와 GitHub 모의 응답으로 협업 흐름 검증 |
+| `benchmark_dashboard.py` | 루프백의 분기·인구 API 응답 검증과 준비 요청 제외 지연·오류율 기준 측정. DB 쓰기·원천 수집 없음 |
 
 협업 테스트는 시스템 임시 폴더에 고유한 Git 저장소를 만들며 진단을 위해 경로를 출력하고 보관합니다. GitHub에는 쓰지 않습니다. 실제 Publish·Complete는 원격 쓰기 작업이므로 요청 범위와 운영 활성화 상태를 먼저 확인합니다.
 
@@ -21,3 +22,5 @@
 `collect_population_snapshot.py`는 `POI009` 한 장소의 인구를 제한된 재시도로 수집합니다. `run_population_loop.py`는 15분 간격으로 수집하며 DB 세션 잠금과 이력을 이용해 중복 실행·재적재를 제어합니다. 실제 장시간 운영과 물리적으로 다른 PC에서의 인계는 미검증입니다. [D3 실행 조건](../docs/operations/development.md)을 따릅니다.
 
 `prepare_dashboard_boundaries.py`는 서울시 공개 SHP ZIP에서 지정한 두 상권을 검증하고 대시보드용 WGS84 GeoJSON을 만듭니다. [상권 경계 준비](../docs/operations/development.md#상권-경계-준비)를 따릅니다.
+
+macOS 수집기는 실행 권한 유무와 관계없이 `sh gradlew`로 적재를 실행합니다. 로컬 중지·재개·장애 확인과 측정 조건은 [대시보드 운영 안내](../docs/operations/dashboard-handoff.md)를 따릅니다.

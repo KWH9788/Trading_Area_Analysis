@@ -24,3 +24,5 @@
 
 - `GET /api/boundaries`는 준비된 두 상권의 WGS84 GeoJSON을 반환한다. 파일을 준비하지 않았으면 HTTP 404다. 공개 경계는 위치 참고용이다. [공간 검증 기록](../implementation/2026-11-19-d8-d9-dashboard.md)
 - 필터 오류 또는 필수 값 누락은 HTTP 400 `invalid_filter`다. 조회 DB 오류는 HTTP 503 `database_unavailable`, 저장 JSON 구문 오류는 HTTP 500 `stored_data_error`다.
+
+DB 오류에는 연결 획득·트랜잭션 시작·끊긴 연결의 롤백 실패가 포함된다. `dashboard` 프로필의 연결 획득 대기는 2초이며 전체 HTTP·SQL 실행 시간의 상한은 아니다. 복구·중지·재개와 실측 범위는 [운영 안내](../operations/dashboard-handoff.md)를 따른다.

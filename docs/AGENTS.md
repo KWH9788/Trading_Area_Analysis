@@ -5,7 +5,7 @@
 | planning | [핵심 기준](planning/core-decisions.md), [분석 스토리](planning/analysis-story.md), [비교 명세](planning/comparison-scope.md), [로드맵](planning/roadmap.md), [1주 구현 체크리스트](planning/week-one-roadmap.md), [열린 과제](planning/open-issues.md) |
 | architecture | [시스템 구조](architecture/overview.md) |
 | api | [데이터 명세](api/data-contract.md), [상권 대시보드 조회 API](api/dashboard-api.md) |
-| operations | [개발 환경](operations/development.md), [팀 Git 운영](operations/team-github.md). 수집·서비스 운영 문서는 구현 시 추가 |
+| operations | [개발 환경](operations/development.md), [대시보드 인계·운영 검증](operations/dashboard-handoff.md), [팀 Git 운영](operations/team-github.md) |
 | implementation | [구현 기록 템플릿](implementation/TEMPLATE.md) |
 | agent-guidelines | [공통 개발·검증 원칙](agent-guidelines/AGENTS.md), [스킬·플러그인](agent-guidelines/skills-and-plugins.md) |
 

@@ -17,7 +17,7 @@ D2와 D7에서 분기 API와 공개 파일을 적재했고 D8·D9에서 Spring B
 
 ## 엔지니어링 목표와 검증 근거
 
-[프로젝트 철학](../planning/analysis-story.md)의 엔지니어링 학습 목표를 다음 항목으로 검증한다. 아직 구현·측정 결과는 없으며, 표본 규모와 환경을 기록한 뒤 확장 여부를 결정한다.
+[프로젝트 철학](../planning/analysis-story.md)의 엔지니어링 학습 목표를 다음 항목으로 검증한다. [D10 기록](../implementation/2026-11-19-d10-operations.md)에 다른 Mac에서의 재시작·장애·16행 표본의 기준 측정을 남겼다. 운영 SLO·대규모 부하는 별도로 결정·검증한다.
 
 | 목표 | 구현 시 남길 검증 근거 |
 | --- | --- |
@@ -30,4 +30,4 @@ D2와 D7에서 분기 API와 공개 파일을 적재했고 D8·D9에서 Spring B
 
 ## 저장소 책임 구분
 
-`backend/`는 수집·저장·조회, `frontend/`는 지도·비교 화면, `analysis/`는 탐색·검증을 담당할 영역입니다. `configs/`와 `infra/`는 공통 설정과 실행 환경을 분리합니다. `tests/`는 연동·전체 흐름 검사, `evals/`는 데이터·분석 품질 평가, `scripts/`는 실행 보조 절차를 관리합니다. `data/`의 입력 데이터와 `workspace/`의 생성물은 로컬에 보관합니다. 백엔드 진입점·JDBC 검사와 로컬 DB 초기 구성이 있으며 제품 파이프라인은 미구현입니다. [팀 Git 운영](../operations/team-github.md)을 따릅니다.
+`backend/`는 수집·저장·조회, `frontend/`는 지도·비교 화면, `analysis/`는 탐색·검증을 담당합니다. `configs/`와 `infra/`는 공통 설정과 실행 환경을 분리합니다. `tests/`는 연동·전체 흐름 검사, `evals/`는 데이터·분석 품질 평가, `scripts/`는 실행 보조 절차를 관리합니다. `data/`의 입력 데이터와 `workspace/`의 생성물은 로컬에 보관합니다. 표본 수집·적재·조회 파이프라인과 검사가 있으며 확대 범위는 [로드맵](../planning/roadmap.md)을 따릅니다. [팀 Git 운영](../operations/team-github.md)을 따릅니다.
