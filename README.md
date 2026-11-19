@@ -4,21 +4,21 @@
 
 지도와 차트로 데이터에 근거한 직관적인 판단을 돕고, 공공 API의 호출 제한과 장애 아래에서 안정적으로 수집·저장·조회하는 백엔드 파이프라인을 설계·검증하는 것이 두 가지 목표입니다. 사용자 경험과 엔지니어링 학습의 구체적인 기준은 [프로젝트 철학](docs/planning/analysis-story.md)을 따릅니다.
 
-**D11에서 두 상권의 2025년 커피·음료 분석 노트북과 표·차트·해석을 재현했습니다.** 같은 분기의 후보 차이와 각 상권의 분기 변화를 구분하며 인구는 별도 관측으로 유지합니다. [분석 요약](docs/analysis/2025-coffee-comparison.md) · [분석 실행](docs/operations/d11-analysis.md) · [대시보드 실행·운영](docs/operations/dashboard-handoff.md)
+**지정 팀 서버에서 두 상권의 2025년 커피·음료 업종을 비교할 수 있습니다.** 서버에는 서울시의 2025년 매출·점포·행정동별 생활인구도 분석용으로 적재했습니다. 이 자료를 먼저 통계분석하고 그 결과로 다음 화면의 지표를 정합니다. [현재 상태와 남은 작업](docs/planning/roadmap.md) · [분석 자료](docs/analysis/2025-server-inputs.md) · [서버 운영](docs/operations/project-server.md)
 
 ## 프로젝트 구조
 
 ```text
 Trading_Area_Analysis/
 ├── .github/              # PR 템플릿·CI·보호 정책
-├── backend/src/           # Spring 기반 수집·조회 API 구현 예정
+├── backend/src/           # Spring Boot 데이터 적재·조회 API
 ├── frontend/src/          # 상권 비교·참고 경계·인구 현황
 ├── analysis/
 │   ├── notebooks/        # 탐색적 분석 노트북
 │   ├── src/              # 재사용 가능한 분석 코드
 │   └── tests/            # 분석 계산 검증
 ├── configs/              # 비밀값 없는 공통 설정
-├── infra/                # DB·캐시·배포 환경 설정 예정
+├── infra/                # 로컬 DB와 팀 서버 배포 설정
 ├── docs/
 │   ├── planning/         # 분석 스토리·핵심 기준·로드맵·열린 과제
 │   ├── architecture/     # 시스템 구성과 설계
@@ -54,7 +54,7 @@ Trading_Area_Analysis/
 
 작업 지침은 [AGENTS.md](AGENTS.md), 필수 기준은 [핵심 기준](docs/planning/core-decisions.md)을 확인합니다. 다음 작업은 [로드맵](docs/planning/roadmap.md)과 [확인 과제](docs/planning/open-issues.md)를 따릅니다.
 
-분석용 Python과 백엔드·DB 준비 및 검증 명령은 [개발 환경 안내](docs/operations/development.md)에 있습니다. 로컬 대시보드는 Spring Boot에서 HTML·CSS·JavaScript를 제공합니다. Spring Batch·PostGIS·Redis는 제안 기술이며 대시보드·수집기·분석·PostgreSQL은 팀 서버에 배포했습니다. [프로젝트 서버 운영](docs/operations/project-server.md)
+분석용 Python과 백엔드·DB 준비 및 검증 명령은 [개발 환경 안내](docs/operations/development.md)에 있습니다. 로컬 대시보드는 Spring Boot에서 HTML·CSS·JavaScript를 제공합니다. 대시보드·수집기·분석·PostgreSQL은 팀 서버에 배포했습니다. 계획서 기술의 채택 여부는 [로드맵의 검토 항목](docs/planning/roadmap.md#계획서-기술의-채택-검토)을 따릅니다. [프로젝트 서버 운영](docs/operations/project-server.md)
 
 ## 데이터와 해석
 

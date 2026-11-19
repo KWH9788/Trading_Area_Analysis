@@ -6,7 +6,7 @@
 
 ## Tech Stack & Constraints
 
-로컬 PostgreSQL은 Docker Compose로 준비한다. PostGIS·Redis와 배포 환경은 미정이다. 로컬 구성을 운영 환경 구성 완료로 보고하지 않는다.
+로컬 PostgreSQL과 팀 서버를 Docker Compose로 구성한다. 운영 구성과 확인 결과는 [서버 운영](../docs/operations/project-server.md)에 있다. PostGIS·Redis 채택은 [로드맵의 검토 항목](../docs/planning/roadmap.md#계획서-기술의-채택-검토)을 따른다.
 
 ## Implementation Patterns
 
@@ -20,4 +20,4 @@
 
 ## 폴더 구성과 구현 상태
 
-`compose.yaml`과 `schema.sql`은 로컬 초기 DB와 수집 실행 이력 테이블을 준비합니다. 실행·재실행 방법과 제약은 [개발 환경](../docs/operations/development.md)에 있습니다. 백업·복구는 미구현입니다.
+`compose.yaml`과 `schema.sql`은 로컬 초기 DB와 수집 실행 이력 테이블을 준비합니다. 실행·재실행 방법과 제약은 [개발 환경](../docs/operations/development.md)에 있습니다. 팀 서버의 백업을 별도 DB에 복원한 결과는 [서버 배포 기록](../docs/implementation/2026-11-20-project-server.md)에 있습니다.

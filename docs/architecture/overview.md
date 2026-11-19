@@ -1,13 +1,13 @@
-# 시스템 구조 초안
+# 시스템 구조
 
 ```text
-분기 통계 API·공개 파일 → 수집·정제 → PostgreSQL/PostGIS → 조회 API → 대시보드
-현재 인구 API → 주기적 수집 → 관측 이력 DB / 최신값 캐시 → 조회 API
+분기 통계 API 표본·공개 파일 → 적재 → PostgreSQL → 조회 API → 대시보드
+현재 인구 API → Python 수집기 → PostgreSQL 관측 이력 → 조회 API
                                       ↓
                               탐색·분석·검증
 ```
 
-D2와 D7에서 분기 API와 공개 파일을 적재했고 D8·D9에서 Spring Boot·PostgreSQL 기반 로컬 조회와 대시보드를 연결했다. 브라우저와 API는 같은 서버에 있고, 분기·인구 조회는 PostgreSQL을 읽는다. 지도는 검증한 WGS84 GeoJSON을 읽는다. Spring Batch, PostGIS, Redis는 제안 기술이고 배포 방식은 미정이다. [D8·D9 검증 기록](../implementation/2026-11-19-d8-d9-dashboard.md)
+현재 대시보드는 Java 21·Spring Boot 4.0.9·JDBC로 PostgreSQL 17을 조회한다. Spring Boot가 화면과 API를 같은 서버에서 제공하고, 지도는 두 상권의 WGS84 GeoJSON을 읽는다. 팀 서버는 Docker Compose로 배포했다. 장소별 인구 수집기는 실행 시 15분 간격으로 동작하며, 목표인 매시 정각 수집은 [로드맵](../planning/roadmap.md)에 남아 있다. Spring Batch·PostGIS·Redis 채택은 필요성과 효과를 확인한 뒤 결정한다. [서버 운영](../operations/project-server.md) [D8·D9 검증 기록](../implementation/2026-11-19-d8-d9-dashboard.md)
 
 - 원본의 키·기준 시점과 수집 실행 정보를 유지하고 재실행 시 중복을 방지한다.
 - 외부 API의 타임아웃, 제한된 재시도, 호출량, 부분 실패와 이전 정상값을 설계한다.
