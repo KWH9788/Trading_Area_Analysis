@@ -6,7 +6,7 @@
 
 ## Tech Stack & Constraints
 
-Spring Boot 4.0.9·Gradle·PostgreSQL 초기 구성이 있다. Spring Batch·PostGIS·Redis는 제안 기술이다. [아키텍처](../docs/architecture/overview.md), [데이터 명세](../docs/api/data-contract.md), [개발 환경](../docs/operations/development.md)을 확인한다.
+Java 21·Spring Boot 4.0.9·Gradle을 사용하며, 데이터 적재와 조회는 JDBC로 PostgreSQL에 연결한다. 계획서 기술의 채택 검토는 [로드맵](../docs/planning/roadmap.md#계획서-기술의-채택-검토)을 따른다. [아키텍처](../docs/architecture/overview.md), [데이터 명세](../docs/api/data-contract.md), [개발 환경](../docs/operations/development.md)을 확인한다.
 
 ## Implementation Patterns
 

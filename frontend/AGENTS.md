@@ -6,11 +6,11 @@
 
 ## Tech Stack & Constraints
 
-D9 첫 버전은 HTML·CSS·JavaScript와 Canvas를 사용한다. Spring Boot가 같은 출처에서 정적 파일과 조회 API를 제공한다. 경계는 공식 파일의 지정 두 상권을 사용한다.
+D9 첫 버전은 HTML·CSS·JavaScript와 Canvas를 사용한다. Spring Boot가 같은 출처에서 정적 파일과 조회 API를 제공한다. 첫 버전 지도는 공식 파일에서 준비한 두 상권의 경계를 사용한다.
 
 ## Implementation Patterns
 
-- [프로젝트 철학](../docs/planning/analysis-story.md)의 후보 비교 과제를 화면 설계 기준으로 삼는다. 같은 업종의 후보 선택 → 지도·차트 비교 → 차이와 한계 확인의 흐름을 제공하고, 과거 추세와 현재 상황을 구분하여 이해할 수 있게 한다.
+- 첫 버전은 같은 업종의 후보를 지도와 차트에서 비교한다. 다음 화면의 지표와 표시 방법은 2025년 자료의 통계분석 결과를 바탕으로 정한다. [분석과 화면 설계 순서](../docs/planning/analysis-story.md#진행-순서)
 
 - 분기 통계와 현재 인구의 기준 기간·관측 시각·공간 단위를 구분해 표시한다.
 - 출처·단위·추정치 여부와 한계를 사용자가 확인할 수 있게 한다.

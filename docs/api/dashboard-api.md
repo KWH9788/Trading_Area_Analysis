@@ -1,6 +1,6 @@
 # 상권 대시보드 조회 API
 
-로컬 Spring Boot의 `dashboard` 프로필에서 제공한다. 대시보드와 API는 같은 출처에서 동작하고, 조회 중 서울시 API를 호출하지 않는다. [실행 방법](../operations/development.md#d8d9-api와-대시보드)
+로컬과 팀 서버에서 Spring Boot의 `dashboard` 프로필로 제공한다. 대시보드와 API는 같은 출처에서 동작하고, 조회 중 서울시 API를 호출하지 않는다. [실행 방법](../operations/development.md#d8d9-api와-대시보드)
 
 ## 분기 비교
 

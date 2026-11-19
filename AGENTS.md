@@ -27,12 +27,12 @@ git diff --check
 git status --short
 ```
 
-이는 저장소 구조·협업 자동화 검사이며 제품 기능 검사가 아니다. Python 준비는 [개발 환경](docs/operations/development.md)을 따른다. 백엔드·프런트엔드 실행 및 테스트 명령은 아직 없으며 최초 구현 때 추가한다.
+이는 저장소 구조·협업 자동화 검사이며 제품 기능 검사가 아니다. Python 준비는 [개발 환경](docs/operations/development.md)을 따른다. 백엔드·대시보드 실행 및 검증 명령은 [개발 환경](docs/operations/development.md)에 있다.
 
 ## 개발 환경
 
 - 분석 환경은 `.python-version`과 `requirements.txt`를 기준으로 준비한다. 가상환경 생성 방식은 사용자의 선택을 유지한다.
-- Spring 백엔드는 Java 환경을 별도로 사용한다. Java·Spring 버전, 프런트엔드 도구, 배포 방식은 미정이다.
+- Spring 백엔드는 Java 환경을 별도로 사용한다. 현재 기술 구성과 배포 위치는 [아키텍처](docs/architecture/overview.md)와 [서버 운영](docs/operations/project-server.md)을 확인한다.
 - `configs/`는 비밀값 없는 공통 설정, `infra/`는 실행 인프라, `scripts/`는 보조 실행 절차를 관리한다. 특정 PC의 절대 경로를 공통 설정에 고정하지 않는다.
 - API 키·접속 비밀번호는 로컬 환경 변수 등으로 주입한다. 필요한 변수가 확정되면 실제 비밀값 없는 `.env.example`을 추가한다.
 
@@ -70,7 +70,7 @@ git status --short
 
 ## Project Context
 
-목표는 예비 창업자의 서울 후보 상권 비교를 돕는 것이다. 창업 성공을 보장하는 서비스가 아니다. 현재는 구조·설계 준비 단계이며 상세 상태는 [로드맵](docs/planning/roadmap.md)을 따른다.
+목표는 예비 창업자의 서울 후보 상권 비교를 돕는 것이다. 창업 성공을 보장하는 서비스가 아니다. 현재 구현과 검증 상태는 [로드맵](docs/planning/roadmap.md)을 따른다.
 
 ## Standards & References
 
