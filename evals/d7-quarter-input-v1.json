@@ -1,0 +1,25 @@
+{
+  "version": "d7-quarter-input-v1",
+  "quarters": ["20251", "20252", "20253", "20254"],
+  "areas": {"3110002": "독립문역 1번", "3110003": "세검정초등학교"},
+  "area_type": "A",
+  "industry": "CS100010",
+  "sources": {
+    "sales": {
+      "url": "https://data.seoul.go.kr/dataList/OA-15572/F/1/datasetView.do",
+      "file_updated_on": "2026-05-18",
+      "downloaded_at": "2026-11-19T05:18:54.245890Z",
+      "archive": "sales.zip",
+      "sha256": "c907f3d386d62b89f45781e6e6172328ee91b1b8dd2c621e4171e437bee1c6b2",
+      "rows": {"20251": 21427, "20252": 21452, "20253": 21520, "20254": 21333}
+    },
+    "stores": {
+      "url": "https://data.seoul.go.kr/dataList/OA-15577/F/1/datasetView.do",
+      "file_updated_on": "2026-05-21",
+      "downloaded_at": "2026-11-19T05:18:54.708078Z",
+      "archive": "stores.zip",
+      "sha256": "133bfc6ce79e13ee5b289490e4667dfba46a0af5d0d71df360a0d324e030a4e6",
+      "rows": {"20251": 76383, "20252": 76238, "20253": 76169, "20254": 75985}
+    }
+  }
+}

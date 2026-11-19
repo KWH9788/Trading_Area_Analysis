@@ -219,6 +219,27 @@ git status --short
 
 관련 기능을 구현할 때 실제 빌드·테스트·실행·종료 명령과 확인한 버전을 이 문서 또는 별도 운영 문서에 추가합니다. 합성 데이터 기반 검사와 실제 API 검사를 구분하고 호출량 및 인증 조건을 기록합니다.
 
+## D7 분기 비교 입력 적재와 대조
+
+[서울시 추정매출-상권](https://data.seoul.go.kr/dataList/OA-15572/F/1/datasetView.do)과 [점포-상권](https://data.seoul.go.kr/dataList/OA-15577/F/1/datasetView.do)의 2025년 ZIP 파일을 각각 내려받습니다. 공공누리 1유형에 따라 출처를 표시합니다. ZIP을 풀지 않고 `data/raw/seoul-quarter-files/d7-2025-v1/`에 각각 `sales.zip`, `stores.zip`으로 둡니다. [입력 버전](../../evals/d7-quarter-input-v1.json)의 SHA-256과 다른 파일은 검증에 실패합니다. 파일이 개정됐으면 보관본을 확보하거나 새 입력 버전으로 다시 검증합니다.
+
+저장소 루트에서 `requirements.txt` 의존성이 설치된 Python 3.13 환경을 사용합니다. `.env.example`을 `.env.d7`로 복사해 별도 로컬 DB 비밀번호를 설정하고, 이름을 `trading_d7`, 포트를 `55437`로 지정합니다. 아래 `-U trading`은 예시의 DB 사용자를 그대로 쓸 때의 값입니다. 이 Compose 프로젝트는 독립 볼륨을 사용합니다.
+
+```powershell
+docker compose --env-file .env.d7 -f infra/compose.yaml -p trading-d7 up -d --wait
+Get-Content -Raw infra/quarterly_schema.sql | docker compose --env-file .env.d7 -f infra/compose.yaml -p trading-d7 exec -T postgres psql -U trading -d trading_d7 -v ON_ERROR_STOP=1
+```
+
+`D7_QUARTER_DSN`에 D7 전용 DB의 Psycopg 연결 정보를 지정합니다. 비밀번호는 로컬 환경에서 관리합니다. 적재 전에는 기존 API 표본과 충돌할 수 있으므로 전용 DB인지 확인합니다.
+
+```powershell
+python -m evals.check_d7_quarter data/raw/seoul-quarter-files/d7-2025-v1 --load
+python -m evals.check_d7_quarter data/raw/seoul-quarter-files/d7-2025-v1
+docker compose --env-file .env.d7 -f infra/compose.yaml -p trading-d7 stop
+```
+
+첫 명령은 새 DB에서 `inserted: 16`, 같은 입력 재실행에서 `inserted: 0`을 반환합니다. 두 번째 명령은 읽기 전용으로 원본과 DB의 16행을 대조합니다. 코드 0은 통과, 1은 입력 또는 DB 검증 실패입니다. `stop`은 수집 파일과 DB 볼륨을 보존합니다. [검증 결과](../implementation/2026-11-19-d6-d7-comparison-input.md)
+
 ## 협업 환경
 
 저장소 검사·GitHub CLI 준비·CI·브랜치 운영은 [팀 Git 운영](team-github.md), 개인 도구 연결은 [스킬·플러그인 기준](../agent-guidelines/skills-and-plugins.md)을 따릅니다.
