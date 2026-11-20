@@ -2,6 +2,23 @@
 
 팀원은 Tailscale에서 지정 기기의 18090 포트로 대시보드에 접속한다. PostgreSQL 17은 프로젝트 전용 Docker 네트워크에서 동작한다. 이전 독립 DB 컨테이너와 접속 터널은 철회했고 기존 볼륨과 초기 백업은 보관했다.
 
+## 팀 서버 DB 조회
+
+Tailscale SSH 접근 권한이 있는 기기에서 팀 서버에 로그인한다.
+
+```sh
+ssh data@100.120.80.79
+```
+
+서버에 로그인한 뒤 배포 디렉터리에서 DB 컨테이너의 `psql`을 연다. 조회 계정은 `dashboard`이고 데이터베이스는 `trading`이다. 비밀번호는 컨테이너 환경 변수에서 전달한다.
+
+```sh
+cd ~/.local/share/trading-area-project/infra/server
+docker compose exec db sh -c 'PGPASSWORD="$READER_PASSWORD" psql -h 127.0.0.1 -U dashboard -d trading'
+```
+
+`trading=>` 프롬프트에서 `SELECT * FROM seoul_2025.sales LIMIT 10;`으로 조회하고 `\q`로 종료한다. 다른 테이블은 [2025년 분석 자료](../analysis/2025-server-inputs.md)에서 확인한다.
+
 ## 시작과 확인
 
 서버의 배포 경로는 `~/.local/share/trading-area-project`다. 다음 명령은 그 안의 `infra/server`에서 실행한다.
