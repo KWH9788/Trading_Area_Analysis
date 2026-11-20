@@ -24,4 +24,6 @@
 
 `prepare_dashboard_boundaries.py`는 서울시 공개 SHP ZIP에서 지정한 두 상권을 검증하고 대시보드용 WGS84 GeoJSON을 만듭니다. [상권 경계 준비](../docs/operations/development.md#상권-경계-준비)를 따릅니다.
 
+`collect_store_list.py`는 공단의 상가업소 응답을 받아 두 상권의 검증한 참고 경계에 각각 대조합니다. [D12 실행과 확인](../docs/operations/development.md#d12-가게-목록-수집과-조회)을 따릅니다.
+
 macOS 수집기는 실행 권한 유무와 관계없이 `sh gradlew`로 적재를 실행합니다. 로컬 중지·재개·장애 확인과 측정 조건은 [대시보드 운영 안내](../docs/operations/dashboard-handoff.md)를 따릅니다.

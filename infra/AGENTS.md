@@ -21,3 +21,5 @@
 ## 폴더 구성과 구현 상태
 
 `compose.yaml`과 `schema.sql`은 로컬 초기 DB와 수집 실행 이력 테이블을 준비합니다. 실행·재실행 방법과 제약은 [개발 환경](../docs/operations/development.md)에 있습니다. 팀 서버의 백업을 별도 DB에 복원한 결과는 [서버 배포 기록](../docs/implementation/2026-11-20-project-server.md)에 있습니다.
+
+`store_schema.sql`은 원천 가게 번호와 서울시 참고 경계로 만든 가게 목록 및 마지막 성공 실행을 연결합니다. 팀 서버의 기존 볼륨은 [서버 운영](../docs/operations/project-server.md#d12-가게-목록-배포-준비)의 마이그레이션 절차를 따릅니다.

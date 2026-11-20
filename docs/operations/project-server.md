@@ -47,6 +47,28 @@ docker compose run --rm --no-deps analysis
 docker compose run --rm collector
 ```
 
+## D12 가게 목록 배포 준비
+
+기존 서버 볼륨에는 초기화 SQL이 다시 실행되지 않는다. D12 버전 배포 전 배포 디렉터리에서 아래 마이그레이션을 실행한다. 배포된 읽기 계정과 수집 계정의 기존 기본 권한은 [계정 SQL](../../infra/server/accounts.sql)에서 관리한다.
+
+```sh
+cd ~/.local/share/trading-area-project/infra/server
+docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d trading -f - < ../store_schema.sql
+docker compose build collector
+```
+
+D12가 포함된 JAR를 배포한 뒤 [대시보드 시작 절차](#시작과-확인)를 따른다. 경계 파일을 준비한 서버에서 아래와 같이 한 상권씩 수집한다. 마지막 인자를 `3110003`으로 바꿔 두 번째 상권을 수집할 수 있다. 기존 서울시 인구 수집기의 실행 명령과 키는 그대로 사용한다.
+
+```sh
+docker compose run --rm collector sh -c '
+  export D12_STORE_DSN="host=db dbname=trading"
+  export PGUSER="$SPRING_DATASOURCE_USERNAME" PGPASSWORD="$SPRING_DATASOURCE_PASSWORD"
+  exec python -m scripts.collect_store_list --area "$1"
+' sh 3110002
+```
+
+입력·출력 대조는 [D12 결과 확인](development.md#d12-가게-목록-수집과-조회)을 따른다.
+
 ## 설치와 복구
 
 새 설치 시 저장소 구조를 유지하고 Java 21로 backend에서 `sh gradlew bootJar`를 실행하거나 같은 버전의 빌드 결과를 복사한다. 원본은 data/raw, 준비한 경계는 data/processed에 둔다. infra/server/.env에 DB_ADMIN_PASSWORD, READER_PASSWORD, COLLECTOR_PASSWORD를 서로 다른 임의 값으로 지정하고 DASHBOARD_BIND_IP에 팀 네트워크 주소를 넣는다. .env는 소유자만 읽도록 한다. 초기화 SQL은 컨테이너의 postgres 사용자가 읽을 수 있어야 한다. `docker compose build collector analysis`로 작업 이미지를 준비한다.
