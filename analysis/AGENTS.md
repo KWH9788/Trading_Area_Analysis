@@ -4,6 +4,8 @@
 
 [루트 지침](../AGENTS.md), [분석 스토리](../docs/planning/analysis-story.md), [데이터 명세](../docs/api/data-contract.md)를 확인한다.
 
+2025년 서울 전체의 추정매출·점포·행정동별 생활인구를 분석할 때는 [2025년 상권 분석에 사용할 서버 자료](../docs/analysis/2025-server-inputs.md)를 확인한다.
+
 ## Tech Stack & Constraints
 
 Python 기준 버전은 `.python-version`, 직접 의존성은 `requirements.txt`를 따른다. 상세 준비는 [개발 환경](../docs/operations/development.md)에 있다.
