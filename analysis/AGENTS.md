@@ -60,3 +60,5 @@ Python 기준 버전은 `.python-version`, 직접 의존성은 `requirements.txt
 [꾸준한 수요 첫 검증 자료 점검](notebooks/steady_demand_readiness.ipynb)은 선정 기간의 행정동 자료를 지표별로 검산하고 파일의 공개 시점 근거 및 실시간 인구 표본 필드를 대조한다. [자료 준비와 실행](../docs/operations/development.md#꾸준한-수요-첫-검증-자료-준비) · [예행 조건](../docs/analysis/steady-demand-readiness.md)
 
 [꾸준한 수요 지표 예행](notebooks/steady_demand_pilot.ipynb)은 2024년의 선정 자료로 순위와 후보를 정하고 2025년 네 분기의 거래로 지표별 선별 결과를 비교한다. [실행 방법](../docs/operations/development.md#꾸준한-수요-지표-예행-검증) · [검증 결과](../docs/analysis/steady-demand-pilot.md)
+
+[거래 중간권 탐색](notebooks/steady_demand_middle_band.ipynb)은 같은 평가 자료에서 중간권 후보의 선별 결과와 거래 규모가 비슷한 구간의 지표별 충족률을 대조한다. [실행 방법](../docs/operations/development.md#꾸준한-수요-거래-중간권-탐색) · [탐색 결과](../docs/analysis/steady-demand-middle-band.md)
