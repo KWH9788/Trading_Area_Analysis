@@ -6,7 +6,7 @@ import json
 import pandas as pd
 
 
-def read_history(root):
+def read_history(root, *, extra_archives=()):
     manifest = json.loads((root / 'evals/coffee-history-v1.json').read_text(encoding='utf-8'))
     raw = root / 'data/raw/seoul-quarter-files'
 
@@ -15,7 +15,7 @@ def read_history(root):
     keys = ['quarter', 'area_type', 'area', 'industry', 'name']
     frames = {'sales': [], 'stores': []}
     file_counts = []
-    for archive in manifest['archives']:
+    for archive in [*extra_archives, *manifest['archives']]:
         year, source = archive['year'], archive['source']
         path = raw / archive['file']
         with path.open('rb') as stream:
