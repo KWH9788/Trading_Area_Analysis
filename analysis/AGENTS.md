@@ -29,6 +29,8 @@ Python 기준 버전은 `.python-version`, 직접 의존성은 `requirements.txt
 
 [2025년 서버 자료 집계 SQL](src/seoul_2025.sql)은 같은 업종의 골목상권 분포와 행정동 생활인구의 평일·주말 시간대를 분석합니다. [분석 결과와 지표](../docs/analysis/2025-server-results.md), [서버 실행·재현](../docs/operations/project-server.md#2025년-통계분석-재현)을 따릅니다.
 
+[커피·음료 매출 요인 SQL](src/coffee_sales_factors.sql)은 전체 점포 수와 프랜차이즈 비중 변화가 다음 분기 매출 변화에 앞서는지 탐색합니다. [분석 단위와 해석 한계](../docs/analysis/2025-coffee-sales-factors.md), [실행·재현](../docs/operations/project-server.md#2025년-커피음료-매출-요인-탐색)을 따릅니다.
+
 | 위치 | 역할 |
 | --- | --- |
 | `notebooks/` | 질문·탐색·시각화 과정 |
