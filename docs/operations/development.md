@@ -424,3 +424,14 @@ python -m nbconvert --to notebook --execute --output-dir workspace/coffee-locati
 ```
 
 새 커널에서 전체 실행하고, `quarter`를 `'20251'`, `area`를 `'3110003'`으로 바꿔 다시 실행한다. `workspace/coffee-location-scope/`의 후보 CSV에는 원본 값과 지표별 제외 사유가 기록된다. 관측 범위·분포·참고 지도·생활인구 그림과 검산 결과를 [비교 명세](../planning/coffee-location-scope.md)와 대조한다.
+
+## 상권콕 2단계 매출과 폐업률 검증
+
+[1단계의 2025년 ZIP·v4 PDF·참고 도형](#상권콕-1단계-후보지-비교-실습)과 같은 분석 환경을 사용한다. 이 실습은 생활인구 CSV를 읽지 않는다. 인허가 필드·좌표 점검을 함께 재현하려면 [보관 표본 명세](../../evals/coffee-permit-sample-v1.json)의 해시와 일치하는 JSON 두 파일을 로컬 자료 보관본에서 가져와 명세의 경로에 둔다. 공식 샘플 주소는 공개키 `sample`을 사용하며, 내려받는 시점에 따라 응답이 달라질 수 있다. 고정 표본을 준비하지 않아도 같은 분기 분석과 달력 점검을 실행할 수 있다.
+
+```sh
+python -m jupyterlab analysis/notebooks/coffee_sales_closure_validation.ipynb
+python -m nbconvert --to notebook --execute --output-dir workspace/coffee-sales-closure-validation analysis/notebooks/coffee_sales_closure_validation.ipynb
+```
+
+새 커널에서 전체 실행한다. 기본은 4분기·서울 전체·최소 점포 1개다. `quarter = '20251'`, `district = '종로구'`, `minimum_stores = 10`으로 바꿔 재실행한다. 1분기 종로구 38곳에서 공동 표본 9곳, 매출 초과군 4곳 중 폐업률 중앙값 초과 3곳이 나오는지 대조한다. 그림과 후보·구획·민감도·후속 기간 CSV는 `workspace/coffee-sales-closure-validation/`에 저장된다. [수치와 그림 해설](../analysis/coffee-sales-closure-validation.md)

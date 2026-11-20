@@ -56,3 +56,5 @@ Python 기준 버전은 `.python-version`, 직접 의존성은 `requirements.txt
 [타 업종 거래 지표 탐색](notebooks/coffee_sector_demand_screening.ipynb)과 [후보군 선별](notebooks/coffee_candidate_selection.ipynb)은 같은 추정매출 원본에서 네 가지 거래 지표의 관측과 관련성을 비교한다. [후보별 판정과 다음 조건](../docs/analysis/coffee-candidate-selection.md) · [입력 준비와 재현](../docs/operations/development.md#커피음료-매출-후보군-선별)
 
 [상권콕 1단계 실습](notebooks/coffee_location_scope.ipynb)은 분기별 원천 필드와 v4 상권 목록·참고 도형을 대조하고 지표별 표시 가능 수와 제외 사유를 계산한다. [비교 명세와 가설](../docs/planning/coffee-location-scope.md) · [입력 준비와 재현](../docs/operations/development.md#상권콕-1단계-후보지-비교-실습)
+
+[상권콕 2단계 실습](notebooks/coffee_sales_closure_validation.ipynb)은 같은 분기의 추정매출·공표 폐업률 산점도와 지역·분모 변화에 따른 표본을 재현한다. 공개 인허가 표본과 후속 기간은 추적 가능 범위 확인에 쓴다. [검증 결과와 지표 판정](../docs/analysis/coffee-sales-closure-validation.md) · [입력 준비와 재현](../docs/operations/development.md#상권콕-2단계-매출과-폐업률-검증)
