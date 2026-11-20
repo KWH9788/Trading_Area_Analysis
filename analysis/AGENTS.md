@@ -48,3 +48,5 @@ Python 기준 버전은 `.python-version`, 직접 의존성은 `requirements.txt
 [로컬브랜드 상권 시행 근거 노트북](notebooks/coffee_exposure_audit.ipynb)은 공식 기록의 단계별 날짜와 참조 상권을 대조해 일정표와 주변 상권 검토 지도를 만든다. [실행 방법](../docs/operations/development.md#로컬브랜드-상권-시행-근거-점검), [비교 후보 판정 범위](../docs/analysis/coffee-exposure-audit.md)를 따른다.
 
 [요인별 인과 질문 실습 노트북](notebooks/coffee_factor_design.ipynb)은 일반점포 추가와 프랜차이즈 전환을 구분하고 집계 관측 범위를 검산한다. [재현 방법](../docs/operations/development.md#커피음료-요인별-인과-질문-실습), [요인 정의와 사건 후보 판정](../docs/analysis/coffee-factor-design.md)을 따른다.
+
+[지표 후보 탐색](notebooks/coffee_indicator_screening.ipynb)과 [선별 실습](notebooks/coffee_indicator_selection.ipynb)은 2024~2025년 분기 원본으로 공통 표본을 구성하고, 2025년 생활인구는 행정동 단위에서 분포를 확인한다. [재현 방법](../docs/operations/development.md#커피음료-매출-지표-후보-탐색)과 [후보별 판정·한계](../docs/analysis/coffee-indicator-screening.md)를 따른다.
