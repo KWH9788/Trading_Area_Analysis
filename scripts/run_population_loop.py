@@ -1,6 +1,7 @@
 """Run a PostgreSQL-coordinated population collector with a bounded polling interval."""
 import argparse
 import contextlib
+from datetime import timedelta, timezone
 import getpass
 import hashlib
 import json
@@ -11,12 +12,15 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from uuid import NAMESPACE_URL, uuid5
 
 from collect_population_snapshot import ROOT, collect
 
 OUTPUT = ROOT / "data/raw/seoul-population-snapshots"
 INTERVAL_SECONDS = 900
 LOCK_KEYS = (83541, 9009)
+HOURLY_SOURCE = "population_hourly:POI009"
+HOURLY_GRACE_SECONDS = 60
 
 
 class CollectorAlreadyRunning(Exception):
@@ -117,16 +121,86 @@ def run_cycle(connection, key, output, collector=collect, importer=import_pendin
     return INTERVAL_SECONDS, True
 
 
+def hourly_window(now):
+    # KST is UTC+09:00, so their hour boundaries coincide.
+    start = now.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    stop = start + timedelta(seconds=HOURLY_GRACE_SECONDS)
+    return start, stop
+
+
+def claim_hour(connection, start, stop):
+    claim = uuid5(NAMESPACE_URL, HOURLY_SOURCE + ":" + start.isoformat())
+    result = connection.execute("""
+        INSERT INTO collection_run (id, source, started_at, status)
+        SELECT %s, %s, clock_timestamp(), 'running'
+        WHERE clock_timestamp() >= %s AND clock_timestamp() < %s
+        ON CONFLICT (id) DO NOTHING RETURNING id
+        """, (claim, HOURLY_SOURCE, start, stop)).fetchone()
+    return claim if result else None
+
+
+def run_hourly_cycle(connection, key, output, collector=collect, importer=import_pending):
+    now = connection.execute("SELECT clock_timestamp()").fetchone()[0]
+    start, stop = hourly_window(now)
+    connection.execute("""
+        UPDATE collection_run SET status='failed', finished_at=clock_timestamp(), failure_reason='interrupted'
+        WHERE source=%s AND status='running' AND started_at < %s
+        """, (HOURLY_SOURCE, start))
+    if importer(output, connection) == 0 and now < stop:
+        claim = claim_hour(connection, start, stop)
+        if claim is not None:
+            run, report = collector(key, output)
+            reason = report.get("error") or "collection_failed"
+            if report["status"] == "success":
+                reason = "import_pending" if importer(output, connection) else None
+            connection.execute("""
+                UPDATE collection_run SET status=%s, finished_at=clock_timestamp(), failure_reason=%s WHERE id=%s
+                """, ("failed" if reason else "success", reason, claim))
+            scheduled = start.astimezone(timezone(timedelta(hours=9))).isoformat(timespec="minutes")
+            print(f"Hourly POI009 scheduled={scheduled} raw_run={run.name} "
+                  f"status={reason or 'success'} calls={report['actual_calls']}", flush=True)
+    current = connection.execute("SELECT clock_timestamp()").fetchone()[0]
+    return max(1, math.ceil((start + timedelta(hours=1) - current).total_seconds()))
+
+
+def read_key(key_file):
+    if key_file is not None:
+        value = key_file.read_text(encoding="utf-8").strip()
+    elif sys.stdin.isatty():
+        value = getpass.getpass("Seoul API key (input hidden): ").strip()
+    else:
+        raise ValueError("Use a terminal or --key-file for the Seoul key")
+    if not re.fullmatch(r"[A-Za-z0-9]+", value) or value == "sample":
+        raise ValueError("Invalid private API key")
+    return value
+
+
+def run_hourly(key):
+    import psycopg
+    print("Scheduled POI009 collection: first minute of every KST hour.", flush=True)
+    while True:
+        try:
+            with database_lock(os.environ) as connection:
+                while True:
+                    time.sleep(run_hourly_cycle(connection, key, OUTPUT))
+        except (CollectorAlreadyRunning, psycopg.OperationalError):
+            print("Hourly collector is waiting for an available PostgreSQL session.", flush=True)
+            time.sleep(10)
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Poll POI009 every 15 minutes until stopped; key stays in memory.")
+    parser = argparse.ArgumentParser(description="Run the manual or hourly PostgreSQL-coordinated POI009 collector.")
     parser.add_argument("--acknowledge-http", action="store_true", required=True)
-    parser.parse_args()
+    parser.add_argument("--hourly", action="store_true")
+    parser.add_argument("--key-file", type=Path, help="Read the key from a protected local or mounted file")
+    args = parser.parse_args()
     try:
         OUTPUT.mkdir(parents=True, exist_ok=True)
+        if args.hourly:
+            run_hourly(read_key(args.key_file))
+            return 0
         with database_lock(os.environ) as connection:
-            key = getpass.getpass("Seoul API key (input hidden): ").strip()
-            if not re.fullmatch(r"[A-Za-z0-9]+", key) or key == "sample":
-                raise ValueError("Invalid private API key")
+            key = read_key(args.key_file)
             print("Polling POI009 every 15 minutes; at most two calls per cycle. Stop with Ctrl+C.", flush=True)
             while True:
                 delay, keep_running = run_cycle(connection, key, OUTPUT)

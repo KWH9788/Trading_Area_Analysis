@@ -7,7 +7,7 @@
                               탐색·분석·검증
 ```
 
-현재 대시보드는 Java 21·Spring Boot 4.0.9·JDBC로 PostgreSQL 17을 조회한다. Spring Boot가 화면과 API를 같은 서버에서 제공하고, 지도는 두 상권의 WGS84 GeoJSON을 읽는다. 팀 서버는 Docker Compose로 배포했다. 장소별 인구 수집기는 실행 시 15분 간격으로 동작하며, 목표인 매시 정각 수집은 [로드맵](../planning/roadmap.md)에 남아 있다. Spring Batch·PostGIS·Redis 채택은 필요성과 효과를 확인한 뒤 결정한다. [서버 운영](../operations/project-server.md) [D8·D9 검증 기록](../implementation/2026-11-19-d8-d9-dashboard.md)
+현재 대시보드는 Java 21·Spring Boot 4.0.9·JDBC로 PostgreSQL 17을 조회한다. Spring Boot가 화면과 API를 같은 서버에서 제공하고, 지도는 두 상권의 WGS84 GeoJSON을 읽는다. 팀 서버는 Docker Compose로 배포했다. 운영 인구 수집기는 별도 서비스로 실행하며 DB에 정각 예약을 기록해 중복 실행을 제어한다. Spring Batch·PostGIS·Redis 채택은 필요성과 효과를 확인한 뒤 결정한다. [서버 운영](../operations/project-server.md#d13-정각-인구-수집) [D8·D9 검증 기록](../implementation/2026-11-19-d8-d9-dashboard.md)
 
 - 원본의 키·기준 시점과 수집 실행 정보를 유지하고 재실행 시 중복을 방지한다.
 - 외부 API의 타임아웃, 제한된 재시도, 호출량, 부분 실패와 이전 정상값을 설계한다.
