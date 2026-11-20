@@ -462,3 +462,13 @@ python -m nbconvert --to notebook --execute --output-dir workspace/new-store-dat
 ```
 
 기본값은 2024년 1~3분기다. `NEW_STORE_AUDIT_QUARTERS=20242,20243`을 환경 변수로 지정하면 2~3분기로 바꿔 다시 실행한다. 그림은 `workspace/new-store-data-readiness/<분기들을 하이픈으로 연결>/data-coverage.png`에 생성된다.
+
+## 서울 커피숍 조기 폐업 분석
+
+[입력 명세](../../evals/early-closure-v1.json)의 8개 파일을 `data/raw/` 아래 명세에 적힌 경로에 확보한다. 각 `url`은 서울시 원본 파일 링크다. 입력을 읽을 때 SHA-256을 확인한다. 분석용 Python 환경에서 실행한다.
+
+```text
+python -m nbconvert --to notebook --execute --output-dir workspace/coffee-early-closure analysis/notebooks/coffee_early_closure.ipynb
+```
+
+기본값은 12개월이다. `COFFEE_CLOSURE_MONTHS`를 `6`으로 지정한 후 같은 명령을 실행하면 6개월 결과를 확인한다. 그림 세 장과 집계 CSV는 각각 `workspace/coffee-early-closure/12m/`과 `workspace/coffee-early-closure/6m/`에 생성된다.
