@@ -346,3 +346,14 @@ python -m nbconvert --to notebook --execute --output-dir workspace/coffee-bounda
 ```
 
 생성된 그림, 경계 목록 비교 CSV, 분기별 점검·후보 CSV는 `workspace/coffee-boundary-audit/`에 있다. [판정 기준과 그림 해설](../analysis/coffee-boundary-audit.md)
+
+## 로컬브랜드 상권 시행 근거 점검
+
+[경계와 기간 대조](#커피음료-상권-경계와-기간-대조)의 환경과 입력을 재사용한다. 서울시·자치구의 날짜와 장소 대조는 [시행 기록 입력](../../evals/coffee-exposure-v1.json)에 기록했다. 저장소 루트에서 실행한다.
+
+```sh
+python -m jupyterlab analysis/notebooks/coffee_exposure_audit.ipynb
+python -m nbconvert --to notebook --execute --output-dir workspace/coffee-exposure-audit analysis/notebooks/coffee_exposure_audit.ipynb
+```
+
+새 커널에서 모든 셀을 실행한다. 조건 셀에서 `area_id`를 `chemi`로 바꾸거나, `milestone_id`를 `selection`·`tour`로, `distance_m`을 250으로 바꿔 전후 분기 수와 주변 후보 수를 대조한다. 실행 결과인 일정표·지도와 점검 CSV는 `workspace/coffee-exposure-audit/`에 저장한다. [판정 기준과 공식 근거](../analysis/coffee-exposure-audit.md)

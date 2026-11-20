@@ -40,7 +40,7 @@ def read_list(raw, entry):
     return pd.DataFrame(records, columns=["area", "name", "area_m2"]).set_index("area", verify_integrity=True)
 
 
-def read_reference(raw, entry):
+def read_reference(raw, entry, area_types=("A",)):
     with ZipFile(checked_file(raw, entry)) as archive:
         files = {Path(name).suffix: archive.read(name) for name in archive.namelist()}
     if CRS.from_wkt(files[".prj"].decode("ascii")).to_authority() != ("EPSG", "5181"):
@@ -50,9 +50,13 @@ def read_reference(raw, entry):
                           dbf=BytesIO(files[".dbf"]), encoding=files[".cpg"].decode("ascii")) as reader:
         for item in reader.iterShapeRecords():
             record = item.record
-            if record["TRDAR_SE_C"] == "A":
-                records.append((record["TRDAR_CD"], record["RELM_AR"], shape(item.shape.__geo_interface__)))
-    return pd.DataFrame(records, columns=["area", "area_m2", "geometry"]).set_index("area", verify_integrity=True)
+            if record["TRDAR_SE_C"] in area_types:
+                records.append((
+                    record["TRDAR_CD"], record["RELM_AR"], shape(item.shape.__geo_interface__),
+                    record["TRDAR_CD_N"], record["TRDAR_SE_C"],
+                ))
+    columns = ["area", "area_m2", "geometry", "name", "area_type"]
+    return pd.DataFrame(records, columns=columns).set_index("area", verify_integrity=True)
 
 
 def audit_window(panel, lists, start, end, version):
