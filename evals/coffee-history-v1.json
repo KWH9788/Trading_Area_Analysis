@@ -1,0 +1,18 @@
+{
+  "version": "coffee-history-v1",
+  "area_type": "A",
+  "industry": "CS100010",
+  "encoding": "cp949",
+  "sources": {
+    "sales": "https://data.seoul.go.kr/dataList/OA-15572/F/1/datasetView.do",
+    "stores": "https://data.seoul.go.kr/dataList/OA-15577/F/1/datasetView.do"
+  },
+  "archives": [
+    {"year": 2023, "source": "sales", "file": "coffee-history-v1/sales-2023.zip", "updated": "2025-01-13", "downloaded_at": "2026-11-20T16:44:31+09:00", "sha256": "34de330d0858a6af30014109f4f714762255daebafcb4d0e0f45c6223e0670fb"},
+    {"year": 2023, "source": "stores", "file": "coffee-history-v1/stores-2023.zip", "updated": "2025-01-13", "downloaded_at": "2026-11-20T16:44:30+09:00", "sha256": "b95b113233b1b4dddabaedcf85e12213dff966de40e924e7a97a93fb9bbe662e"},
+    {"year": 2024, "source": "sales", "file": "coffee-history-v1/sales-2024.zip", "updated": "2025-03-14", "downloaded_at": "2026-11-20T16:44:32+09:00", "sha256": "97e7cde3a3291a8fd623f7b5268ea4b01a666027ae20da2ddf804ddae22288c5"},
+    {"year": 2024, "source": "stores", "file": "coffee-history-v1/stores-2024.zip", "updated": "2025-03-13", "downloaded_at": "2026-11-20T16:44:30+09:00", "sha256": "969b7c38e5f3cc8630970e4ca8b85ef1c20d485982f64a90de990b13b38ca5ff"},
+    {"year": 2025, "source": "sales", "file": "d7-2025-v1/sales.zip", "updated": "2026-05-18", "downloaded_at": "2026-11-19T05:18:54.245890Z", "sha256": "c907f3d386d62b89f45781e6e6172328ee91b1b8dd2c621e4171e437bee1c6b2"},
+    {"year": 2025, "source": "stores", "file": "d7-2025-v1/stores.zip", "updated": "2026-05-21", "downloaded_at": "2026-11-19T05:18:54.708078Z", "sha256": "133bfc6ce79e13ee5b289490e4667dfba46a0af5d0d71df360a0d324e030a4e6"}
+  ]
+}
