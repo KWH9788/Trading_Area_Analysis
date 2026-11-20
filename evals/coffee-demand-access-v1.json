@@ -1,0 +1,25 @@
+{
+  "version": "coffee-demand-access-v1",
+  "encoding": "cp949",
+  "area_type": "A",
+  "first_quarter": "20241",
+  "last_quarter": "20254",
+  "sources": {
+    "footfall": {
+      "catalog": "https://data.seoul.go.kr/dataList/OA-15568/S/1/datasetView.do",
+      "download": "https://datafile.seoul.go.kr/bigfile/iot/sheet/csv/download.do?infId=OA-15568&serviceKind=1&srvType=S",
+      "file": "seoul-demand-access-v1/footfall.csv",
+      "downloaded_at": "2026-11-20T21:40:06+09:00",
+      "rows": 36281,
+      "sha256": "9a481ee97de352d9a69d9c89b05b9d1338ef1fa38c20563f89901ca818b7e0cb"
+    },
+    "facilities": {
+      "catalog": "https://data.seoul.go.kr/dataList/OA-15580/S/1/datasetView.do",
+      "download": "https://datafile.seoul.go.kr/bigfile/iot/sheet/csv/download.do?infId=OA-15580&serviceKind=1&srvType=S",
+      "file": "seoul-demand-access-v1/facilities.csv",
+      "downloaded_at": "2026-11-20T21:40:09+09:00",
+      "rows": 34716,
+      "sha256": "632d4380d0d68c9f0184c34d7b3b5af452d706a58171c851ee452f4573939437"
+    }
+  }
+}

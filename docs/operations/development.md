@@ -389,3 +389,16 @@ python -m nbconvert --to notebook --execute --output-dir workspace/coffee-indica
 ```
 
 실행된 노트북과 관측 범위·분포·관련성 그림은 `workspace/coffee-indicator-screening/`에 저장된다. [후보별 판정과 재검토 조건](../analysis/coffee-indicator-screening.md)
+
+## 커피·음료 방문 수요와 접근성 자료 점검
+
+[분기 원본 ZIP](#다년-커피음료-인과-검증-자료-점검)과 [상권 목록 v4 및 경계 점검용 Python 환경](#커피음료-상권-경계와-기간-대조)을 준비한다. [길단위인구·집객시설 입력 명세](../../evals/coffee-demand-access-v1.json)의 `download` 링크에서 공개 표 전체 CSV 2개를 받는다. 파일은 변환하지 않고 명세의 `file` 경로에 맞춰 `data/raw/` 아래에 둔다. 노트북이 파일 해시와 행 수를 확인한다. 이후 재다운로드에서 해시가 다르면 새 입력 버전으로 기록하고 결과를 대조한다. 차트에는 한글 글꼴이 필요하다.
+
+저장소 루트에서 분석 환경을 활성화한 뒤 [실습 노트북](../../analysis/notebooks/coffee_demand_access.ipynb)을 연다.
+
+```sh
+python -m jupyterlab analysis/notebooks/coffee_demand_access.ipynb
+python -m nbconvert --to notebook --execute --output-dir workspace/coffee-demand-access analysis/notebooks/coffee_demand_access.ipynb
+```
+
+새 커널에서 모든 셀을 실행한다. `years`를 `('2025',)`로 바꾸고 `focus`를 `'bus'` 또는 `'subway'`로 바꿔 표와 그림을 대조한다. 실행 노트북·표·그림은 `workspace/coffee-demand-access/`에 저장된다. [상권 키 대조와 지표 판정](../analysis/coffee-demand-access.md)

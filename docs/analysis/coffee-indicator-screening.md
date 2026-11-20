@@ -58,3 +58,5 @@
 `selection-correlations.png`는 같은 공통 표본으로 계산한 분기별 계수와 표본을 바꾼 민감도 결과를 보여준다. `selection-overlap.png`는 거래 건수 변화와 직전 매출 변화의 분기별 상관이다. [후보 선별 실습 노트북](../../analysis/notebooks/coffee_indicator_selection.ipynb) · [실행 방법](../operations/development.md#커피음료-매출-지표-후보-탐색)
 
 **추가 후보군.** 방문 수요의 대안으로 서울시 `길단위인구-상권`을 확인했다. 분기·상권 정보와 시간대·요일별 항목이 있다. 2026-11-20에 열린데이터광장 파일 탭에서 분석 기간 ZIP을 찾지 못했다. 서울 데이터 허브 다운로드 또는 공식 API에서 2024~2025년 원본과 실제 공개일을 확인한 뒤 상권 코드·경계 기준·집계 단위를 매출 자료와 대조한다. 접근성 후보로는 서울시 `집객시설-상권`의 지하철역·버스 정거장 수를 확인했다. 기존 입지 조건의 수준 비교에 쓸 수 있는지 관측 시점과 갱신 주기를 먼저 점검한다. 두 자료의 행별 관측 범위와 관련성은 미확인이다. [서울 데이터 허브 길단위인구](https://data.seoul.go.kr/bsp/wgs/dataView/data300View/1831.do) · [서울시 집객시설](https://data.seoul.go.kr/dataList/OA-15580/S/1/datasetView.do)
+
+후속 작업에서 서울시 파일 서버의 공개 CSV를 확보하고 두 자료의 분기·상권별 관측 범위를 확인했다. [방문 수요와 접근성 자료 점검](coffee-demand-access.md)
