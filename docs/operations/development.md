@@ -315,3 +315,15 @@ D11의 DB·API 호출 없는 기초통계 노트북·명령 실행은 [분석 �
 저장소 검사·GitHub CLI 준비·CI·브랜치 운영은 [팀 Git 운영](team-github.md), 개인 도구 연결은 [스킬·플러그인 기준](../agent-guidelines/skills-and-plugins.md)을 따릅니다.
 
 CI의 Linux 실행 환경은 `ubuntu-24.04`로 고정합니다. 초기 실행에서 `ubuntu-latest`가 Ubuntu 26.04를 선택해 기준 Python 3.13.5를 찾지 못했으므로, Python 기준 버전을 유지하며 실행 환경을 명시했습니다.
+
+## 다년 커피·음료 인과 검증 자료 점검
+
+[입력 명세](../../evals/coffee-history-v1.json)에 있는 두 서울시 공개 자료 페이지의 파일 탭에서 2023~2025년 추정매출 및 점포 ZIP을 준비한다. ZIP의 압축을 풀지 않고 명세의 `file` 경로대로 저장소의 `data/raw/seoul-quarter-files/` 아래에 둔다. 기존 D7 ZIP이 있으면 2025년 자료에 재사용한다. 실습 노트북이 파일을 읽을 때 해시를 대조한다.
+
+저장소 루트에서 분석용 Python 환경을 활성화한 다음 [실습 노트북](../../analysis/notebooks/coffee_causal_readiness.ipynb)을 연다.
+
+```sh
+python -m jupyterlab analysis/notebooks/coffee_causal_readiness.ipynb
+```
+
+새 커널에서 모든 셀을 실행한다. 표본 확인 셀의 `start`를 `20231`로 바꾸거나 `scope`를 `candidates`로 바꿔 다시 실행한다. 생성 그림은 `workspace/coffee-causal-readiness/`에서 확인한다. [그림 해설과 집계 결과](../analysis/coffee-causal-readiness.md)
