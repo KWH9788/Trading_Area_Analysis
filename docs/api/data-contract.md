@@ -13,6 +13,8 @@
 
 현재값과 함께 인구 관측 이력을 DB에 저장한다. 목표 수집 주기는 한국 시간 매시 정각에 한 번이며, 한 장소당 재시도 전 하루 24회다. 장소를 늘리기 전에는 발급받은 키의 실제 호출 한도를 확인한다. 현재 배포된 수집기의 설정은 15분 간격이며, 변경 작업은 [로드맵](../planning/roadmap.md)에서 관리한다. [시간대별 인구 활용 기준](../planning/core-decisions.md#시간대별-인구-활용-기준)
 
+2025년 행정동별 생활인구의 원본 열·저장 테이블·공통 조회 뷰는 [서버 분석 자료](../analysis/2025-server-inputs.md)에서 정의한다.
+
 공식 출처: [서울 실시간 도시데이터](https://data.seoul.go.kr/dataList/OA-21285/A/1/datasetView.do), [서울시 추정매출 데이터](https://data.seoul.go.kr/dataList/OA-15572/F/1/datasetView.do), [서울시 인증키 안내](https://data.seoul.go.kr/together/mypage/actkeyMain.do).
 
 ## 공개 샘플로 확인한 필드 (2026-11-11)

@@ -17,7 +17,18 @@ cd ~/.local/share/trading-area-project/infra/server
 docker compose exec db sh -c 'PGPASSWORD="$READER_PASSWORD" psql -h 127.0.0.1 -U dashboard -d trading'
 ```
 
-`trading=>` 프롬프트에서 `SELECT * FROM seoul_2025.sales LIMIT 10;`으로 조회하고 `\q`로 종료한다. 다른 테이블과 2025년 생활인구 원본 ZIP을 읽는 방법은 [2025년 분석 자료](../analysis/2025-server-inputs.md)에서 확인한다.
+`trading=>` 프롬프트에서 `SELECT * FROM seoul_2025.sales LIMIT 10;`으로 조회하고 `\q`로 종료한다. 생활인구 조회 뷰·원본 열·파일 위치는 [2025년 분석 자료](../analysis/2025-server-inputs.md)에서 확인한다.
+
+## 2025년 생활인구 원본 적재
+
+서버의 `seoul_2025.living_file` 목록과 월별 ZIP 36개가 준비된 상태에서 초기 적재할 때 사용한다. 서버에는 Python 3.11 이상과 DB 컨테이너를 실행할 권한이 필요하다. 로컬 저장소 루트에서 실행한다.
+
+```sh
+ssh data@100.120.80.79 'cd ~/.local/share/trading-area-project && python3 -' < scripts/load_living_population_2025.py
+ssh data@100.120.80.79 'cd ~/.local/share/trading-area-project/infra/server && docker compose exec -T db psql -X -1 -v ON_ERROR_STOP=1 -U postgres -d trading -f -' < infra/server/living_population_view.sql
+```
+
+첫 명령은 ZIP 해시와 유형별 헤더를 확인하고 두 테이블에 CSV를 적재한다. 파일별 행 수와 기본키를 검증한 뒤 한 트랜잭션으로 커밋한다. 대상 테이블이 이미 있거나 적재가 실패하면 기존 DB 상태를 보존한다. 두 번째 명령은 공통 조회 뷰를 만들고 조회 계정에 권한을 준다. 뷰가 이미 있으면 오류를 반환한다.
 
 ## 시작과 확인
 
