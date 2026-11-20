@@ -41,11 +41,35 @@ docker compose logs --tail 50 dashboard
 docker compose run --rm --no-deps analysis
 ```
 
-대시보드와 DB는 재시작 정책이 적용된다. 분석은 실행할 때마다 보관한 원본에서 표와 차트를 만든다. 수집은 서버에 SSH로 로그인한 뒤 아래 명령으로 시작한다. 서울시 키를 숨김 입력하면 광화문·덕수궁 인구를 15분 간격으로 받아 저장한다. 이 원천 호출은 HTTP를 사용하며 키는 프로세스 메모리에만 둔다. 터미널에서 Ctrl+C로 중지한다.
+대시보드와 DB는 재시작 정책이 적용된다. 분석은 실행할 때마다 보관한 원본에서 표와 차트를 만든다. 운영 중인 인구 수집기는 [D13 정각 인구 수집](#d13-정각-인구-수집)을 따른다. 15분 반복 수집의 수동 실행은 [개발 환경](development.md#d3-현재-인구-표본-수집적재)을 참고한다. 운영 수집기와 수동 수집기를 동시에 실행하면 먼저 DB 잠금을 얻은 쪽만 수집한다.
+
+## D13 정각 인구 수집
+
+서버의 프로젝트 경로에 `scripts/run_population_loop.py`와 `infra/server/compose.hourly.yaml`을 배포한다. 키는 [서울 열린데이터광장 일반 인증키](https://data.seoul.go.kr/together/guide/useGuide.do)다. 기존에 키가 저장되어 있으면 다시 입력할 필요가 없다. 최초 설정이나 키 교체 시 서버의 배포 디렉터리에서 Bash로 숨김 입력해 저장한다. 호출은 원천의 HTTP 주소를 사용한다.
 
 ```sh
-docker compose run --rm collector
+cd ~/.local/share/trading-area-project/infra/server
+umask 077
+read -rs -p '서울시 일반 인증키: ' seoul_key && test -n "$seoul_key" && printf '%s' "$seoul_key" > .env.seoul-population-key
+unset seoul_key
+chmod 600 .env.seoul-population-key
+docker compose -f compose.yaml -f compose.hourly.yaml up -d --no-deps --build --force-recreate population-hourly
 ```
+
+키 파일은 컨테이너에 읽기 전용으로 마운트한다. 수집기는 광화문·덕수궁(`POI009`)에 대해 한국 시간 정각부터 첫 60초 사이에 한 번만 예약한다. 한 번의 예약에는 기존 수집기의 제한된 HTTP 재시도가 적용된다. 정각을 지나 복구되면 이전 시간대를 다시 호출하지 않으며, 이미 저장된 미적재 응답은 원본 재호출 없이 적재를 다시 시도한다.
+
+정각 이후 서버에서 다음 명령을 실행해 `scheduled`·`raw_run`·`status`·`calls`를 확인한다.
+
+```sh
+docker compose -f compose.yaml -f compose.hourly.yaml ps population-hourly
+docker compose -f compose.yaml -f compose.hourly.yaml logs --tail 30 population-hourly
+docker compose exec -T db psql -X -U postgres -d trading -c "SELECT started_at AT TIME ZONE 'Asia/Seoul' AS started_kst, status, failure_reason FROM collection_run WHERE source='population_hourly:POI009' ORDER BY started_at DESC LIMIT 5;"
+docker compose exec -T db psql -X -U postgres -d trading -c "SELECT source_run, observed_at AT TIME ZONE 'Asia/Seoul' AS observed_kst, collected_at AT TIME ZONE 'Asia/Seoul' AS collected_kst, outcome FROM population_import_run WHERE area_code='POI009' ORDER BY collected_at DESC LIMIT 5;"
+```
+
+로그의 `raw_run`과 DB의 `source_run`을 대조한다. [대시보드 인구 현황](http://100.120.80.79:18090/#population)에서 **다시 조회**를 눌러 원본 관측 시각과 마지막 적재 응답의 수집 시각도 대조한다. 원천 관측 시각은 수집 예약 시각보다 앞설 수 있다.
+
+관리자가 팀과 조율해 호스트 전체를 재부팅한 뒤에는 `/proc/sys/kernel/random/boot_id`가 바뀌었는지 확인한다. `docker compose -f compose.yaml -f compose.hourly.yaml ps`로 DB·대시보드·수집기가 복구됐는지, 화면이 열리는지, 다음 정각에 새 예약과 적재 기록이 남는지 확인한다.
 
 ## D12 가게 목록 배포 준비
 
@@ -57,7 +81,7 @@ docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d trading -f -
 docker compose build collector
 ```
 
-D12가 포함된 JAR를 배포한 뒤 [대시보드 시작 절차](#시작과-확인)를 따른다. 경계 파일을 준비한 서버에서 아래와 같이 한 상권씩 수집한다. 마지막 인자를 `3110003`으로 바꿔 두 번째 상권을 수집할 수 있다. 기존 서울시 인구 수집기의 실행 명령과 키는 그대로 사용한다.
+D12가 포함된 JAR를 배포한 뒤 [대시보드 시작 절차](#시작과-확인)를 따른다. 경계 파일을 준비한 서버에서 아래와 같이 한 상권씩 수집한다. 마지막 인자를 `3110003`으로 바꿔 두 번째 상권을 수집할 수 있다. 서울시 인구 수집은 [D13 운영 절차](#d13-정각-인구-수집)를 따른다.
 
 ```sh
 docker compose run --rm collector sh -c '

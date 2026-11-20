@@ -1,4 +1,5 @@
 import hashlib
+from datetime import datetime, timedelta, timezone
 import json
 import os
 import sys
@@ -9,7 +10,8 @@ from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from run_population_loop import CollectorAlreadyRunning, database_config, database_lock, import_pending, run_cycle, wait_seconds
+from run_population_loop import (CollectorAlreadyRunning, database_config, database_lock, hourly_window,
+                                 import_pending, run_cycle, run_hourly_cycle, wait_seconds)
 import run_population_loop
 
 
@@ -124,6 +126,36 @@ class PopulationLoopTests(unittest.TestCase):
                                 importer=lambda *_: 0, delay_fn=lambda *_: 0)
         self.assertFalse(keep)
         self.assertEqual(delay, 0)
+
+    def test_kst_midnight_maps_to_utc_hour(self):
+        now = datetime.fromisoformat("2026-11-21T00:00:08+09:00")
+        begin, end = hourly_window(now)
+        self.assertEqual(begin, datetime(2026, 11, 20, 15, tzinfo=timezone.utc))
+        self.assertEqual(end - begin, timedelta(minutes=1))
+
+    def test_hourly_only_collects_after_reservation_and_keeps_the_next_hour(self):
+        slot = datetime(2026, 11, 20, 15, tzinfo=timezone.utc)
+        for elapsed, reserved, result in ((60, True, None), (10, False, None), (10, True, "success"),
+                                          (10, True, "http_429"), (10, True, "import_pending")):
+            with self.subTest(elapsed=elapsed, reserved=reserved, result=result):
+                now = slot + timedelta(seconds=elapsed)
+                connection = unittest.mock.Mock()
+                connection.execute.return_value.fetchone.return_value = (now,)
+                collector = unittest.mock.Mock(return_value=(Path("saved"), {
+                    "status": "failed" if result == "http_429" else "success",
+                    "error": "http_429" if result == "http_429" else None,
+                    "actual_calls": 1,
+                }))
+                importer = unittest.mock.Mock(side_effect=[0, int(result == "import_pending")])
+                with patch.object(run_population_loop, "claim_hour", return_value="claim" if reserved else None) as claim:
+                    delay = run_hourly_cycle(connection, "key", Path("output"), collector, importer)
+                self.assertEqual(delay, 3600 - elapsed)
+                self.assertEqual(claim.call_count, int(elapsed < 60))
+                self.assertEqual(collector.call_count, int(result is not None))
+                if result is not None:
+                    save = connection.execute.call_args_list[-2].args[1]
+                    self.assertEqual(save, ("success", None, "claim") if result == "success"
+                                     else ("failed", result, "claim"))
 
 
 if __name__ == "__main__": unittest.main()

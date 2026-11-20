@@ -1,0 +1,14 @@
+services:
+  population-hourly:
+    extends:
+      file: compose.yaml
+      service: collector
+    restart: unless-stopped
+    volumes:
+      - type: bind
+        source: ./.env.seoul-population-key
+        target: /run/secrets/seoul-population-key
+        read_only: true
+        bind:
+          create_host_path: false
+    command: ["python", "scripts/run_population_loop.py", "--acknowledge-http", "--hourly", "--key-file", "/run/secrets/seoul-population-key"]

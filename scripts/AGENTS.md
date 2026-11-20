@@ -20,7 +20,7 @@
 
 `probe_quarter_samples.py`는 두 상권·두 분기의 커피 업종 표본 존재를 제한된 페이지로 확인합니다. 한도 도달 시 미확인으로 표시하며 전체 분기 수집이나 중복 부재 증명이 아닙니다. 실행 조건은 [개발 환경](../docs/operations/development.md)에 있습니다.
 
-`collect_population_snapshot.py`는 `POI009` 한 장소의 인구를 제한된 재시도로 수집합니다. `run_population_loop.py`는 반복 수집하며 DB 세션 잠금과 이력을 이용해 중복 실행·재적재를 제어합니다. 실제 장시간 운영과 물리적으로 다른 PC에서의 인계는 미검증입니다. 수집 주기와 실행 조건은 [개발 환경](../docs/operations/development.md)을 따릅니다.
+`collect_population_snapshot.py`는 `POI009` 한 장소의 인구를 제한된 재시도로 수집합니다. `run_population_loop.py`는 반복 수집하며 DB 세션 잠금과 이력을 이용해 중복 실행·재적재를 제어합니다. 실제 장시간 운영과 물리적으로 다른 PC에서의 인계는 미검증입니다. 수동 실행은 [개발 환경](../docs/operations/development.md), 운영 실행은 [서버 운영](../docs/operations/project-server.md#d13-정각-인구-수집)을 따릅니다.
 
 `prepare_dashboard_boundaries.py`는 서울시 공개 SHP ZIP에서 지정한 두 상권을 검증하고 대시보드용 WGS84 GeoJSON을 만듭니다. [상권 경계 준비](../docs/operations/development.md#상권-경계-준비)를 따릅니다.
 

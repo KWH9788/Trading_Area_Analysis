@@ -1,5 +1,6 @@
 """Opt-in tests; point D3_TEST_DB=1 and datasource variables at an isolated DB."""
 import os
+from datetime import timedelta
 import hashlib
 import json
 import subprocess
@@ -12,11 +13,24 @@ import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from run_population_loop import CollectorAlreadyRunning, database_lock, import_pending, wait_seconds
+from run_population_loop import CollectorAlreadyRunning, claim_hour, database_lock, import_pending, wait_seconds
 
 
 @unittest.skipUnless(os.environ.get("D3_TEST_DB") == "1", "requires explicitly configured isolated PostgreSQL test DB")
 class PostgreSQLLockTests(unittest.TestCase):
+    def test_hour_reservation_survives_new_session_and_expired_window_is_rejected(self):
+        with database_lock(os.environ) as db:
+            now = db.execute("SELECT clock_timestamp()").fetchone()[0]
+            start, stop = now - timedelta(seconds=10), now + timedelta(minutes=1)
+            self.assertIsNone(claim_hour(db, now - timedelta(minutes=2), now - timedelta(minutes=1)))
+            claim = claim_hour(db, start, stop)
+            self.assertIsNotNone(claim)
+        with database_lock(os.environ) as successor:
+            try:
+                self.assertIsNone(claim_hour(successor, start, stop))
+            finally:
+                successor.execute("DELETE FROM collection_run WHERE id=%s", (claim,))
+
     def test_two_connections_exclude_each_other_and_release(self):
         with database_lock(os.environ) as first:
             self.assertEqual(first.execute("SELECT 1").fetchone()[0], 1)
