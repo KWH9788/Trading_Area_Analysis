@@ -357,3 +357,19 @@ python -m nbconvert --to notebook --execute --output-dir workspace/coffee-exposu
 ```
 
 새 커널에서 모든 셀을 실행한다. 조건 셀에서 `area_id`를 `chemi`로 바꾸거나, `milestone_id`를 `selection`·`tour`로, `distance_m`을 250으로 바꿔 전후 분기 수와 주변 후보 수를 대조한다. 실행 결과인 일정표·지도와 점검 CSV는 `workspace/coffee-exposure-audit/`에 저장한다. [판정 기준과 공식 근거](../analysis/coffee-exposure-audit.md)
+
+## 커피·음료 요인별 인과 질문 실습
+
+[다년 분기 ZIP](#다년-커피음료-인과-검증-자료-점검)을 준비한 뒤 분석 환경에서 실행한다.
+
+```sh
+python -m jupyterlab analysis/notebooks/coffee_factor_design.ipynb
+```
+
+새 커널에서 모든 셀을 실행한다. 예시 점포 수를 바꾸거나 `factor`에 `mix`를 넣어 재실행한다. `comparison_rule`을 `unchanged`로 바꾸면 출발 구성이 다른 후보가 포함되는 범위를 확인할 수 있다.
+
+```sh
+python -m nbconvert --to notebook --execute --output-dir workspace/coffee-factor-design analysis/notebooks/coffee_factor_design.ipynb
+```
+
+생성된 예시 그림, 관측 범위 차트, 후보 행 CSV는 `workspace/coffee-factor-design/`에서 확인한다. [분석 설계와 숫자 해설](../analysis/coffee-factor-design.md)
