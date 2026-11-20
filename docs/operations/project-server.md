@@ -19,6 +19,17 @@ docker compose exec db sh -c 'PGPASSWORD="$READER_PASSWORD" psql -h 127.0.0.1 -U
 
 `trading=>` 프롬프트에서 `SELECT * FROM seoul_2025.sales LIMIT 10;`으로 조회하고 `\q`로 종료한다. 생활인구 조회 뷰·원본 열·파일 위치는 [2025년 분석 자료](../analysis/2025-server-inputs.md)에서 확인한다.
 
+## 2025년 통계분석 재현
+
+Tailscale SSH 접근 권한과 서버 호스트 키가 등록된 기기에서 저장소 루트의 다음 명령을 실행한다. 팀 서버의 `dashboard` 계정으로 집계하며, 한 읽기 전용 스냅샷 안에서 실행한다.
+
+```sh
+mkdir -p workspace/seoul-2025
+ssh -o BatchMode=yes -o ConnectTimeout=7 -o StrictHostKeyChecking=yes data@100.120.80.79 'cd ~/.local/share/trading-area-project/infra/server && docker compose exec -T db sh -c '\''PGPASSWORD="$READER_PASSWORD" psql -X -h 127.0.0.1 -U dashboard -d trading -v ON_ERROR_STOP=1 -f -'\''' < analysis/src/seoul_2025.sql > workspace/seoul-2025/summary.txt
+```
+
+종료 코드 0과 마지막 `COMMIT`을 확인한다. 결과에는 입력 식별자, 원천별 분기 키 대조, 커피·음료 골목상권의 지표별 사분위수와 후보 값, 생활인구 유형별 관측 범위와 24시간 평일·주말 비교가 포함된다. 재현 시 조회 시각을 제외한 집계값과 입력 식별자를 대조한다. [분석 결과와 표시 기준](../analysis/2025-server-results.md)
+
 ## 2025년 생활인구 원본 적재
 
 서버의 `seoul_2025.living_file` 목록과 월별 ZIP 36개가 준비된 상태에서 초기 적재할 때 사용한다. 서버에는 Python 3.11 이상과 DB 컨테이너를 실행할 권한이 필요하다. 로컬 저장소 루트에서 실행한다.

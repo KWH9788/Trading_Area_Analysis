@@ -27,6 +27,8 @@ Python 기준 버전은 `.python-version`, 직접 의존성은 `requirements.txt
 
 [D11 비교 노트북](notebooks/d11_comparison.ipynb)은 D7 연간 ZIP의 검증된 두 상권·네 분기를 읽어 매출·거래·점포 구성을 비교합니다. 재사용 계산은 `src/d11_comparison.py`, 검사는 `tests/test_d11_comparison.py`에 있습니다. [실행·재현](../docs/operations/d11-analysis.md)과 [관찰 결과·해석 한계](../docs/analysis/2025-coffee-comparison.md)를 따릅니다. D4 입력과 섞거나 점포당 매출·미검증 인구 결합을 추가하지 않습니다.
 
+[2025년 서버 자료 집계 SQL](src/seoul_2025.sql)은 같은 업종의 골목상권 분포와 행정동 생활인구의 평일·주말 시간대를 분석합니다. [분석 결과와 지표](../docs/analysis/2025-server-results.md), [서버 실행·재현](../docs/operations/project-server.md#2025년-통계분석-재현)을 따릅니다.
+
 | 위치 | 역할 |
 | --- | --- |
 | `notebooks/` | 질문·탐색·시각화 과정 |
