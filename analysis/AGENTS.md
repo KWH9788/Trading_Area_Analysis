@@ -58,3 +58,5 @@ Python 기준 버전은 `.python-version`, 직접 의존성은 `requirements.txt
 [12개월 영업 지속 자료 점검 실습](notebooks/coffee_survival_readiness.ipynb)은 2022~2025년 매출·점포 관측 범위를 상권 유형별로 대조하고, 판단일과 개업 기간에 따른 12개월 추적 범위를 계산한다. [입력 준비와 재현](../docs/operations/development.md#상권콕-12개월-영업-지속-자료-점검) · [자료 점검 결과](../docs/analysis/coffee-survival-readiness.md)
 
 [꾸준한 수요 첫 검증 자료 점검](notebooks/steady_demand_readiness.ipynb)은 선정 기간의 행정동 자료를 지표별로 검산하고 파일의 공개 시점 근거 및 실시간 인구 표본 필드를 대조한다. [자료 준비와 실행](../docs/operations/development.md#꾸준한-수요-첫-검증-자료-준비) · [예행 조건](../docs/analysis/steady-demand-readiness.md)
+
+[꾸준한 수요 지표 예행](notebooks/steady_demand_pilot.ipynb)은 2024년의 선정 자료로 순위와 후보를 정하고 2025년 네 분기의 거래로 지표별 선별 결과를 비교한다. [실행 방법](../docs/operations/development.md#꾸준한-수요-지표-예행-검증) · [검증 결과](../docs/analysis/steady-demand-pilot.md)
