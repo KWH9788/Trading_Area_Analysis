@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   repository-checks:
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, Linux, ARM64, trading-ci]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,7 +31,7 @@ jobs:
           fi
 
   workflow-tests:
-    runs-on: windows-latest
+    runs-on: [self-hosted, Linux, ARM64, trading-ci]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,11 +40,11 @@ jobs:
         with:
           python-version-file: .python-version
       - name: Test workflow with isolated Git and mocked GitHub
-        shell: powershell
+        shell: pwsh
         run: ./scripts/test-team-workflow.ps1
 
   product-tests:
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, Linux, ARM64, trading-ci]
     services:
       postgres:
         image: postgres:17
@@ -104,7 +104,7 @@ jobs:
         run: bash gradlew test --rerun-tasks
 
   main-protection:
-    runs-on: windows-latest
+    runs-on: [self-hosted, Linux, ARM64, trading-ci]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -117,7 +117,7 @@ jobs:
           private-key: ${{ secrets.PROTECTION_APP_PRIVATE_KEY }}
           permission-administration: read
       - name: Verify live main protection
-        shell: powershell
+        shell: pwsh
         env:
           GH_TOKEN: ${{ steps.protection-token.outputs.token }}
           TARGET_REPOSITORY: ${{ github.repository }}
@@ -129,7 +129,7 @@ jobs:
     permissions:
       contents: read
       checks: read
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, Linux, ARM64, trading-ci]
     steps:
       - name: Require every check to succeed
         env:
