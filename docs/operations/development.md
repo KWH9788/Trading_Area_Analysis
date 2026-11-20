@@ -347,33 +347,6 @@ python -m nbconvert --to notebook --execute --output-dir workspace/coffee-bounda
 
 생성된 그림, 경계 목록 비교 CSV, 분기별 점검·후보 CSV는 `workspace/coffee-boundary-audit/`에 있다. [판정 기준과 그림 해설](../analysis/coffee-boundary-audit.md)
 
-## 로컬브랜드 상권 시행 근거 점검
-
-[경계와 기간 대조](#커피음료-상권-경계와-기간-대조)의 환경과 입력을 재사용한다. 서울시·자치구의 날짜와 장소 대조는 [시행 기록 입력](../../evals/coffee-exposure-v1.json)에 기록했다. 저장소 루트에서 실행한다.
-
-```sh
-python -m jupyterlab analysis/notebooks/coffee_exposure_audit.ipynb
-python -m nbconvert --to notebook --execute --output-dir workspace/coffee-exposure-audit analysis/notebooks/coffee_exposure_audit.ipynb
-```
-
-새 커널에서 모든 셀을 실행한다. 조건 셀에서 `area_id`를 `chemi`로 바꾸거나, `milestone_id`를 `selection`·`tour`로, `distance_m`을 250으로 바꿔 전후 분기 수와 주변 후보 수를 대조한다. 실행 결과인 일정표·지도와 점검 CSV는 `workspace/coffee-exposure-audit/`에 저장한다. [판정 기준과 공식 근거](../analysis/coffee-exposure-audit.md)
-
-## 커피·음료 요인별 인과 질문 실습
-
-[다년 분기 ZIP](#다년-커피음료-인과-검증-자료-점검)을 준비한 뒤 분석 환경에서 실행한다.
-
-```sh
-python -m jupyterlab analysis/notebooks/coffee_factor_design.ipynb
-```
-
-새 커널에서 모든 셀을 실행한다. 예시 점포 수를 바꾸거나 `factor`에 `mix`를 넣어 재실행한다. `comparison_rule`을 `unchanged`로 바꾸면 출발 구성이 다른 후보가 포함되는 범위를 확인할 수 있다.
-
-```sh
-python -m nbconvert --to notebook --execute --output-dir workspace/coffee-factor-design analysis/notebooks/coffee_factor_design.ipynb
-```
-
-생성된 예시 그림, 관측 범위 차트, 후보 행 CSV는 `workspace/coffee-factor-design/`에서 확인한다. [분석 설계와 숫자 해설](../analysis/coffee-factor-design.md)
-
 ## 커피·음료 매출 지표 후보 탐색
 
 [다년 분기 ZIP](#다년-커피음료-인과-검증-자료-점검)을 준비한다. 후보 탐색 노트북의 생활인구 입력은 [팀 서버 집계](project-server.md#후보-탐색용-행정동-생활인구-집계)에서 만든다. 후보 선별 노트북에는 분기 ZIP만 필요하다. 한글 차트 글꼴을 설치하고 저장소 루트에서 분석용 환경을 활성화한다.
