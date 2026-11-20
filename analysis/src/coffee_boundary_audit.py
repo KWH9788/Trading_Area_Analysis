@@ -21,7 +21,7 @@ def checked_file(raw, entry):
     return path
 
 
-def read_list(raw, entry):
+def read_list(raw, entry, *, include_district=False):
     pdf = PdfReader(checked_file(raw, entry))
     text = "\n".join(page.extract_text() for page in pdf.pages)
     records = []
@@ -34,10 +34,13 @@ def read_list(raw, entry):
         if fields is None:
             raise ValueError(f"골목상권 PDF 행 해석 실패 · {code.group()}")
         name, area = fields.groups()
-        records.append((code.group(), "".join(name.split()), int(area.replace(",", ""))))
+        district = row.split(maxsplit=1)[0]
+        records.append((code.group(), "".join(name.split()), int(area.replace(",", "")), district))
     if len(records) != entry["alley_rows"]:
         raise ValueError(f"골목상권 PDF 행 수 불일치 · {entry['file']}")
-    return pd.DataFrame(records, columns=["area", "name", "area_m2"]).set_index("area", verify_integrity=True)
+    areas = pd.DataFrame(records, columns=["area", "name", "area_m2", "district"])
+    columns = ["area", "name", "area_m2", "district"] if include_district else ["area", "name", "area_m2"]
+    return areas[columns].set_index("area", verify_integrity=True)
 
 
 def read_reference(raw, entry, area_types=("A",)):

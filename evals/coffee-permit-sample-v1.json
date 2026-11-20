@@ -1,0 +1,23 @@
+{
+  "version": "coffee-permit-sample-v1",
+  "checked_on": "2026-11-21",
+  "requested_rows": 5,
+  "files": {
+    "휴게음식점": {
+      "file": "coffee-permit-sample-v1/rest.json",
+      "service": "aiLOCALDATA_072405",
+      "catalog": "https://data.seoul.go.kr/dataList/OA-23059/S/1/datasetView.do",
+      "sample": "http://openapi.seoul.go.kr:8088/sample/json/aiLOCALDATA_072405/1/5/",
+      "downloaded_at": "2026-11-21T00:14:34+09:00",
+      "sha256": "6dc0dd6d9d89293d6b190633ffce79f89c70b6672a98b52e13013eeea61fd00b"
+    },
+    "일반음식점": {
+      "file": "coffee-permit-sample-v1/general.json",
+      "service": "aiLOCALDATA_072404",
+      "catalog": "https://data.seoul.go.kr/dataList/OA-23056/S/1/datasetView.do",
+      "sample": "http://openapi.seoul.go.kr:8088/sample/json/aiLOCALDATA_072404/1/5/",
+      "downloaded_at": "2026-11-21T00:14:35+09:00",
+      "sha256": "61fb544e446a249a86df59c3b1e660e11e69590a6dd56962dedfe6e5a8a65bca"
+    }
+  }
+}
