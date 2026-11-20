@@ -42,3 +42,5 @@ Python 기준 버전은 `.python-version`, 직접 의존성은 `requirements.txt
 [커피·음료 매출 요인 실습 노트북](notebooks/coffee_sales_factors.ipynb)은 서버에서 추출한 분석표로 조건 변경과 검산을 수행한다. [실행 안내](../docs/operations/project-server.md#실습-노트북-실행)를 따른다.
 
 [다년 인과 검증 자료 점검 노트북](notebooks/coffee_causal_readiness.ipynb)은 2023~2025년 공개 ZIP을 검증하고 선택한 기간·후보 범위의 공동 관측을 집계한다. [실행 방법](../docs/operations/development.md#다년-커피음료-인과-검증-자료-점검), [결과와 인과 추정 조건](../docs/analysis/coffee-causal-readiness.md)을 따른다.
+
+[상권 경계와 기간 대조 노트북](notebooks/coffee_boundary_audit.ipynb)은 PDF 상권 목록·공개 좌표 ZIP과 분기 관측을 대조해 그래프와 후보표를 만든다. [실행 방법](../docs/operations/development.md#커피음료-상권-경계와-기간-대조), [공간·집계 판정 범위](../docs/analysis/coffee-boundary-audit.md)를 따른다.
