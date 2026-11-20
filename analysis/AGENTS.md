@@ -45,10 +45,6 @@ Python 기준 버전은 `.python-version`, 직접 의존성은 `requirements.txt
 
 [상권 경계와 기간 대조 노트북](notebooks/coffee_boundary_audit.ipynb)은 PDF 상권 목록·공개 좌표 ZIP과 분기 관측을 대조해 그래프와 후보표를 만든다. [실행 방법](../docs/operations/development.md#커피음료-상권-경계와-기간-대조), [공간·집계 판정 범위](../docs/analysis/coffee-boundary-audit.md)를 따른다.
 
-[로컬브랜드 상권 시행 근거 노트북](notebooks/coffee_exposure_audit.ipynb)은 공식 기록의 단계별 날짜와 참조 상권을 대조해 일정표와 주변 상권 검토 지도를 만든다. [실행 방법](../docs/operations/development.md#로컬브랜드-상권-시행-근거-점검), [비교 후보 판정 범위](../docs/analysis/coffee-exposure-audit.md)를 따른다.
-
-[요인별 인과 질문 실습 노트북](notebooks/coffee_factor_design.ipynb)은 일반점포 추가와 프랜차이즈 전환을 구분하고 집계 관측 범위를 검산한다. [재현 방법](../docs/operations/development.md#커피음료-요인별-인과-질문-실습), [요인 정의와 사건 후보 판정](../docs/analysis/coffee-factor-design.md)을 따른다.
-
 [지표 후보 탐색](notebooks/coffee_indicator_screening.ipynb)과 [선별 실습](notebooks/coffee_indicator_selection.ipynb)은 2024~2025년 분기 원본으로 공통 표본을 구성하고, 2025년 생활인구는 행정동 단위에서 분포를 확인한다. [재현 방법](../docs/operations/development.md#커피음료-매출-지표-후보-탐색)과 [후보별 판정·한계](../docs/analysis/coffee-indicator-screening.md)를 따른다.
 
 [방문 수요와 접근성 자료 점검](notebooks/coffee_demand_access.ipynb)은 길단위인구·집객시설 CSV의 키와 관측 범위를 매출 자료 및 상권 목록 v4와 대조한다. 매출 금액 비교에 필요한 분기 적용 경계와 자료 공개 이력은 [자료 점검 보고서](../docs/analysis/coffee-demand-access.md)에 기록한다. [입력 준비와 재현](../docs/operations/development.md#커피음료-방문-수요와-접근성-자료-점검)
