@@ -64,12 +64,40 @@ def coverage(panel):
 
 
 def complete_areas(panel):
-    areas = panel.groupby("area").agg(
-        joint_quarters=("joint", "sum"),
-        names=("sales_name", "nunique"),
-        list_quarters=("same_list_metadata", "sum"),
-    )
+    measures = {"joint_quarters": ("joint", "sum"), "names": ("sales_name", "nunique")}
+    if "same_list_metadata" in panel:
+        measures["list_quarters"] = ("same_list_metadata", "sum")
+    areas = panel.groupby("area").agg(**measures)
     return areas.loc[areas.joint_quarters.eq(panel.quarter.nunique()) & areas.names.eq(1)]
+
+
+def coverage_by_area_type(root, first_quarter):
+    extra = manifest(root, "coffee-survival-v1")["archives"]
+    panel, _ = read_history(root, extra_archives=extra, all_area_types=True)
+    window = panel.loc[panel.quarter.ge(first_quarter)]
+    if first_quarter not in set(window.quarter):
+        raise ValueError(f"입력 분기 범위 밖 · {first_quarter}")
+    quarter_count = window.quarter.nunique()
+    rows = []
+    for area_type, group in window.groupby("area_type"):
+        complete = len(complete_areas(group)) if group.quarter.nunique() == quarter_count else 0
+        rows.append((area_type, group.area.nunique(), complete))
+    return pd.DataFrame(rows, columns=["area_type", "observed", "complete"]).set_index("area_type")
+
+
+def plot_area_types(counts):
+    names = {"A": "골목상권", "D": "발달상권", "R": "전통시장", "U": "관광특구"}
+    labels = {"observed": "한 분기 이상 관측", "complete": "전 분기 공동 관측"}
+    ax = counts.rename(index=names, columns=labels).plot.barh(
+        figsize=(9, 4), color=["#b4c7c8", "#246b72"], width=0.75)
+    ax.invert_yaxis()
+    ax.set(xlabel="상권 수", ylabel="", title="커피·음료 매출·점포 공동 관측의 상권 유형별 범위")
+    for bars in ax.containers:
+        ax.bar_label(bars, padding=4)
+    ax.margins(x=0.14)
+    ax.legend(loc="lower right", frameon=False)
+    ax.figure.tight_layout()
+    return ax.figure
 
 
 def timeline(decision, followup_end, checked_on):
