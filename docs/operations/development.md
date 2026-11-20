@@ -441,3 +441,14 @@ python -m nbconvert --to notebook --execute --output-dir workspace/steady-demand
 ```
 
 새 커널에서 기본 조건을 실행한 뒤 `keep_count = 100`, `focus_rule = "closure_pct"`로 바꿔 전체 실행한다. 기본 조건에서 거래 기준선 50곳과 높은 개업률을 더한 48곳이 기준을 충족하는지 확인한다. 변경 조건에서는 기준선 100곳과 낮은 폐업률을 더한 91곳을 대조한다. 선정 순위, 평가 중앙값과 전체 판정·비교표, 그림 세 개는 `workspace/steady-demand-pilot/` 아래 조건별 폴더에 저장한다. [결과 및 그림 해설](../analysis/steady-demand-pilot.md)
+
+## 꾸준한 수요 거래 중간권 탐색
+
+[지표 예행 검증](#꾸준한-수요-지표-예행-검증)과 같은 고정 ZIP 및 분석 환경을 사용한다.
+
+```sh
+python -m jupyterlab analysis/notebooks/steady_demand_middle_band.ipynb
+python -m nbconvert --to notebook --execute --output-dir workspace/steady-demand-middle-band analysis/notebooks/steady_demand_middle_band.ipynb
+```
+
+새 커널에서 기본 조건을 실행하고 `trim_fraction = 0.375`, `keep_count = 25`로 바꿔 전체 재실행한다. 비교 범위가 202곳에서 102곳으로 바뀌고, 거래 건수 기준선에서 각각 49/50곳과 23/25곳이 기준을 충족하는지 확인한다. 선정 순위, 동별 판정, 거래 구간별 비교표와 그림 두 개는 `workspace/steady-demand-middle-band/` 아래 조건별 폴더에 저장한다. [분석 결과와 그림 해설](../analysis/steady-demand-middle-band.md)
