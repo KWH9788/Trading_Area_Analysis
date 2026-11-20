@@ -62,3 +62,5 @@ Python 기준 버전은 `.python-version`, 직접 의존성은 `requirements.txt
 [꾸준한 수요 지표 예행](notebooks/steady_demand_pilot.ipynb)은 2024년의 선정 자료로 순위와 후보를 정하고 2025년 네 분기의 거래로 지표별 선별 결과를 비교한다. [실행 방법](../docs/operations/development.md#꾸준한-수요-지표-예행-검증) · [검증 결과](../docs/analysis/steady-demand-pilot.md)
 
 [거래 중간권 탐색](notebooks/steady_demand_middle_band.ipynb)은 같은 평가 자료에서 중간권 후보의 선별 결과와 거래 규모가 비슷한 구간의 지표별 충족률을 대조한다. [실행 방법](../docs/operations/development.md#꾸준한-수요-거래-중간권-탐색) · [탐색 결과](../docs/analysis/steady-demand-middle-band.md)
+
+[신규 가게 개업 전후 자료 점검](notebooks/new_store_data_readiness.ipynb)은 공개 인허가 표본과 주변 지표의 관측 범위를 확인한다. [입력 준비와 실행](../docs/operations/development.md#신규-가게의-개업-전후-자료-연결-점검) · [자료 점검 결과](../docs/analysis/new-store-data-readiness.md)

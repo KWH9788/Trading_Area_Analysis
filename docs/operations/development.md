@@ -452,3 +452,13 @@ python -m nbconvert --to notebook --execute --output-dir workspace/steady-demand
 ```
 
 새 커널에서 기본 조건을 실행하고 `trim_fraction = 0.375`, `keep_count = 25`로 바꿔 전체 재실행한다. 비교 범위가 202곳에서 102곳으로 바뀌고, 거래 건수 기준선에서 각각 49/50곳과 23/25곳이 기준을 충족하는지 확인한다. 선정 순위, 동별 판정, 거래 구간별 비교표와 그림 두 개는 `workspace/steady-demand-middle-band/` 아래 조건별 폴더에 저장한다. [분석 결과와 그림 해설](../analysis/steady-demand-middle-band.md)
+
+## 신규 가게의 개업 전후 자료 연결 점검
+
+분석용 Python 환경에서 실행한다. [인허가 공개 응답 명세](../../evals/coffee-permit-sample-v1.json)의 두 파일과 [행정동·실시간 자료 명세](../../evals/seoul-demand-validation-v1.json)의 `sales`, `stores`, `areas`, `realtime_sample`을 `data/raw/` 아래 표시된 경로에 준비한다. SHA-256으로 저장본을 대조한다. 점포별 거래 후보는 [점검 보고서](../analysis/new-store-data-readiness.md)의 공식 자료 목록에서 확인할 수 있다.
+
+```text
+python -m nbconvert --to notebook --execute --output-dir workspace/new-store-data-readiness analysis/notebooks/new_store_data_readiness.ipynb
+```
+
+기본값은 2024년 1~3분기다. `NEW_STORE_AUDIT_QUARTERS=20242,20243`을 환경 변수로 지정하면 2~3분기로 바꿔 다시 실행한다. 그림은 `workspace/new-store-data-readiness/<분기들을 하이픈으로 연결>/data-coverage.png`에 생성된다.
