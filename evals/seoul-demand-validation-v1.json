@@ -1,0 +1,38 @@
+{
+  "version": "seoul-demand-validation-v1",
+  "encoding": "cp949",
+  "sales": {
+    "file": "seoul-demand-validation-v1/sales-2024.zip",
+    "catalog": "https://data.seoul.go.kr/dataList/OA-22175/A/1/datasetView.do",
+    "catalog_updated": "2025-03-14",
+    "downloaded_at": "2026-11-21T02:26:38+09:00",
+    "sha256": "767e8a4d8de50e9f785e7013d2a6ed45cdc7d6d4886a08640e8af746c548a8b7"
+  },
+  "stores": {
+    "file": "seoul-demand-validation-v1/stores-2024.zip",
+    "catalog": "https://data.seoul.go.kr/dataList/OA-22172/A/1/datasetView.do",
+    "catalog_updated": "2025-03-13",
+    "downloaded_at": "2026-11-21T02:26:37+09:00",
+    "sha256": "8f9074df5ad133bf574f089a7cec646107b89e32cb1703f3199fe6e076d6b01a"
+  },
+  "outcomes": {
+    "file": "seoul-demand-validation-v1/sales-2025.zip",
+    "catalog": "https://data.seoul.go.kr/dataList/OA-22175/A/1/datasetView.do",
+    "catalog_updated": "2026-05-21",
+    "downloaded_at": "2026-11-21T02:26:38+09:00",
+    "sha256": "caf8596c91ea8865bbb1fbcf940997550452e2b4de9cff8649f663972a90b279"
+  },
+  "areas": {
+    "file": "seoul-demand-validation-v1/dong-areas.zip",
+    "catalog": "https://data.seoul.go.kr/dataList/OA-22160/A/1/datasetView.do",
+    "catalog_updated": "2023-10-31",
+    "downloaded_at": "2026-11-21T02:26:37+09:00",
+    "sha256": "969f7033bd3609a5fd586790f5b2cfedc638d7647ef45c78f9c75e1dabf79f68",
+    "crs": "EPSG:5181"
+  },
+  "realtime_sample": {
+    "file": "seoul-authenticated-samples/20261119T114157Z-11664ff0/population.json",
+    "catalog": "https://data.seoul.go.kr/dataList/OA-21285/F/1/datasetView.do",
+    "sha256": "650951901b384e7c7ba1e211aebad9dc17447a5c189cc97a9b31fbee89686b45"
+  }
+}
