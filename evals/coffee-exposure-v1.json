@@ -1,0 +1,45 @@
+{
+  "checked_on": "2026-11-20",
+  "timezone": "Asia/Seoul",
+  "first_quarter": "20241",
+  "last_quarter": "20254",
+  "sources": {
+    "call": "https://grant-documents.thevc.kr/203916_%5B%EC%9E%AC%EA%B3%B5%EA%B3%A0%5D%2B24%EB%85%84%2B%EB%A1%9C%EC%BB%AC%EB%B8%8C%EB%9E%9C%EB%93%9C%2B%EC%9C%A1%EC%84%B1%EC%82%AC%EC%97%85%2B%EA%B3%B5%EA%B3%A0%EB%AC%B8.pdf",
+    "spring_report": "https://ms.smc.seoul.kr/record/appendixDownload.do?key=305a72452d001a86af0737c3c032b9b67dbf44b7b2634034c007d81b37aa4fe8b5d33eee8b488b84",
+    "fall_report": "https://ms.smc.seoul.kr/attach/record/SEOUL/appendix/a11/A0065719.pdf?time=20260525184424",
+    "tour": "https://mediahub.seoul.go.kr/archives/2012297",
+    "gwanak_area": "https://www.gwanak.go.kr/site/gwanak/09/10905110000002024081903.jsp",
+    "seocho_schedule": "https://mediahub.seoul.go.kr/archives/2012335",
+    "seocho_followup": "https://www.seocho.go.kr/site/seocho/ex/bbs/View.do?bcIdx=400229&cbIdx=61",
+    "card_discount": "https://www.seocho.go.kr/site/seocho/ex/bbs/View.do?bcIdx=394006&cbIdx=57",
+    "cohorts": "https://news.seoul.go.kr/economy/archives/562241",
+    "gwanak_designation": "https://www.gwanak.go.kr/site/gwanak/ex/bbsNew/View.do?not_ancmt_mgt_no=39617&typeCode=1",
+    "seocho_designation": "https://www.seocho.go.kr/site/seocho/ex/bbs/internet/focus/BbsCustomFView.do?bcIdx=406134"
+  },
+  "shared_milestones": [
+    {"id": "call", "label": "Recruitment notice", "start": "2024-02-14", "end": "2024-02-14", "precision": "day", "sources": ["call"]},
+    {"id": "selection", "label": "Selection decision", "start": "2024-03-15", "end": "2024-03-15", "precision": "day", "sources": ["spring_report"]},
+    {"id": "foundation", "label": "Preparatory work reported in April", "start": "2024-04-01", "end": "2024-04-30", "precision": "month", "sources": ["spring_report"]},
+    {"id": "tour", "label": "Snap-tour campaign opens", "start": "2024-09-20", "end": "2024-09-20", "precision": "day", "sources": ["tour", "fall_report"]}
+  ],
+  "areas": {
+    "sharosugil": {
+      "name": "샤로수길",
+      "label": "Sharosugil (Gwanak)",
+      "location": "관악로14길 일대",
+      "reference_codes": ["3110895", "3120159"],
+      "boundary_evidence": "구청 공개 사업구역 지도와 면적 89,420㎡. 도형 파일·적용 시작일과 분기별 코드 대응 미확인.",
+      "boundary_source": "gwanak_area",
+      "festival": {"id": "festival", "label": "Local in Stay festival", "start": "2024-10-04", "end": "2024-10-05", "precision": "day", "sources": ["fall_report"]}
+    },
+    "chemi": {
+      "name": "케미스트릿 강남역",
+      "label": "Chemi Street (Seocho)",
+      "location": "강남역 9번 출구, 강남대로61길·서초대로75길 등",
+      "reference_codes": ["3120189"],
+      "boundary_evidence": "2024년 행사 도로 구간 확인. 전체 사업구역 도형과 분기별 코드 대응 미확인.",
+      "boundary_source": "seocho_schedule",
+      "festival": {"id": "festival", "label": "Chemi Street festival", "start": "2024-10-02", "end": "2024-10-03", "precision": "day", "sources": ["seocho_schedule", "fall_report", "seocho_followup"]}
+    }
+  }
+}
