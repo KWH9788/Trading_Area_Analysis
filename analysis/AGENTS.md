@@ -38,3 +38,5 @@ Python 기준 버전은 `.python-version`, 직접 의존성은 `requirements.txt
 | `tests/` | 계산·결측 처리·재현성 검증 |
 
 분석 보고서에 사용할 작업은 [로드맵의 과정 기록·시각화 완료 기준](../docs/planning/roadmap.md#분석-보고서-기록과-시각화-완료-기준)을 따른다. 그림을 재생성하는 코드는 분석 코드에, 생성한 그림은 로컬 작업 결과에 보관한다.
+
+[커피·음료 매출 요인 실습 노트북](notebooks/coffee_sales_factors.ipynb)은 서버에서 추출한 분석표로 조건 변경과 검산을 수행한다. [실행 안내](../docs/operations/project-server.md#실습-노트북-실행)를 따른다.
