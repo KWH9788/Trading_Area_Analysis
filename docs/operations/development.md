@@ -435,3 +435,14 @@ python -m nbconvert --to notebook --execute --output-dir workspace/coffee-sales-
 ```
 
 새 커널에서 전체 실행한다. 기본은 4분기·서울 전체·최소 점포 1개다. `quarter = '20251'`, `district = '종로구'`, `minimum_stores = 10`으로 바꿔 재실행한다. 1분기 종로구 38곳에서 공동 표본 9곳, 매출 초과군 4곳 중 폐업률 중앙값 초과 3곳이 나오는지 대조한다. 그림과 후보·구획·민감도·후속 기간 CSV는 `workspace/coffee-sales-closure-validation/`에 저장된다. [수치와 그림 해설](../analysis/coffee-sales-closure-validation.md)
+
+## 상권콕 12개월 영업 지속 자료 점검
+
+같은 분석 환경에 [2023~2025년 분기 ZIP](#다년-커피음료-인과-검증-자료-점검), [공식 상권 목록 v3·v4](#커피음료-상권-경계와-기간-대조)와 [고정 인허가 응답 2개](#상권콕-2단계-매출과-폐업률-검증)를 준비한다. [2022년 입력 명세](../../evals/coffee-survival-v1.json)의 카탈로그에서 해당 연도의 매출·점포 ZIP을 받아 `data/raw/seoul-quarter-files/` 아래에 명세의 상대 경로대로 둔다. 원본이 다시 배포돼 해시가 다르면 로컬 보관본을 사용하거나 새 입력 버전으로 대조한다.
+
+```sh
+python -m jupyterlab analysis/notebooks/coffee_survival_readiness.ipynb
+python -m nbconvert --to notebook --execute --output-dir workspace/coffee-survival-readiness analysis/notebooks/coffee_survival_readiness.ipynb
+```
+
+새 커널에서 전체 실행한 뒤 `first_quarter = "20241"`, `decision = "2025-02-01"`, `followup_end = "2025-12-31"`로 바꾸고 재실행한다. 기본 조건의 전 기간 공동 관측 599곳과 달력상 도달 107일이 변경 조건에서 각각 651곳과 293일로 바뀌는지 확인한다. 분기별 관측·제외 사유 CSV, 원본 버전 대조표, 인허가 날짜 표와 그림 두 개는 `workspace/coffee-survival-readiness/` 아래 조건별 폴더에 저장된다. [수치와 그림 해설](../analysis/coffee-survival-readiness.md)

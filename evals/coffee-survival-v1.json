@@ -1,0 +1,22 @@
+{
+  "version": "coffee-survival-v1",
+  "checked_on": "2026-11-21",
+  "sources": {
+    "sales": "https://data.seoul.go.kr/dataList/OA-15572/F/1/datasetView.do",
+    "stores": "https://data.seoul.go.kr/dataList/OA-15577/A/1/datasetView.do"
+  },
+  "archives": [
+    {"year": 2022, "source": "sales", "file": "coffee-survival-v1/sales-2022.zip", "updated": "2023-10-30", "downloaded_at": "2026-11-21T00:47:41+09:00", "sha256": "748bf317428f5085ba64aeee9aed6c52b465b304d28c941d527e816d1909abe6"},
+    {"year": 2022, "source": "stores", "file": "coffee-survival-v1/stores-2022.zip", "updated": "2023-10-30", "downloaded_at": "2026-11-21T00:47:41+09:00", "sha256": "03ffa708ed864d12b56e8c608eb9d83e5337ff3ed3bd28826db9593fab678930"}
+  ],
+  "publication_schedule": "https://golmok.seoul.go.kr/introduce.do",
+  "reference_catalog_check": {
+    "catalog": "https://data.seoul.go.kr/dataList/OA-15560/F/1/datasetView.do",
+    "downloaded_at": "2026-11-21T00:47:40+09:00",
+    "sha256": "38bb8fab4e45a1171af4989cd7fa1275f68e5d644aa770f5431ce7ccc38384dd"
+  },
+  "permit_catalog_checks": [
+    {"source": "휴게음식점", "catalog": "https://www.data.go.kr/data/15006730/fileData.do", "url": "https://file.localdata.go.kr/file/rest_cafes/info", "http_status": 403},
+    {"source": "일반음식점", "catalog": "https://www.data.go.kr/data/15045016/fileData.do", "url": "https://file.localdata.go.kr/file/general_restaurants/info", "http_status": 403}
+  ]
+}
