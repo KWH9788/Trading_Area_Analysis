@@ -413,3 +413,14 @@ python -m nbconvert --to notebook --execute --output-dir workspace/coffee-candid
 ```
 
 탐색 노트북에서 `years`를 `(2025,)`로 바꾸고, 선별 노트북에서 `focus_sample`을 `'한식 포함'` 또는 `'네 분기 공통'`으로 바꿔 결과를 대조한다. 실행 노트북·표·그림은 `workspace/coffee-candidate-selection/`에 남는다. [선별 결과와 비교 조건](../analysis/coffee-candidate-selection.md)
+
+## 상권콕 1단계 후보지 비교 실습
+
+[D7 2025년 매출·점포 ZIP](#d7-분기-비교-입력-적재와-대조)과 [상권 경계 점검](#커피음료-상권-경계와-기간-대조)의 v4 PDF·참고 도형 ZIP을 준비한다. 이 실습은 v3 PDF나 다른 연도의 ZIP을 읽지 않는다. [팀 서버 집계](project-server.md#후보-탐색용-행정동-생활인구-집계)에서 만든 `workspace/coffee-indicator-screening/population.csv`도 필요하다. 분석 환경과 경계 점검용 패키지, 한글 차트 글꼴을 준비한 뒤 저장소 루트에서 실행한다.
+
+```sh
+python -m jupyterlab analysis/notebooks/coffee_location_scope.ipynb
+python -m nbconvert --to notebook --execute --output-dir workspace/coffee-location-scope analysis/notebooks/coffee_location_scope.ipynb
+```
+
+새 커널에서 전체 실행하고, `quarter`를 `'20251'`, `area`를 `'3110003'`으로 바꿔 다시 실행한다. `workspace/coffee-location-scope/`의 후보 CSV에는 원본 값과 지표별 제외 사유가 기록된다. 관측 범위·분포·참고 지도·생활인구 그림과 검산 결과를 [비교 명세](../planning/coffee-location-scope.md)와 대조한다.
