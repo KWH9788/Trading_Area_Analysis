@@ -30,6 +30,18 @@ ssh -o BatchMode=yes -o ConnectTimeout=7 -o StrictHostKeyChecking=yes data@100.1
 
 종료 코드 0과 마지막 `COMMIT`을 확인한다. 결과에는 입력 식별자, 원천별 분기 키 대조, 커피·음료 골목상권의 지표별 사분위수와 후보 값, 생활인구 유형별 관측 범위와 24시간 평일·주말 비교가 포함된다. 재현 시 조회 시각을 제외한 집계값과 입력 식별자를 대조한다. [분석 결과와 표시 기준](../analysis/2025-server-results.md)
 
+## 2025년 커피·음료 매출 요인 탐색
+
+[팀 서버 DB 조회](#팀-서버-db-조회)와 같은 접근 권한을 사용한다. 저장소 루트에서 두 명령을 실행한다. 각각 읽기 전용 트랜잭션에서 같은 원천을 읽는다.
+
+```sh
+mkdir -p workspace/coffee-sales-factors
+ssh -o BatchMode=yes -o ConnectTimeout=7 -o StrictHostKeyChecking=yes data@100.120.80.79 'cd ~/.local/share/trading-area-project/infra/server && docker compose exec -T db sh -c '\''PGPASSWORD="$READER_PASSWORD" psql -X -q --csv -h 127.0.0.1 -U dashboard -d trading -v ON_ERROR_STOP=1 "$@" -f -'\'' sh' < analysis/src/coffee_sales_factors.sql > workspace/coffee-sales-factors/panel.csv
+ssh -o BatchMode=yes -o ConnectTimeout=7 -o StrictHostKeyChecking=yes data@100.120.80.79 'cd ~/.local/share/trading-area-project/infra/server && docker compose exec -T db sh -c '\''PGPASSWORD="$READER_PASSWORD" psql -X -q --csv -h 127.0.0.1 -U dashboard -d trading -v ON_ERROR_STOP=1 "$@" -f -'\'' sh -v summary=1' < analysis/src/coffee_sales_factors.sql > workspace/coffee-sales-factors/summary.csv
+```
+
+각 명령의 종료 코드 0을 확인한다. 고정된 2025년 자료에서 첫 CSV는 상권·분기별 4,120행, 두 번째 CSV는 결과 분기·지표·매출 집단별 12행이다. 첫 CSV에서 빈 값은 해당 원천 또는 변화량을 계산할 이력이 없거나 제외 조건에 해당함을 뜻한다. `prior_store_change`와 `prior_franchise_share_change_pp`는 결과 분기에 앞선 두 분기 간 차이다. [분모·제외 기준과 탐색 결과](../analysis/2025-coffee-sales-factors.md)
+
 ## 2025년 생활인구 원본 적재
 
 서버의 `seoul_2025.living_file` 목록과 월별 ZIP 36개가 준비된 상태에서 초기 적재할 때 사용한다. 서버에는 Python 3.11 이상과 DB 컨테이너를 실행할 권한이 필요하다. 로컬 저장소 루트에서 실행한다.
