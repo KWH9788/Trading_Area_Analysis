@@ -4,3 +4,4 @@ matplotlib==3.10.3
 jupyterlab==4.4.3
 requests==2.32.4
 psycopg[binary]==3.3.9
+shapely==2.1.2

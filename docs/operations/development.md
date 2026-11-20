@@ -280,6 +280,34 @@ Invoke-RestMethod 'http://127.0.0.1:8080/api/population?place=POI009'
 Invoke-RestMethod 'http://127.0.0.1:8080/api/boundaries'
 ```
 
+## D12 가게 목록 수집과 조회
+
+저장소 루트의 Python 3.13에 `requirements.txt`를 설치하고 [상권 경계](#상권-경계-준비)를 준비합니다. 로컬 PostgreSQL에 기본 `infra/schema.sql`과 D12 스키마를 적용합니다. 아래는 기존 D7 로컬 DB 예시입니다. 팀 서버는 [서버 운영](project-server.md#d12-가게-목록-배포-준비)을 따릅니다.
+
+```powershell
+Get-Content -Raw infra/store_schema.sql | docker compose --env-file .env.d7 -f infra/compose.yaml -p trading-d7 exec -T postgres psql -U trading -d trading_d7 -v ON_ERROR_STOP=1
+$d12Db = Get-Content -Raw .env.d7 | ConvertFrom-StringData
+$d12Password = [Uri]::EscapeDataString($d12Db.TRADING_DB_PASSWORD)
+$env:D12_STORE_DSN = 'postgresql://trading:' + $d12Password + '@127.0.0.1:55437/trading_d7'
+python -m scripts.collect_store_list --area 3110002
+python -m scripts.collect_store_list --area 3110003
+```
+
+[공공데이터포털 공단 API](https://www.data.go.kr/data/15012005/openapi.do) 활용 승인을 받은 일반 인증키(Decoding)를 숨김 프롬프트에 입력합니다. 자동 실행은 로컬 비밀 관리에서 `SEMAS_SERVICE_KEY`를 프로세스에 주입할 수 있습니다. 사각형 조회는 HTTPS로 상권당 페이지 100행, 최대 30회, 요청 제한 시간 20초를 사용합니다. 자동 재시도는 하지 않습니다. 공식 계정 조건과 실제 허용량을 확인한 뒤 실행합니다. 원본 페이지는 `data/raw/semas-store-lists/<실행 ID>/`에 보존합니다.
+
+종료 코드 0은 성공입니다. 실패는 1과 상태 분류를 반환합니다. 중단·실패한 실행은 마지막 성공 목록을 보존합니다. 강제 종료나 DB 연결 실패로 실행 이력이 `running`에 남으면 다음 실행이 상권 잠금을 얻은 뒤 `interrupted`로 마감합니다.
+
+[대시보드 API](#d8d9-api와-대시보드)를 기동한 후 다른 PowerShell에서 목록을 조회합니다.
+
+```powershell
+$stores = Invoke-RestMethod 'http://127.0.0.1:8080/api/stores?area=3110002'
+$stores.snapshot
+$stores.latestAttempt
+$stores.stores.Count
+```
+
+수집 출력과 조회의 `snapshot.runId`·건수를 대조합니다. `sourceCount`는 `storeCount + unmappedCount + outsideCount`와 같아야 하며 목록 길이는 `storeCount`와 같아야 합니다. 같은 입력의 재수집에서 상가업소번호가 중복되지 않는지도 확인합니다. [응답의 상태와 좌표 기준](../api/dashboard-api.md#상권별-가게-목록)
+
 ## 협업 환경
 
 D11의 DB·API 호출 없는 기초통계 노트북·명령 실행은 [분석 실행·재현 안내](d11-analysis.md)를 따릅니다. D4 시작 노트북과 D7 기반 D11 입력을 구분합니다.

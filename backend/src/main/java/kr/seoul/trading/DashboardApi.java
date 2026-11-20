@@ -29,12 +29,14 @@ import tools.jackson.core.JacksonException;
 public class DashboardApi {
     private final QuarterlyComparison comparison;
     private final PopulationStatus population;
+    private final StoreDirectory storeDirectory;
     private final Path boundaryFile;
 
-    public DashboardApi(QuarterlyComparison comparison, PopulationStatus population,
+    public DashboardApi(QuarterlyComparison comparison, PopulationStatus population, StoreDirectory storeDirectory,
                         @Value("${trading.boundaries-file}") String boundaryFile) {
         this.comparison = comparison;
         this.population = population;
+        this.storeDirectory = storeDirectory;
         this.boundaryFile = Path.of(boundaryFile);
     }
 
@@ -59,6 +61,14 @@ public class DashboardApi {
         Long age = observation == null ? null : Duration.between(observation.observedAt(), Instant.now()).getSeconds();
         String status = age == null ? "missing" : PopulationStatus.freshness(age);
         return new PopulationResult(place, status, age, PopulationStatus.MAX_AGE_SECONDS, observation, latestResponse);
+    }
+
+    @GetMapping("/stores")
+    public StoreDirectory.Result stores(@RequestParam("area") String area) {
+        if (!area.equals("3110002") && !area.equals("3110003")) {
+            throw new IllegalArgumentException("Invalid store area");
+        }
+        return storeDirectory.read(area);
     }
 
     @GetMapping("/boundaries")

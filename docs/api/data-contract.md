@@ -60,3 +60,9 @@ D5 로더의 분기 표는 `source` 값 `sales`·`stores`로 자료를 구별하
 [D7 입력 버전](../../evals/d7-quarter-input-v1.json)은 서울시의 2025년 매출·점포 ZIP 파일 두 개를 고정한다. 두 파일에서 2025년 1~4분기·두 상권·커피 업종의 원천별 8행을 각각 적재한다. 대상 지표와 제외 기준은 [비교 명세](../planning/comparison-scope.md)를 따른다.
 
 `quarterly_observation`의 키는 `(source, quarter, area_code, industry_code)`다. D7 행에서 `raw_json`은 파일의 비교 키·상권명·선택 지표를 기존 API 필드명으로 정규화한 JSON이며, 지표는 정수로 저장한다. `raw_file`·`raw_sha256`은 원본 ZIP 파일명·해시, `probe_id`는 입력 버전, `collected_at`은 다운로드 완료 시각이다. 원본 CSV 전체는 ZIP으로 보존한다. D2 API 표본과 D7 파일 적재는 별도 DB를 사용한다. [적재와 대조 방법](../operations/development.md#d7-분기-비교-입력-적재와-대조)
+
+## D12 상권별 가게 목록
+
+[공단 상가(상권)정보 API](https://www.data.go.kr/data/15012005/openapi.do)의 사각형 업소 조회 결과를 서울시 참고 경계 두 곳에 WGS84 좌표로 대조한다. 점이 다각형 내부 또는 경계선에 있으면 해당 가게를 포함한다. 좌표가 없거나 유효하지 않은 가게는 상권을 추정하지 않고 건수로 표시한다. 이 경계는 2025년 통계 집계 경계와의 일치 여부가 확인되지 않았다. [공개 경계 검증](../implementation/2026-11-19-d8-d9-dashboard.md)
+
+`(area_code, business_id)`가 저장 키다. 한 실행의 모든 페이지가 일치할 때만 마지막 성공 목록을 전환한다. 다시 들어온 가게는 같은 행을 갱신하며, 이번 원천에서 빠진 가게는 이전 행을 보존하되 최신 목록에서 제외한다. 이 차이를 폐업으로 판정하지 않는다. 원천의 기준년월과 수집 종료 시각을 별도로 기록한다. [조회 API](dashboard-api.md#상권별-가게-목록)

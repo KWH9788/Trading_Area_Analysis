@@ -92,6 +92,49 @@ class DashboardApiTests {
         assertEquals(404, get("/api/boundaries").statusCode());
     }
 
+    @Test
+    void storeDirectoryReadsLatestCompleteSnapshotAndReportsFailedAttempt() throws Exception {
+        UUID previous = UUID.randomUUID(), latest = UUID.randomUUID(), failed = UUID.randomUUID();
+        String endpoint = "/api/stores?area=3110002";
+        try {
+            assertEquals("missing", json(endpoint, 200).path("status").asText());
+            insertStoreRun(previous, "success", Instant.parse("2026-06-01T01:00:00Z"), null);
+            insertStoreRun(latest, "success", Instant.parse("2026-06-01T02:00:00Z"), null);
+            insertStoreRun(failed, "failed", Instant.parse("2026-06-01T03:00:00Z"), "interrupted");
+            jdbc.update("""
+                    INSERT INTO store_snapshot
+                    (area_code, run_id, collected_at, reference_month, boundary_sha256,
+                     source_count, unmapped_count, outside_count, store_count)
+                    VALUES ('3110002', ?, CURRENT_TIMESTAMP, '202605', ?, 3, 1, 1, 1)
+                    """, latest, "1".repeat(64));
+            jdbc.update("""
+                    INSERT INTO store_listing (area_code, business_id, run_id, name, longitude, latitude)
+                    VALUES ('3110002', 'fixture-old', ?, 'Old listing', 126.95, 37.57),
+                           ('3110002', 'fixture-current', ?, 'Current listing', 126.95, 37.57)
+                    """, previous, latest);
+            var result = json(endpoint, 200);
+            assertEquals("partial", result.path("status").asText());
+            assertEquals(1, result.path("snapshot").path("unmappedCount").asInt());
+            assertEquals("202605", result.path("snapshot").path("referenceMonth").asText());
+            assertEquals("failed", result.path("latestAttempt").path("status").asText());
+            assertEquals("interrupted", result.path("latestAttempt").path("failureReason").asText());
+            assertEquals(1, result.path("stores").size());
+            assertEquals("fixture-current", result.path("stores").get(0).path("businessId").asText());
+            assertEquals("invalid_filter", json("/api/stores?area=9999999", 400).path("status").asText());
+        } finally {
+            jdbc.update("DELETE FROM store_listing WHERE run_id IN (?,?)", previous, latest);
+            jdbc.update("DELETE FROM store_snapshot WHERE run_id=?", latest);
+            jdbc.update("DELETE FROM collection_run WHERE id IN (?,?,?)", previous, latest, failed);
+        }
+    }
+
+    private void insertStoreRun(UUID id, String status, Instant at, String failure) {
+        jdbc.update("""
+                INSERT INTO collection_run (id, source, started_at, status, failure_reason)
+                VALUES (?, 'semas_store:3110002', ?, ?, ?)
+                """, id, Timestamp.from(at), status, failure);
+    }
+
     private JsonNode json(String path, int status) throws Exception {
         var response = get(path);
         assertEquals(status, response.statusCode(), response.body());

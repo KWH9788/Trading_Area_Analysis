@@ -83,6 +83,11 @@ jobs:
         run: |
           docker exec -i '${{ job.services.postgres.id }}' psql -U trading_test -d trading_test -v ON_ERROR_STOP=1 < infra/schema.sql
           docker exec -i '${{ job.services.postgres.id }}' psql -U trading_test -d trading_test -v ON_ERROR_STOP=1 < infra/population_schema.sql
+          docker exec -i '${{ job.services.postgres.id }}' psql -U trading_test -d trading_test -v ON_ERROR_STOP=1 < infra/store_schema.sql
+      - name: Test store replay and interruption with PostgreSQL
+        env:
+          D12_TEST_DSN: postgresql://trading_test:local-test-only@127.0.0.1:5432/trading_test
+        run: python -m unittest discover -s tests/integration -p 'test_store_collection.py' -v
       - name: Test PostgreSQL collector coordination
         env:
           D3_TEST_DB: '1'

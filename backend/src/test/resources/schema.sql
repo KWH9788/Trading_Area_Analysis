@@ -12,6 +12,30 @@ CREATE TABLE IF NOT EXISTS collection_run (
     status VARCHAR(20) NOT NULL CHECK (status IN ('running', 'success', 'partial', 'failed')),
     CHECK (finished_at IS NULL OR finished_at >= started_at)
 );
+CREATE TABLE IF NOT EXISTS store_snapshot (
+    area_code VARCHAR(7) PRIMARY KEY,
+    run_id UUID NOT NULL REFERENCES collection_run(id),
+    collected_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    reference_month VARCHAR(6),
+    boundary_sha256 CHAR(64) NOT NULL,
+    source_count INTEGER NOT NULL,
+    unmapped_count INTEGER NOT NULL,
+    outside_count INTEGER NOT NULL,
+    store_count INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS store_listing (
+    area_code VARCHAR(7) NOT NULL REFERENCES store_snapshot(area_code),
+    business_id TEXT NOT NULL,
+    run_id UUID NOT NULL REFERENCES collection_run(id),
+    name TEXT NOT NULL,
+    branch_name TEXT,
+    industry_code TEXT,
+    industry_name TEXT,
+    road_address TEXT,
+    longitude DOUBLE PRECISION NOT NULL,
+    latitude DOUBLE PRECISION NOT NULL,
+    PRIMARY KEY (area_code, business_id)
+);
 CREATE TABLE IF NOT EXISTS quarterly_observation (
     source VARCHAR(10) NOT NULL,
     quarter CHAR(5) NOT NULL,
