@@ -327,3 +327,22 @@ python -m jupyterlab analysis/notebooks/coffee_causal_readiness.ipynb
 ```
 
 새 커널에서 모든 셀을 실행한다. 표본 확인 셀의 `start`를 `20231`로 바꾸거나 `scope`를 `candidates`로 바꿔 다시 실행한다. 생성 그림은 `workspace/coffee-causal-readiness/`에서 확인한다. [그림 해설과 집계 결과](../analysis/coffee-causal-readiness.md)
+
+## 커피·음료 상권 경계와 기간 대조
+
+[다년 분기 ZIP](#다년-커피음료-인과-검증-자료-점검)과 [2023-10-23 상권 경계 ZIP](#상권-경계-준비)을 준비한다. [경계 입력 명세](../../evals/coffee-boundary-v1.json)의 v3·v4 PDF 링크에서 파일을 받아 명세의 `file` 경로에 맞춰 `data/raw/` 아래에 둔다.
+
+분석 환경에서 저장소 루트 기준으로 실행한다. 앞서 상권 경계를 준비하면서 설치한 패키지는 재사용한다.
+
+```sh
+python -m pip install 'pypdf==6.10.2' 'pyshp==3.0.3' 'pyproj==3.7.2'
+python -m jupyterlab analysis/notebooks/coffee_boundary_audit.ipynb
+```
+
+새 커널에서 모든 셀을 실행한다. `version`을 `v3`로 바꾸거나 `start`를 `20231`로 바꾼 뒤 기간 선택 셀부터 다시 실행해 상권 수를 비교한다. 새 커널에서 자동 실행할 때는 다음 명령을 쓴다.
+
+```sh
+python -m nbconvert --to notebook --execute --output-dir workspace/coffee-boundary-audit analysis/notebooks/coffee_boundary_audit.ipynb
+```
+
+생성된 그림, 경계 목록 비교 CSV, 분기별 점검·후보 CSV는 `workspace/coffee-boundary-audit/`에 있다. [판정 기준과 그림 해설](../analysis/coffee-boundary-audit.md)

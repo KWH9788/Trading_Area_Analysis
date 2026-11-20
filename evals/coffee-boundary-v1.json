@@ -1,0 +1,34 @@
+{
+  "version": "coffee-boundary-v1",
+  "checked_on": "2026-11-20",
+  "history": "coffee-history-v1.json",
+  "spatial_unit_change_from": "20241",
+  "reference": {
+    "file": "seoul-trading-areas.zip",
+    "url": "https://data.seoul.go.kr/dataList/OA-15560/F/1/datasetView.do",
+    "updated": "2023-10-23",
+    "crs": "EPSG:5181",
+    "applied_quarters": null,
+    "sha256": "38bb8fab4e45a1171af4989cd7fa1275f68e5d644aa770f5431ce7ccc38384dd"
+  },
+  "lists": {
+    "v3": {
+      "file": "coffee-boundary-v1/seoul_v3.pdf",
+      "url": "https://golmok.seoul.go.kr/images/seoul_v3.pdf",
+      "document_date": "2023-09-06",
+      "downloaded_at": "2026-11-20T18:04:34+09:00",
+      "applied_quarters": null,
+      "alley_rows": 1071,
+      "sha256": "6d368743766e002448c4a15a2bec810074e64b5dd2961adbe9cf1345b9de2ae0"
+    },
+    "v4": {
+      "file": "coffee-boundary-v1/seoul_v4.pdf",
+      "url": "https://golmok.seoul.go.kr/images/seoul_v4.pdf",
+      "document_date": "2024-07-25",
+      "downloaded_at": "2026-11-20T18:04:35+09:00",
+      "applied_quarters": null,
+      "alley_rows": 1090,
+      "sha256": "0495a141c435cbd7446108b9c47ecc66f6c6d529c28791ffa131927e7ae64cd1"
+    }
+  }
+}
