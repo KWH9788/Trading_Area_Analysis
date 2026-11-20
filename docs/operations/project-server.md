@@ -17,7 +17,7 @@ cd ~/.local/share/trading-area-project/infra/server
 docker compose exec db sh -c 'PGPASSWORD="$READER_PASSWORD" psql -h 127.0.0.1 -U dashboard -d trading'
 ```
 
-`trading=>` 프롬프트에서 `SELECT * FROM seoul_2025.sales LIMIT 10;`으로 조회하고 `\q`로 종료한다. 다른 테이블은 [2025년 분석 자료](../analysis/2025-server-inputs.md)에서 확인한다.
+`trading=>` 프롬프트에서 `SELECT * FROM seoul_2025.sales LIMIT 10;`으로 조회하고 `\q`로 종료한다. 다른 테이블과 2025년 생활인구 원본 ZIP을 읽는 방법은 [2025년 분석 자료](../analysis/2025-server-inputs.md)에서 확인한다.
 
 ## 시작과 확인
 
