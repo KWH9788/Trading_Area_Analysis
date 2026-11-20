@@ -1,0 +1,67 @@
+{
+  "downloaded_on_kst": "2026-11-21",
+  "encoding": "cp949",
+  "observation_cutoffs": {
+    "2023": "2024-08-06",
+    "2024": "2026-02-02",
+    "2025": "2026-02-02"
+  },
+  "files": {
+    "districts.zip": {
+      "file": "early-closure-v1/districts.zip",
+      "catalog": "https://data.seoul.go.kr/dataList/OA-22161/F/1/datasetView.do",
+      "url": "https://datafile.seoul.go.kr/bigfile/iot/inf/nio_download.do?useCache=false&infId=OA-22161&infSeq=3&seq=1",
+      "catalog_modified": "2023-10-31",
+      "sha256": "abd34d82897f0c2191fe4095df55a4aacfe8fce815fa4dacf730cc34c6dd962c"
+    },
+    "food-2023.csv": {
+      "file": "early-closure-v1/food-2023.csv",
+      "catalog": "https://data.seoul.go.kr/dataList/OA-13663/F/1/datasetView.do",
+      "url": "https://datafile.seoul.go.kr/bigfile/iot/inf/nio_download.do?useCache=false&infId=OA-13663&infSeq=3&seq=9",
+      "catalog_modified": "2024-08-07",
+      "sha256": "4d7b942bd1b0696eeeebf1c2e8a3d117fbec65573e827bcab2c1303b186917b7"
+    },
+    "food-2024.csv": {
+      "file": "early-closure-v1/food-2024.csv",
+      "catalog": "https://data.seoul.go.kr/dataList/OA-13663/F/1/datasetView.do",
+      "url": "https://datafile.seoul.go.kr/bigfile/iot/inf/nio_download.do?useCache=false&infId=OA-13663&infSeq=3&seq=10",
+      "catalog_modified": "2026-02-03",
+      "sha256": "c66149941d08252339e06e8b07efba13d3ba393862d6b9e1eaa15486b7f8ffce"
+    },
+    "food-2025.csv": {
+      "file": "early-closure-v1/food-2025.csv",
+      "catalog": "https://data.seoul.go.kr/dataList/OA-13663/F/1/datasetView.do",
+      "url": "https://datafile.seoul.go.kr/bigfile/iot/inf/nio_download.do?useCache=false&infId=OA-13663&infSeq=3&seq=11",
+      "catalog_modified": "2026-02-03",
+      "sha256": "35ff86a65c020f3dd2e8c56741ee52d15923cd55ebe9fcb4524164e35a1086c4"
+    },
+    "sales-2022.zip": {
+      "file": "early-closure-v1/sales-2022.zip",
+      "catalog": "https://data.seoul.go.kr/dataList/OA-22175/F/1/datasetView.do",
+      "url": "https://datafile.seoul.go.kr/bigfile/iot/inf/nio_download.do?useCache=false&infId=OA-22175&infSeq=3&seq=4",
+      "catalog_modified": "2023-10-31",
+      "sha256": "93b8ace5467df3747f6ea68fdce1ddfb2868c6fa7e32390238dabe5b2a7f5e0d"
+    },
+    "sales-2023.zip": {
+      "file": "early-closure-v1/sales-2023.zip",
+      "catalog": "https://data.seoul.go.kr/dataList/OA-22175/F/1/datasetView.do",
+      "url": "https://datafile.seoul.go.kr/bigfile/iot/inf/nio_download.do?useCache=false&infId=OA-22175&infSeq=3&seq=5",
+      "catalog_modified": "2025-01-13",
+      "sha256": "788c62cfc2502110e6b9fb9593734fcab21e49a54b42431e2d7be3ad92cbfaaf"
+    },
+    "stores-2022.zip": {
+      "file": "early-closure-v1/stores-2022.zip",
+      "catalog": "https://data.seoul.go.kr/dataList/OA-22172/F/1/datasetView.do",
+      "url": "https://datafile.seoul.go.kr/bigfile/iot/inf/nio_download.do?useCache=false&infId=OA-22172&infSeq=3&seq=4",
+      "catalog_modified": "2023-10-31",
+      "sha256": "3f61f84e3e6da2fa88033deaf0a94a2ff846e09dad86c10c6f9fa8abc65f3758"
+    },
+    "stores-2023.zip": {
+      "file": "early-closure-v1/stores-2023.zip",
+      "catalog": "https://data.seoul.go.kr/dataList/OA-22172/F/1/datasetView.do",
+      "url": "https://datafile.seoul.go.kr/bigfile/iot/inf/nio_download.do?useCache=false&infId=OA-22172&infSeq=3&seq=5",
+      "catalog_modified": "2025-01-13",
+      "sha256": "54b6b623d0513016d5f956f42ec9d46abb1612d606b43f35fe670657d00d6670"
+    }
+  }
+}
