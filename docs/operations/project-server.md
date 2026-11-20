@@ -126,3 +126,13 @@ docker compose run --rm collector sh -c '
 umask 077
 docker compose exec -T db pg_dump -Fc -U postgres trading > "../../backups/trading-$(date -u +%Y%m%dT%H%M%SZ).dump"
 ```
+
+## 보고서용 그림 생성
+
+위의 커피·음료 탐색에서 생성한 분석표와 집계 CSV를 같은 실행 버전으로 준비한다. 저장소 루트에서 프로젝트 분석용 Python과 한글 글꼴(AppleGothic, Malgun Gothic, Noto Sans CJK KR 또는 NanumGothic)을 사용한다.
+
+```sh
+python analysis/src/coffee_report_figures.py
+```
+
+`workspace/coffee-sales-factors/`에 보고서용 200 dpi PNG 두 장을 저장한다. `coverage.png`는 분석표의 분기별 매출 관측·누락 수, `correlations.png`는 집계의 두 결과 분기·두 요인·세 집단에 해당하는 12개 상관계수를 표시한다. 원본과 생성물은 로컬에 보관한다. [그림 해설](../analysis/2025-coffee-sales-factors.md#보고서용-분석-과정과-그림-해설)
