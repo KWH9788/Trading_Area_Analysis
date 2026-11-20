@@ -445,4 +445,4 @@ python -m jupyterlab analysis/notebooks/coffee_survival_readiness.ipynb
 python -m nbconvert --to notebook --execute --output-dir workspace/coffee-survival-readiness analysis/notebooks/coffee_survival_readiness.ipynb
 ```
 
-새 커널에서 전체 실행한 뒤 `first_quarter = "20241"`, `decision = "2025-02-01"`, `followup_end = "2025-12-31"`로 바꾸고 재실행한다. 기본 조건의 전 기간 공동 관측 599곳과 달력상 도달 107일이 변경 조건에서 각각 651곳과 293일로 바뀌는지 확인한다. 분기별 관측·제외 사유 CSV, 원본 버전 대조표, 인허가 날짜 표와 그림 두 개는 `workspace/coffee-survival-readiness/` 아래 조건별 폴더에 저장된다. [수치와 그림 해설](../analysis/coffee-survival-readiness.md)
+새 커널에서 전체 실행한 뒤 `first_quarter = "20241"`, `decision = "2025-02-01"`, `followup_end = "2025-12-31"`로 바꾸고 재실행한다. 기본 조건의 골목상권 전 기간 공동 관측 599곳과 달력상 도달 107일이 변경 조건에서 각각 651곳과 293일로 바뀌는지 확인한다. 마지막 절에서 발달상권·전통시장·관광특구의 공동 관측 범위도 대조한다. 분기별 관측·제외 사유 CSV, 원본 버전 대조표, 인허가 날짜 표, 상권 유형별 관측 범위와 그림 세 개는 `workspace/coffee-survival-readiness/` 아래 조건별 폴더에 저장된다. [수치와 그림 해설](../analysis/coffee-survival-readiness.md)

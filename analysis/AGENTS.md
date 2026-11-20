@@ -59,4 +59,4 @@ Python 기준 버전은 `.python-version`, 직접 의존성은 `requirements.txt
 
 [상권콕 2단계 실습](notebooks/coffee_sales_closure_validation.ipynb)은 같은 분기의 추정매출·공표 폐업률 산점도와 지역·분모 변화에 따른 표본을 재현한다. 공개 인허가 표본과 후속 기간은 추적 가능 범위 확인에 쓴다. [검증 결과와 지표 판정](../docs/analysis/coffee-sales-closure-validation.md) · [입력 준비와 재현](../docs/operations/development.md#상권콕-2단계-매출과-폐업률-검증)
 
-[12개월 영업 지속 자료 점검 실습](notebooks/coffee_survival_readiness.ipynb)은 2022~2025년 매출·점포 원본과 두 참고 목록의 관측 범위를 대조하고, 판단일과 개업 기간에 따른 12개월 추적 범위를 계산한다. [입력 준비와 재현](../docs/operations/development.md#상권콕-12개월-영업-지속-자료-점검) · [자료 점검 결과](../docs/analysis/coffee-survival-readiness.md)
+[12개월 영업 지속 자료 점검 실습](notebooks/coffee_survival_readiness.ipynb)은 2022~2025년 매출·점포 관측 범위를 상권 유형별로 대조하고, 판단일과 개업 기간에 따른 12개월 추적 범위를 계산한다. [입력 준비와 재현](../docs/operations/development.md#상권콕-12개월-영업-지속-자료-점검) · [자료 점검 결과](../docs/analysis/coffee-survival-readiness.md)

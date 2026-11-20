@@ -6,13 +6,14 @@ import json
 import pandas as pd
 
 
-def read_history(root, *, extra_archives=()):
+def read_history(root, *, extra_archives=(), all_area_types=False):
     manifest = json.loads((root / 'evals/coffee-history-v1.json').read_text(encoding='utf-8'))
     raw = root / 'data/raw/seoul-quarter-files'
 
     korean_keys = ['기준_년분기_코드', '상권_구분_코드', '상권_코드', '서비스_업종_코드', '상권_코드_명']
     english_keys = ['stdr_yyqu_cd', 'trdar_se_cd', 'trdar_cd', 'svc_induty_cd', 'trdar_cd_nm']
     keys = ['quarter', 'area_type', 'area', 'industry', 'name']
+    join_keys = ['quarter', 'area_type', 'area'] if all_area_types else ['quarter', 'area']
     frames = {'sales': [], 'stores': []}
     file_counts = []
     for archive in [*extra_archives, *manifest['archives']]:
@@ -32,8 +33,11 @@ def read_history(root, *, extra_archives=()):
         quarters = [f'{year}{quarter}' for quarter in range(1, 5)]
         if set(data.quarter) != set(quarters):
             raise ValueError(f'분기 범위 불일치 · {path.name}')
-        filtered = data.loc[data.area_type.eq(manifest['area_type']) & data.industry.eq(manifest['industry'])].copy()
-        if filtered[['area', 'name']].isna().any().any() or filtered.duplicated(['quarter', 'area']).any():
+        selected = data.industry.eq(manifest['industry'])
+        if not all_area_types:
+            selected &= data.area_type.eq(manifest['area_type'])
+        filtered = data.loc[selected].copy()
+        if filtered[[*join_keys, 'name']].isna().any().any() or filtered.duplicated(join_keys).any():
             raise ValueError(f'상권 식별값 결측 또는 중복 · {path.name}')
         measures = list(columns.values())[len(keys):]
         for column in measures:
@@ -46,11 +50,11 @@ def read_history(root, *, extra_archives=()):
             if not valid.stores.eq(valid.ordinary + valid.franchise).all():
                 raise ValueError(f'점포 합계 불일치 · {path.name}')
         file_counts.append((year, source, len(data), len(filtered)))
-        frames[source].append(filtered.drop(columns=['area_type', 'industry']))
+        frames[source].append(filtered[[*join_keys, 'name', *measures]])
 
     sales = pd.concat(frames['sales'], ignore_index=True).rename(columns={'name': 'sales_name'})
     stores = pd.concat(frames['stores'], ignore_index=True).rename(columns={'name': 'store_name'})
-    panel = sales.merge(stores, on=['quarter', 'area'], how='outer', validate='one_to_one')
+    panel = sales.merge(stores, on=join_keys, how='outer', validate='one_to_one')
     for column in ['sales_name', 'store_name']:
         panel[column] = panel[column].str.replace(r'\s+', '', regex=True)
     panel['name_match'] = panel.sales_name.notna() & panel.sales_name.eq(panel.store_name)
