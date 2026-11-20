@@ -373,3 +373,19 @@ python -m nbconvert --to notebook --execute --output-dir workspace/coffee-factor
 ```
 
 생성된 예시 그림, 관측 범위 차트, 후보 행 CSV는 `workspace/coffee-factor-design/`에서 확인한다. [분석 설계와 숫자 해설](../analysis/coffee-factor-design.md)
+
+## 커피·음료 매출 지표 후보 탐색
+
+[다년 분기 ZIP](#다년-커피음료-인과-검증-자료-점검)을 준비한다. 후보 탐색 노트북의 생활인구 입력은 [팀 서버 집계](project-server.md#후보-탐색용-행정동-생활인구-집계)에서 만든다. 후보 선별 노트북에는 분기 ZIP만 필요하다. 한글 차트 글꼴을 설치하고 저장소 루트에서 분석용 환경을 활성화한다.
+
+```sh
+python -m jupyterlab analysis/notebooks/coffee_indicator_screening.ipynb analysis/notebooks/coffee_indicator_selection.ipynb
+```
+
+새 커널에서 모든 셀을 실행한다. 탐색에서는 `result_years`를 `(2025,)`로 바꾸고, 선별에서는 `sales_quantile`을 `0.75`로 바꿔 표본과 관련성을 대조한다. 일괄 실행은 아래 명령을 사용한다.
+
+```sh
+python -m nbconvert --to notebook --execute --output-dir workspace/coffee-indicator-screening analysis/notebooks/coffee_indicator_screening.ipynb analysis/notebooks/coffee_indicator_selection.ipynb
+```
+
+실행된 노트북과 관측 범위·분포·관련성 그림은 `workspace/coffee-indicator-screening/`에 저장된다. [후보별 판정과 재검토 조건](../analysis/coffee-indicator-screening.md)

@@ -22,7 +22,8 @@ def read_history(root):
             if file_digest(stream, 'sha256').hexdigest() != archive['sha256']:
                 raise ValueError(f'입력 해시 불일치 · {path.name}')
         if source == 'sales':
-            columns = dict(zip(korean_keys + ['당월_매출_금액'], keys + ['sales_won'], strict=True))
+            columns = dict(zip(korean_keys + ['당월_매출_금액', '당월_매출_건수'],
+                               keys + ['sales_won', 'transactions'], strict=True))
         else:
             fields = (english_keys + ['stor_co', 'similr_induty_stor_co', 'frc_stor_co'] if year == 2025
                       else korean_keys + ['점포_수', '유사_업종_점포_수', '프랜차이즈_점포_수'])

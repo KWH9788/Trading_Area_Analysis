@@ -42,6 +42,17 @@ ssh -o BatchMode=yes -o ConnectTimeout=7 -o StrictHostKeyChecking=yes data@100.1
 
 각 명령의 종료 코드 0을 확인한다. 고정된 2025년 자료에서 첫 CSV는 상권·분기별 4,120행, 두 번째 CSV는 결과 분기·지표·매출 집단별 12행이다. 첫 CSV에서 빈 값은 해당 원천 또는 변화량을 계산할 이력이 없거나 제외 조건에 해당함을 뜻한다. `prior_store_change`와 `prior_franchise_share_change_pp`는 결과 분기에 앞선 두 분기 간 차이다. [분모·제외 기준과 탐색 결과](../analysis/2025-coffee-sales-factors.md)
 
+### 후보 탐색용 행정동 생활인구 집계
+
+같은 팀 서버 조회 권한으로 저장소 루트에서 실행한다. 팀 서버 읽기 전용 계정으로 2025년 내국인 생활인구를 집계한다.
+
+```sh
+mkdir -p workspace/coffee-indicator-screening
+ssh -o BatchMode=yes -o ConnectTimeout=7 -o StrictHostKeyChecking=yes data@100.120.80.79 'cd ~/.local/share/trading-area-project/infra/server && docker compose exec -T db sh -c '\''PGPASSWORD="$READER_PASSWORD" psql -X -q --csv -h 127.0.0.1 -U dashboard -d trading -v ON_ERROR_STOP=1 -f -'\''' < analysis/src/coffee_indicator_population.sql > workspace/coffee-indicator-screening/population.csv
+```
+
+종료 코드 0을 확인한다. 2025년 고정 자료에서 네 분기·두 시간대·424개 행정동별 3,392행과 CSV 헤더가 출력된다. 원본 목록 식별자, 달력 일수와 유효 일수가 각 행에 있다. 집계 결과는 [커피·음료 지표 탐색 노트북](development.md#커피음료-매출-지표-후보-탐색)에서 읽는다. [정의와 결과](../analysis/coffee-indicator-screening.md#행정동-내국인-생활인구-분포)
+
 ## 2025년 생활인구 원본 적재
 
 서버의 `seoul_2025.living_file` 목록과 월별 ZIP 36개가 준비된 상태에서 초기 적재할 때 사용한다. 서버에는 Python 3.11 이상과 DB 컨테이너를 실행할 권한이 필요하다. 로컬 저장소 루트에서 실행한다.
