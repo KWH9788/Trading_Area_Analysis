@@ -52,3 +52,5 @@ Python 기준 버전은 `.python-version`, 직접 의존성은 `requirements.txt
 [지표 후보 탐색](notebooks/coffee_indicator_screening.ipynb)과 [선별 실습](notebooks/coffee_indicator_selection.ipynb)은 2024~2025년 분기 원본으로 공통 표본을 구성하고, 2025년 생활인구는 행정동 단위에서 분포를 확인한다. [재현 방법](../docs/operations/development.md#커피음료-매출-지표-후보-탐색)과 [후보별 판정·한계](../docs/analysis/coffee-indicator-screening.md)를 따른다.
 
 [방문 수요와 접근성 자료 점검](notebooks/coffee_demand_access.ipynb)은 길단위인구·집객시설 CSV의 키와 관측 범위를 매출 자료 및 상권 목록 v4와 대조한다. 매출 금액 비교에 필요한 분기 적용 경계와 자료 공개 이력은 [자료 점검 보고서](../docs/analysis/coffee-demand-access.md)에 기록한다. [입력 준비와 재현](../docs/operations/development.md#커피음료-방문-수요와-접근성-자료-점검)
+
+[타 업종 거래 지표 탐색](notebooks/coffee_sector_demand_screening.ipynb)과 [후보군 선별](notebooks/coffee_candidate_selection.ipynb)은 같은 추정매출 원본에서 네 가지 거래 지표의 관측과 관련성을 비교한다. [후보별 판정과 다음 조건](../docs/analysis/coffee-candidate-selection.md) · [입력 준비와 재현](../docs/operations/development.md#커피음료-매출-후보군-선별)

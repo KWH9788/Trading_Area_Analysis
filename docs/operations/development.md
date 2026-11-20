@@ -402,3 +402,14 @@ python -m nbconvert --to notebook --execute --output-dir workspace/coffee-demand
 ```
 
 새 커널에서 모든 셀을 실행한다. `years`를 `('2025',)`로 바꾸고 `focus`를 `'bus'` 또는 `'subway'`로 바꿔 표와 그림을 대조한다. 실행 노트북·표·그림은 `workspace/coffee-demand-access/`에 저장된다. [상권 키 대조와 지표 판정](../analysis/coffee-demand-access.md)
+
+## 커피·음료 매출 후보군 선별
+
+[다년 분기 자료 입력](#다년-커피음료-인과-검증-자료-점검) 중 2024·2025년 추정매출 ZIP이 필요하다. 원본 해시는 기존 입력 명세로 확인한다. 한글 차트 글꼴을 설치하고 저장소 루트에서 분석 환경을 활성화한다.
+
+```sh
+python -m jupyterlab analysis/notebooks/coffee_sector_demand_screening.ipynb analysis/notebooks/coffee_candidate_selection.ipynb
+python -m nbconvert --to notebook --execute --output-dir workspace/coffee-candidate-selection analysis/notebooks/coffee_sector_demand_screening.ipynb analysis/notebooks/coffee_candidate_selection.ipynb
+```
+
+탐색 노트북에서 `years`를 `(2025,)`로 바꾸고, 선별 노트북에서 `focus_sample`을 `'한식 포함'` 또는 `'네 분기 공통'`으로 바꿔 결과를 대조한다. 실행 노트북·표·그림은 `workspace/coffee-candidate-selection/`에 남는다. [선별 결과와 비교 조건](../analysis/coffee-candidate-selection.md)
