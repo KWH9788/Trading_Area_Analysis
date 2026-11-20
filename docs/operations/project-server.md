@@ -136,3 +136,13 @@ python analysis/src/coffee_report_figures.py
 ```
 
 `workspace/coffee-sales-factors/`에 보고서용 200 dpi PNG 두 장을 저장한다. `coverage.png`는 분석표의 분기별 매출 관측·누락 수, `correlations.png`는 집계의 두 결과 분기·두 요인·세 집단에 해당하는 12개 상관계수를 표시한다. 원본과 생성물은 로컬에 보관한다. [그림 해설](../analysis/2025-coffee-sales-factors.md#보고서용-분석-과정과-그림-해설)
+
+### 실습 노트북 실행
+
+두 CSV를 준비하고 분석용 가상환경을 활성화한 뒤 저장소 루트에서 실행한다.
+
+```sh
+python -m jupyterlab analysis/notebooks/coffee_sales_factors.ipynb
+```
+
+[실습 노트북](../../analysis/notebooks/coffee_sales_factors.ipynb)의 모든 셀을 위에서부터 실행한다. 후보 상권·결과 분기·요인·매출 집단을 바꿔 계산표와 산점도를 확인할 수 있다. 마지막 검산 셀은 서버 집계 12행과 결과를 대조한다.
