@@ -430,3 +430,14 @@ python -m nbconvert --to notebook --execute --output-dir workspace/steady-demand
 ```
 
 새 커널에서 기본 조건을 실행하고 `quarters = ("20242",)`로 바꿔 재실행한다. 공통 후보가 404개 동에서 394개 동으로 바뀌는지 확인한다. 평가 ZIP은 해시, 내부 날짜와 헤더만 점검한다. 관측 범위·제외 사유·파일 날짜 표와 그림은 `workspace/steady-demand-readiness/` 아래 조건별 폴더에 저장한다. [점검 결과와 예행 조건](../analysis/steady-demand-readiness.md)
+
+## 꾸준한 수요 지표 예행 검증
+
+[첫 검증 자료 준비](#꾸준한-수요-첫-검증-자료-준비)의 분기·경계 ZIP과 분석 환경을 사용한다. 이 노트북에는 실시간 인구 표본이 필요하지 않다.
+
+```sh
+python -m jupyterlab analysis/notebooks/steady_demand_pilot.ipynb
+python -m nbconvert --to notebook --execute --output-dir workspace/steady-demand-pilot analysis/notebooks/steady_demand_pilot.ipynb
+```
+
+새 커널에서 기본 조건을 실행한 뒤 `keep_count = 100`, `focus_rule = "closure_pct"`로 바꿔 전체 실행한다. 기본 조건에서 거래 기준선 50곳과 높은 개업률을 더한 48곳이 기준을 충족하는지 확인한다. 변경 조건에서는 기준선 100곳과 낮은 폐업률을 더한 91곳을 대조한다. 선정 순위, 평가 중앙값과 전체 판정·비교표, 그림 세 개는 `workspace/steady-demand-pilot/` 아래 조건별 폴더에 저장한다. [결과 및 그림 해설](../analysis/steady-demand-pilot.md)
