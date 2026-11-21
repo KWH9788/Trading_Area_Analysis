@@ -1,0 +1,17 @@
+services:
+  dashboard:
+    environment:
+      TRADING_DONG_BOUNDARIES_FILE: /app/demo/dong-boundaries.geojson
+    volumes:
+      - type: bind
+        source: ../../releases/dong-demo/current/service.jar
+        target: /app/backend/service.jar
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../releases/dong-demo/current/dong-boundaries.geojson
+        target: /app/demo/dong-boundaries.geojson
+        read_only: true
+        bind:
+          create_host_path: false
