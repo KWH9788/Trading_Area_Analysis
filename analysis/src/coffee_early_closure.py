@@ -100,6 +100,10 @@ def prior_indicators(root, spec, year, districts):
     quarter = (f"{year - 1}2",)
     sales = read_statistics(load_file(root, spec, f"sales-{year-1}.zip"), spec["encoding"], quarter, "CS100010", SALES)
     stores = read_statistics(load_file(root, spec, f"stores-{year-1}.zip"), spec["encoding"], quarter, "CS100010", STORES)
+    return combine_prior_statistics(sales, stores, districts)
+
+
+def combine_prior_statistics(sales, stores, districts):
     metrics = sales.join(stores, how="outer").reset_index()
     metrics["name"] = metrics.sales_name.combine_first(metrics.store_name)
     valid = audit_indicators(metrics)
