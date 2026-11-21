@@ -481,6 +481,29 @@ python -m nbconvert --to notebook --execute --output-dir workspace/coffee-early-
 
 분석 환경에서 `COFFEE_CLOSURE_INPUT`을 `files`로 설정한 뒤 같은 노트북을 실행한다. macOS·Linux는 실행 명령 앞에 `COFFEE_CLOSURE_INPUT=files`를 붙이고, PowerShell은 `$env:COFFEE_CLOSURE_INPUT = 'files'`로 설정한다. DB 실행으로 돌아갈 때는 변수를 해제하거나 `db`로 설정한다. 같은 관찰 기간의 출력 경로는 두 입력 방식이 사용하므로 결과를 대조할 때는 먼저 실행한 결과를 따로 보관한다.
 
+## 행정동 두 흐름 탐색
+
+저장소 루트에서 분석용 Python 환경을 활성화한다. 환경을 새로 만들 때 기존 venv 준비 절차나 아래 uv 예시를 사용한다. `nbconvert`와 `ipykernel`은 일괄 실행에, `pytest`는 합성 표본 검사에 사용한다.
+
+```powershell
+uv venv --python 3.13.5 .venv
+uv pip install --python .venv -r requirements.txt nbconvert ipykernel pytest
+. .\.venv\Scripts\Activate.ps1
+```
+
+Tailscale에 연결해 [팀 서버 SSH](project-server.md#팀-서버-db-조회)를 확인한다. 아래 추출은 서버의 읽기 계정으로 SQL 파일을 stdin에 전달한다. 기존 CSV로 같은 버전을 재현할 때는 추출을 건너뛴다. 노트북에서 표마다 기간·조회 행 수·CSV 해시를 확인한다. 한글 그림은 맑은 고딕, AppleGothic, Noto Sans CJK KR 또는 나눔고딕을 사용한다.
+
+```powershell
+python analysis/src/dong_flow.py export
+python -m pytest analysis/tests/test_dong_flow.py
+python -m nbconvert --execute --to notebook --output default.ipynb --output-dir workspace/dong-flow-exploration analysis/notebooks/dong_flow_exploration.ipynb
+$env:DONG_FLOW_SCENARIO = 'masked'
+python -m nbconvert --execute --to notebook --output masked.ipynb --output-dir workspace/dong-flow-exploration analysis/notebooks/dong_flow_exploration.ipynb
+Remove-Item Env:DONG_FLOW_SCENARIO
+```
+
+[노트북](../../analysis/notebooks/dong_flow_exploration.ipynb) 파라미터 셀에서 업종·동·성별·복수 연령층·복수 요일·시간을 변경할 수 있다. 기본 실행은 청운효자동 여성 20·30대의 토·일 14~17시를 계산하며, `masked`는 같은 업종·요일·시간에서 창신2동 여성 0~9세를 계산한다. 기본 그림은 `workspace/dong-flow-exploration/figures/`, 변경 조건 그림은 그 안의 `masked/`에 저장된다. 실행본과 입력 CSV도 같은 Git 제외 작업 폴더에 보관한다. [후보별 근거와 수치](../analysis/dong-flow-exploration.md)
+
 ## 행정동 비교 검증 화면
 
 프로젝트 분석 환경에 [경계 점검용 패키지](#상권-경계-준비)를 설치한다. [입력 명세](../../evals/seoul-demand-validation-v1.json)의 `areas` ZIP을 명세 경로에 둔 후 저장소 루트에서 실행한다.
