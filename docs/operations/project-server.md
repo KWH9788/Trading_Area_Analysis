@@ -51,6 +51,20 @@ load_sql=$(mktemp)
 
 코드 대조 범위와 미일치 목록은 [경계 적재 검증 기록](../implementation/2026-11-21-dong-boundaries.md)에 있다.
 
+## 월별 행정동 코드 조회와 적재
+
+`dong_raw.dong_codes`에는 서울시 생활인구 안내 페이지의 ‘전국 행정동 코드정보’ ZIP에서 서울 행만 적재한다. `base_month`와 `dong_code`가 기본키다. 250m 기반 행정동 생활인구의 관측월과 코드를 사용해 당시 자치구·행정동 이름을 조회한다.
+
+```sql
+SELECT c.district_name, c.dong_name, p."생활인구합계"
+FROM dong_raw.population_250m p
+JOIN dong_raw.dong_codes c
+  ON c.base_month = left(p."일자", 6) AND c.dong_code = btrim(p."행정동코드")
+WHERE p."일자" = '20261031' AND p."시간" = '14' AND c.dong_code = '11230515';
+```
+
+재적재할 때는 [서울시 생활인구 안내](https://data.seoul.go.kr/dataVisual/seoul/seoulLivingPopulation.do)에서 내려받아 해시를 고정한 ZIP을 `data/raw/dong-code-reference/SEOUL_ADMI_202301_202610.zip`에 둔다. 저장소 루트에서 `python3 scripts/load_dong_codes.py`로 트랜잭션을 생성한 뒤 위 경계 적재와 같은 관리자 `psql` 절차로 적용한다. 지원하는 관측월과 도형 확인 상태는 [코드표 검증 기록](../implementation/2026-11-21-dong-codes.md)에 있다.
+
 ## 조기 폐업 분석 자료 조회
 
 [팀 서버 DB 조회](#팀-서버-db-조회)와 같은 Tailscale SSH 경로에서 `dashboard` 읽기 계정으로 `trading`의 `early_closure_v1`을 사용한다. 아래 문장으로 원본 파일 8개의 출처·버전·적재 행 수를 확인한다.
