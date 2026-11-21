@@ -10,18 +10,15 @@
 
 .map-header {
   position: absolute; z-index: 4; inset: 16px 18px auto; display: flex;
-  align-items: center; justify-content: space-between; gap: 12px; pointer-events: none;
+  align-items: center; pointer-events: none;
 }
-.map-brand, .map-home, .map-panel, .map-tools, .map-key {
+.map-brand, .map-panel, .map-tools, .map-key {
   background: #fffffff5; border: 1px solid #cbdad6; border-radius: 13px;
   box-shadow: 0 7px 24px #213e3820;
 }
-.map-brand, .map-home { pointer-events: auto; }
-.map-brand { display: flex; align-items: center; gap: 11px; padding: 9px 13px; }
+.map-brand { display: flex; align-items: center; gap: 11px; padding: 9px 13px; pointer-events: auto; }
 .map-brand span { color: #075d51; font-size: .85rem; font-weight: 800; white-space: nowrap; }
 .map-brand h1 { padding-left: 11px; border-left: 1px solid #d6e3df; font-size: 1.06rem; letter-spacing: -.035em; }
-.map-home { padding: 9px 12px; font-size: .8rem; font-weight: 720; text-decoration: none; white-space: nowrap; }
-.map-home:hover { text-decoration: underline; }
 
 .map-panel { position: absolute; top: 76px; z-index: 2; width: min(316px, calc(100vw - 16px)); }
 .map-panel.is-front { z-index: 5; }
@@ -123,7 +120,6 @@
   .map-header { inset: 8px 8px auto; }
   .map-brand { gap: 5px; padding: 8px; }
   .map-brand h1 { padding-left: 5px; font-size: .9rem; }
-  .map-home { padding: 8px; }
   .map-panel { top: 60px; }
   .filter-panel, .map-key { left: 8px; }
   .detail-panel, .map-tools { right: 8px; }
