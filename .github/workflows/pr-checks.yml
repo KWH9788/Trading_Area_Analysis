@@ -98,6 +98,7 @@ jobs:
       - name: Test backend with PostgreSQL
         working-directory: backend
         env:
+          DONG_TEST_DB: '1'
           SPRING_DATASOURCE_URL: jdbc:postgresql://127.0.0.1:5432/trading_test
           SPRING_DATASOURCE_USERNAME: trading_test
           SPRING_DATASOURCE_PASSWORD: local-test-only

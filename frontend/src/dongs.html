@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>상권콕 · 행정동 비교</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <link rel="stylesheet" href="/dongs.css">
+  <script type="module" src="/dongs.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 이동</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/dongs.html">상권콕</a>
+      <nav aria-label="페이지 메뉴"><a href="/">두 상권 비교 · 정각 인구 현황</a></nav>
+    </div>
+  </header>
+  <main class="shell" id="main">
+    <section class="intro">
+      <div>
+        <h1>서울 행정동 비교</h1>
+        <p>영업 요일과 시간에 관심 고객층이 어느 동에서 많이 관측되는지 살펴보세요.</p>
+      </div>
+    </section>
+    <p class="notice">검증용 화면입니다. 지도는 2023년 서울시 참고 경계를 사용합니다. 기준 시점이 다른 행정동은 실제 집계 구역과 도형이 다를 수 있습니다.</p>
+    <form id="dong-filters" class="card dong-filters" aria-label="비교 조건">
+      <div class="select-row">
+        <label>업종<select id="industry" disabled><option>불러오는 중</option></select></label>
+        <label>성별<select name="sex"><option value="all">전체</option><option value="female">여성</option><option value="male">남성</option></select></label>
+        <label>시작 시각<select id="start" name="start"></select></label>
+        <label>종료 시각<select id="end" name="end"></select></label>
+      </div>
+      <fieldset><legend>연령층</legend><div id="ages" class="choices"></div></fieldset>
+      <fieldset><legend>요일</legend><div id="weekdays" class="choices"></div></fieldset>
+      <div class="filter-action">
+        <button id="apply" class="primary" type="submit" disabled>인구 조건 적용</button>
+        <p id="filter-error" role="alert"></p>
+      </div>
+    </form>
+    <div class="workspace dong-layout">
+      <section class="card" aria-labelledby="map-title">
+        <div class="card-header">
+          <h2 id="map-title">평균 타겟 인구</h2>
+          <p id="period" role="status">공통 8주 자료를 불러오는 중입니다.</p>
+          <p id="applied"></p>
+        </div>
+        <div id="dong-frame" class="map-frame">
+          <canvas id="dong-map" role="img" aria-label="행정동별 평균 타겟 인구 지도" hidden></canvas>
+          <p id="map-message" class="map-status" role="status">행정동 참고 경계를 불러오는 중입니다.</p>
+        </div>
+        <ul id="dong-legend" class="legend" aria-label="지도 범례"></ul>
+        <p id="coverage" class="meta"></p>
+        <p class="meta">내국인 생활인구 추정치 · 한국 시간 · 출처 <a href="https://data.seoul.go.kr/dataList/OA-23016/S/1/datasetView.do">서울특별시·KT, 서울시 통신데이터</a> · <a href="https://data.seoul.go.kr/dataList/OA-22160/S/1/datasetView.do">서울시 행정동 참고 경계</a></p>
+      </section>
+      <section class="card" aria-labelledby="detail-heading">
+        <h2 id="detail-heading">행정동 상세</h2>
+        <label class="dong-select">행정동 선택<select id="dong" disabled><option>불러오는 중</option></select></label>
+        <div id="dong-detail">지도에 커서를 올리거나 목록에서 행정동을 선택하세요.</div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

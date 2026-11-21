@@ -6,6 +6,8 @@
 
 **지정 팀 서버에서 두 상권의 2025년 커피·음료 업종을 비교할 수 있습니다.** 서버 DB의 2025년 매출·점포와 행정동별 생활인구를 분석해 다음 화면의 지표와 표시 방식을 정리했습니다. [현재 상태와 남은 작업](docs/planning/roadmap.md) · [분석 결과와 화면 지표](docs/analysis/2025-server-results.md) · [서버 운영](docs/operations/project-server.md)
 
+행정동 비교 검증 화면은 공통 8주의 요일·영업시간·고객층별 내국인 생활인구를 서울시 참고 경계에 표시합니다. [검증 화면 실행](docs/operations/development.md#행정동-비교-검증-화면) · [공식 경계와 팀 인계 상태](docs/planning/system-roadmap.md#현재-구현-상태)
+
 ## 프로젝트 구조
 
 ```text
