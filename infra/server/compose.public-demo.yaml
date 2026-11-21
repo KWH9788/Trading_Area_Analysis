@@ -1,0 +1,15 @@
+name: trading-area-public-demo
+services:
+  public-demo:
+    build: ./public-demo
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    environment:
+      DEMO_ENDS_AT: "2026-11-27T00:00:00+09:00"
+    networks: [web]
+
+networks:
+  web:
+    external: true
+    name: trading-area-project_web

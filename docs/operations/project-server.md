@@ -330,3 +330,18 @@ test -f "$release_dir/$release_id/service.jar" && test -f "$release_dir/$release
 docker compose -f compose.yaml -f compose.hourly.yaml \
   up -d --no-deps --force-recreate --wait --wait-timeout 30 dashboard
 ```
+
+### 외부 시연 링크
+
+졸업작품 외부 시연 링크는 2026년 11월 26일 한국 시간 기준 하루가 끝날 때까지 누구나 사용할 수 있다. `compose.public-demo.yaml`에 설정한 `2026-11-27T00:00:00+09:00`에 연결이 종료된다. 연결이 종료되기 직전에도 마감 시간에 도달한 신규 조회는 `410`을 반환한다. 만료 후 실행하면 터널을 만들지 않고 종료한다.
+
+공개 범위는 `/dongs.html`, 화면을 구성하는 정적 파일과 행정동 목록·경계·공통 8주 인구·분기 업종 상세의 `GET`·`HEAD` 조회다. 허용 경로는 `public-demo/proxy.py`에 정의한다. 기존 상권 비교 화면은 팀 Tailscale 주소에서 계속 이용할 수 있다. 터널은 대시보드와 같은 웹 네트워크에만 연결하고 호스트에 새 포트를 개방하지 않는다. 공개 응답에는 `Cache-Control: no-store`를 적용한다.
+
+서버의 `infra/server`에서 `compose.public-demo.yaml`과 `public-demo/`를 함께 사용한다. 로그에 출력된 공개 HTTPS 주소 끝에 `/dongs.html`을 붙여 공유한다. Quick Tunnel은 재실행 시 주소가 바뀌며 가동 시간을 보장하지 않는다. 만료 전에 닫을 때는 마지막 명령을 실행한다. [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) · [실제 공개 검증 기록](../implementation/2026-11-21-public-demo-access.md)
+
+```sh
+docker compose -f compose.public-demo.yaml config --quiet
+docker compose -f compose.public-demo.yaml up -d --build
+docker compose -f compose.public-demo.yaml logs --tail 30 public-demo
+docker compose -f compose.public-demo.yaml stop public-demo
+```

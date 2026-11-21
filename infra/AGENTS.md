@@ -29,3 +29,5 @@
 `server/dong_industry_stats.sql`은 행정동 분기 업종 통계와 표시 설정을 적재합니다. [팀 서버 적재와 읽기 계정 대조](../docs/operations/project-server.md#행정동-분기-업종-통계-적재)를 따릅니다.
 
 `server/compose.demo.yaml`은 졸업작품 시연 대시보드의 실행 파일과 참고 경계 경로를 지정합니다. [시연 배포와 복구](../docs/operations/project-server.md#졸업작품-시연-배포)를 따릅니다.
+
+`server/compose.public-demo.yaml`과 `server/public-demo/`는 시연 화면에 한정된 만료형 HTTPS 터널을 구성합니다. [외부 시연 링크](../docs/operations/project-server.md#외부-시연-링크)의 공개 범위와 종료 절차를 따릅니다.
