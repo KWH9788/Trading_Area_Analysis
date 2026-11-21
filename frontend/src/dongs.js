@@ -1,4 +1,4 @@
-import { mountDongMap } from "./dong-map.mjs";
+import { mountDongMap, previewPosition } from "./dong-map.mjs?v=cursor-preview";
 import { industryMetricsTable, quarterLabel } from "./dong-industry-metrics.mjs";
 
 const find = (selector) => document.querySelector(selector);
@@ -7,6 +7,9 @@ const industry = find("#industry");
 const dongSelect = find("#dong");
 const frame = find("#dong-frame");
 const detailPanel = find("#detail-panel");
+const previewPanel = find("#dong-preview");
+const previewContent = find("#dong-preview-content");
+const previewDelay = 250;
 const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
 const people = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 2 });
 const percent = new Intl.NumberFormat("ko-KR", { style: "percent", maximumFractionDigits: 2 });
@@ -19,6 +22,8 @@ let areas = new Map();
 let industryDetail;
 let features = [];
 let hovered;
+let hoverPoint;
+let previewTimer;
 let pinned;
 let step = 1;
 let populationRequest;
@@ -97,29 +102,22 @@ function row(list, label, value) {
   list.append(item);
 }
 
-function renderDetail() {
-  const area = areas.get(pinned ?? hovered);
-  const panel = find("#dong-detail");
-  find("#detail-selection").hidden = !area;
-  find("#detail-state").textContent = pinned ? "상세 고정됨" : "미리보기";
-  find("#unpin").hidden = !pinned;
-  if (!area) {
-    panel.textContent = "지도에서 동을 가리키면 미리 보고 클릭하면 상세를 고정합니다.";
-    return;
-  }
+function renderMetrics(panel, area) {
   const title = document.createElement("h3");
   title.textContent = [area.district, area.name ?? area.code].filter(Boolean).join(" ");
   const group = document.createElement("dl");
   row(group, "평균 타겟 인구", statusLabels[area.status] ?? populationText(area.targetMean));
   row(group, "내국인 생활인구 중 비율", area.targetShare == null ? "자료 없음" : percent.format(area.targetShare));
   row(group, "마지막 유효 관측일", area.lastObservedOn ?? "자료 없음");
+  const observations = document.createElement("dl");
+  observations.className = "population-observations";
   for (const day of area.weekdays) {
-    row(group, `${weekdays[day.weekday - 1]}요일`, `${populationText(day.targetMean)} (${day.validDays}/8회)`);
+    row(observations, `${weekdays[day.weekday - 1]}요일`, `${populationText(day.targetMean)} (${day.validDays}/8회)`);
   }
-  if (!features.some((feature) => feature.id === area.code)) row(group, "지도", "연결된 참고 경계 없음");
+  if (!features.some((feature) => feature.id === area.code)) row(observations, "지도", "연결된 참고 경계 없음");
   if (area.previous.length) {
     for (const day of area.previous) {
-      row(group, `이전 참고값 · ${weekdays[day.weekday - 1]}요일`,
+      row(observations, `이전 참고값 · ${weekdays[day.weekday - 1]}요일`,
         `${populationText(day.targetMean)} (${day.lastObservedOn})`);
     }
   }
@@ -157,24 +155,74 @@ function renderDetail() {
   salesSource.textContent = "서울시 추정매출";
   sources.append("출처 ", storeSource, " · ", salesSource);
   business.append(sources);
-  panel.replaceChildren(title, group, business);
+  panel.replaceChildren(title, group, observations, business);
+}
+
+function renderDetail() {
+  const area = areas.get(pinned);
+  const panel = find("#dong-detail");
+  find("#detail-selection").hidden = !area;
+  if (area) renderMetrics(panel, area);
+  else panel.textContent = "지도에서 동을 클릭하거나 목록에서 선택하면 상세를 고정합니다.";
+}
+
+function positionPreview() {
+  const detail = pinned && !detailPanel.querySelector(".panel-body").hidden ? {
+    left: detailPanel.offsetLeft,
+    top: detailPanel.offsetTop,
+    right: detailPanel.offsetLeft + detailPanel.offsetWidth,
+    bottom: detailPanel.offsetTop + detailPanel.offsetHeight,
+  } : null;
+  const { x, y } = previewPosition(hoverPoint,
+    { width: previewPanel.offsetWidth, height: previewPanel.offsetHeight },
+    { width: frame.clientWidth, height: frame.clientHeight }, detail);
+  previewPanel.style.transform = `translate(${x}px, ${y}px)`;
+}
+
+function renderPreview() {
+  renderMetrics(previewContent, areas.get(hovered));
+  positionPreview();
+}
+
+function renderIndustry() {
+  renderDetail();
+  if (!previewPanel.hidden) renderPreview();
 }
 
 function refreshSelection() {
   dongSelect.value = pinned ?? "";
-  map.select(pinned ?? hovered, Boolean(pinned));
+  map.select(pinned, previewPanel.hidden ? undefined : hovered);
   renderDetail();
 }
 
-function preview(code) {
-  if (pinned || code === hovered) return;
+function preview(code, point) {
+  if (code === pinned) code = undefined;
+  if (code === hovered) {
+    if (code) {
+      hoverPoint = point;
+      if (!previewPanel.hidden) positionPreview();
+    }
+    return;
+  }
+  clearTimeout(previewTimer);
   hovered = code;
-  refreshSelection();
+  hoverPoint = point;
+  if (!previewPanel.hidden) {
+    previewPanel.hidden = true;
+    map.select(pinned, undefined);
+  }
+  if (code) {
+    previewTimer = setTimeout(() => {
+      previewPanel.hidden = false;
+      renderPreview();
+      map.select(pinned, hovered);
+    }, previewDelay);
+  }
 }
 
 function pin(code) {
+  preview(undefined);
   pinned = code;
-  hovered = undefined;
   if (code) {
     setPanelExpanded(detailPanel, true);
     raisePanel(detailPanel);
@@ -272,8 +320,8 @@ async function loadPopulation(event) {
   });
   find("#period").textContent = "조건에 맞는 자료를 불러오는 중입니다.";
   find("#applied").textContent = "";
+  preview(undefined);
   areas.clear();
-  hovered = undefined;
   map.render();
   refreshSelection();
   find("#coverage").textContent = "";
@@ -314,7 +362,7 @@ async function loadIndustry() {
   industryRequest = request;
   industryDetail = undefined;
   industryStatus = "불러오는 중";
-  renderDetail();
+  renderIndustry();
   try {
     const params = new URLSearchParams({ industry: code });
     const result = await json(`/api/dongs/industry-detail?${params}`, request.signal);
@@ -325,7 +373,7 @@ async function loadIndustry() {
     if (industryRequest !== request || error.name === "AbortError") return;
     industryStatus = "업종 지표 조회 실패";
   }
-  renderDetail();
+  renderIndustry();
 }
 
 form.addEventListener("submit", loadPopulation);

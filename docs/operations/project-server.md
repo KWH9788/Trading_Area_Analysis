@@ -324,7 +324,7 @@ test -f "$release_dir/$release_id/service.jar" && test -f "$release_dir/$release
     up -d --no-deps --force-recreate --wait --wait-timeout 30 dashboard
 ```
 
-시연 주소에서 필터 변경, 지도 확대, 동 미리보기와 고정, 기준 분기 지표와 추세선을 확인한다. 경계가 없는 동은 목록에서 조회한다. API가 응답하지 않으면 위 Compose 파일 조합으로 `logs --tail 50 dashboard`를 실행한다. 직전 시연 버전으로 돌아가려면 `release_id`를 직전 버전으로 지정하고 다시 적용한다. 시연 전 대시보드를 복구할 때는 기존 JAR로 다음을 실행한다.
+시연 주소에서 필터 변경, 지도 확대, 커서 옆 미리보기와 상세 패널의 동시 표시, 기준 분기 지표와 추세선을 확인한다. 경계가 없는 동은 목록에서 조회한다. API가 응답하지 않으면 위 Compose 파일 조합으로 `logs --tail 50 dashboard`를 실행한다. 직전 시연 버전으로 돌아가려면 `release_id`를 직전 버전으로 지정하고 다시 적용한다. 시연 전 대시보드를 복구할 때는 기존 JAR로 다음을 실행한다.
 
 ```sh
 docker compose -f compose.yaml -f compose.hourly.yaml \

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mapTransform, zoomMap } from "../src/dong-map.mjs";
+import { mapTransform, previewPosition, zoomMap } from "../src/dong-map.mjs";
 
 const view = { width: 1200, height: 800, zoom: 1, x: 0, y: 0 };
 const span = { width: 0.42, height: 0.28 };
@@ -34,4 +34,22 @@ test("wheeling past the zoom limits leaves the camera at its limit", () => {
   const maximum = zoomMap(view, 100, cursor);
   assert.equal(maximum.zoom, 8);
   assert.deepEqual(zoomMap(maximum, 100, cursor), maximum);
+});
+
+test("the cursor preview stays inside the bottom-right edge", () => {
+  const size = { width: 330, height: 430 };
+  const point = { x: 1180, y: 770 };
+  const { x, y } = previewPosition(point, size, view);
+  assert.ok(x >= 8 && x + size.width <= view.width - 8);
+  assert.ok(y >= 8 && y + size.height <= view.height - 8);
+  assert.ok(y + size.height < point.y);
+});
+
+test("the cursor preview goes to the other side of a moved detail panel", () => {
+  const point = { x: 590, y: 290 };
+  const size = { width: 330, height: 430 };
+  const right = { left: 810, top: 60, right: 1120, bottom: 660 };
+  const left = { left: 100, top: 60, right: 410, bottom: 660 };
+  assert.equal(previewPosition(point, size, view, right).x, 244);
+  assert.equal(previewPosition(point, size, view, left).x, 606);
 });

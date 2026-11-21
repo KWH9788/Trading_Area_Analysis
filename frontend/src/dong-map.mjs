@@ -20,6 +20,31 @@ export function zoomMap(view, zoom, point) {
   return { ...view, zoom: nextZoom, x: x - (x - view.x) * ratio, y: y - (y - view.y) * ratio };
 }
 
+export function previewPosition(point, size, viewport, detail) {
+  const margin = 8;
+  const gap = 16;
+  let best;
+  let bestOverlap = Infinity;
+  for (const preferredX of [point.x + gap, point.x - size.width - gap]) {
+    for (const preferredY of [point.y + gap, point.y - size.height - gap]) {
+      const x = clamp(preferredX, margin, Math.max(margin, viewport.width - size.width - margin));
+      const y = clamp(preferredY, margin, Math.max(margin, viewport.height - size.height - margin));
+      const right = x + size.width;
+      const bottom = y + size.height;
+      if (x <= point.x && point.x <= right && y <= point.y && point.y <= bottom) continue;
+      const overlap = detail
+        ? Math.max(0, Math.min(detail.right, right) - Math.max(detail.left, x))
+          * Math.max(0, Math.min(detail.bottom, bottom) - Math.max(detail.top, y))
+        : 0;
+      if (overlap < bestOverlap) {
+        best = { x, y };
+        bestOverlap = overlap;
+      }
+    }
+  }
+  return best ?? { x: margin, y: margin };
+}
+
 function constrain(view, span) {
   const { scale } = mapTransform(view, span);
   const width = span.width * scale;
@@ -86,8 +111,8 @@ export function mountDongMap(frame, { fillFor, preview, pin }) {
   let pixelRatio = 1;
   let geography;
   let gesture;
-  let active;
-  let fixed = false;
+  let pinnedCode;
+  let previewCode;
   let frameRequest = 0;
 
   function clear(ctx) {
@@ -104,16 +129,20 @@ export function mountDongMap(frame, { fillFor, preview, pin }) {
 
   function drawHighlight() {
     clear(highlight);
-    const selected = geography?.paths.get(active);
-    if (!selected || !view.width || !view.height || !fillFor(active)) return;
+    if (!geography || !view.width || !view.height || (!pinnedCode && !previewCode)) return;
     const { scale } = project(highlight);
     highlight.lineJoin = "round";
-    highlight.lineWidth = (fixed ? 5 : 3.5) / scale;
-    highlight.strokeStyle = "#fff";
-    highlight.stroke(selected.path);
-    highlight.lineWidth = (fixed ? 2.5 : 1.6) / scale;
-    highlight.strokeStyle = "#133d36";
-    highlight.stroke(selected.path);
+    for (const code of [previewCode, pinnedCode]) {
+      const selected = geography.paths.get(code);
+      if (!selected || !fillFor(code)) continue;
+      const fixed = code === pinnedCode;
+      highlight.lineWidth = (fixed ? 5 : 3.5) / scale;
+      highlight.strokeStyle = "#fff";
+      highlight.stroke(selected.path);
+      highlight.lineWidth = (fixed ? 2.5 : 1.6) / scale;
+      highlight.strokeStyle = fixed ? "#133d36" : "#167566";
+      highlight.stroke(selected.path);
+    }
   }
 
   function draw() {
@@ -177,13 +206,14 @@ export function mountDongMap(frame, { fillFor, preview, pin }) {
 
   canvas.addEventListener("pointerdown", (event) => {
     if (event.button !== 0 || gesture || !geography) return;
+    preview(undefined);
     gesture = { id: event.pointerId, start: pointAt(event), x: view.x, y: view.y, panning: false };
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener("pointermove", (event) => {
     const point = pointAt(event);
     if (!gesture) {
-      preview(hit(point));
+      if (event.pointerType !== "touch") preview(hit(point), point);
       return;
     }
     if (event.pointerId !== gesture.id) return;
@@ -192,7 +222,6 @@ export function mountDongMap(frame, { fillFor, preview, pin }) {
     if (!gesture.panning && Math.hypot(dx, dy) < dragThreshold) return;
     gesture.panning = true;
     canvas.classList.add("is-panning");
-    preview(undefined);
     updateView({ ...view, x: gesture.x + dx, y: gesture.y + dy });
   });
   canvas.addEventListener("pointerup", (event) => {
@@ -211,6 +240,7 @@ export function mountDongMap(frame, { fillFor, preview, pin }) {
   canvas.addEventListener("lostpointercapture", finishGesture);
   canvas.addEventListener("pointercancel", finishGesture);
   canvas.addEventListener("pointerleave", () => preview(undefined));
+  window.addEventListener("blur", () => preview(undefined));
   canvas.addEventListener("wheel", (event) => {
     if (!geography || gesture) return;
     event.preventDefault();
@@ -242,6 +272,7 @@ export function mountDongMap(frame, { fillFor, preview, pin }) {
     pixelRatio = window.devicePixelRatio || 1;
     canvas.width = outline.width = Math.round(width * pixelRatio);
     canvas.height = outline.height = Math.round(height * pixelRatio);
+    preview(undefined);
     updateView({ ...view, width, height });
   }).observe(frame);
 
@@ -252,9 +283,9 @@ export function mountDongMap(frame, { fillFor, preview, pin }) {
       updateView(view);
       return Boolean(geography);
     },
-    select(code, pinned) {
-      active = code;
-      fixed = pinned;
+    select(pinned, hovered) {
+      pinnedCode = pinned;
+      previewCode = hovered;
       drawHighlight();
     },
     render,
