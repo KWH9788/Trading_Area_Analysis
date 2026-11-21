@@ -25,3 +25,5 @@
 `store_schema.sql`은 원천 가게 번호와 서울시 참고 경계로 만든 가게 목록 및 마지막 성공 실행을 연결합니다. 팀 서버의 기존 볼륨은 [서버 운영](../docs/operations/project-server.md#d12-가게-목록-배포-준비)의 마이그레이션 절차를 따릅니다.
 
 `server/compose.hourly.yaml`은 운영 인구 수집 서비스와 읽기 전용 키 파일을 정의합니다. 배포와 재부팅 검증은 [서버 운영](../docs/operations/project-server.md#d13-정각-인구-수집)을 따릅니다.
+
+`server/dong_industry_stats.sql`은 행정동 분기 업종 통계와 표시 설정을 적재합니다. [팀 서버 적재와 읽기 계정 대조](../docs/operations/project-server.md#행정동-분기-업종-통계-적재)를 따릅니다.

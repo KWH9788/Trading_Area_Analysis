@@ -68,3 +68,5 @@ Python 기준 버전은 `.python-version`, 직접 의존성은 `requirements.txt
 [서울 커피숍 조기 폐업 분석](notebooks/coffee_early_closure.ipynb)은 인허가일과 폐업일을 추적하고 개업 전 동종 업종 지표를 대조한다. [입력 준비와 재현](../docs/operations/development.md#서울-커피숍-조기-폐업-분석) · [결과와 해석 범위](../docs/analysis/coffee-early-closure.md)
 
 [행정동 두 흐름 노트북](notebooks/dong_flow_exploration.ipynb)은 분기 업종 후보와 공통 8주 생활인구 후보의 관측 범위를 탐색한다. 계산과 읽기 전용 추출은 `src/dong_flow.py`와 같은 위치의 SQL에, 합성 테스트는 `tests/test_dong_flow.py`에 둔다. [입력 준비와 실행](../docs/operations/development.md#행정동-두-흐름-탐색) · [채택 결정 전 후보 근거](../docs/analysis/dong-flow-exploration.md)
+
+채택한 분기 업종 통계의 산식과 개발 조회 방법은 [행정동 상세의 분기 업종 통계량](../docs/analysis/dong-industry-stats.md)에 있다. [팀 DB 대조와 합성 검증](../docs/operations/project-server.md#행정동-분기-업종-통계-적재)을 따른다.
