@@ -257,3 +257,9 @@ python -m jupyterlab analysis/notebooks/coffee_sales_factors.ipynb
 ```
 
 [실습 노트북](../../analysis/notebooks/coffee_sales_factors.ipynb)의 모든 셀을 위에서부터 실행한다. 후보 상권·결과 분기·요인·매출 집단을 바꿔 계산표와 산점도를 확인할 수 있다. 마지막 검산 셀은 서버 집계 12행과 결과를 대조한다.
+
+## 행정동 비교 검증 환경
+
+운영 대시보드의 기존 서비스와 별개로 검증용 JAR를 팀 DB에 연결한다. `dashboard` 읽기 계정이 `dong_raw.population_250m`, `dong_raw.dong_codes`, `dong_raw.stores_2026`, `dong_raw.sales_2026`을 조회할 수 있어야 한다. 250m 이전 인구 테이블과 정각 수집 인구는 행정동 집계의 입력에서 제외한다.
+
+참고 경계 생성, 검증 페이지 주소와 확인 조건은 [개발 환경](development.md#행정동-비교-검증-화면)을 따른다. 공식 경계 적재 및 기간 대응, 분석 담당자의 최종 지표·예상값 인계와 사용자 과제는 [시스템 구현 로드맵](../planning/system-roadmap.md#현재-구현-상태)에서 관리한다.
