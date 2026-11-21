@@ -19,6 +19,58 @@ docker compose exec db sh -c 'PGPASSWORD="$READER_PASSWORD" psql -h 127.0.0.1 -U
 
 `trading=>` 프롬프트에서 `SELECT * FROM seoul_2025.sales LIMIT 10;`으로 조회하고 `\q`로 종료한다. 생활인구 조회 뷰·원본 열·파일 위치는 [2025년 분석 자료](../analysis/2025-server-inputs.md)에서 확인한다.
 
+## 조기 폐업 분석 자료 조회
+
+[팀 서버 DB 조회](#팀-서버-db-조회)와 같은 Tailscale SSH 경로에서 `dashboard` 읽기 계정으로 `trading`의 `early_closure_v1`을 사용한다. 아래 문장으로 원본 파일 8개의 출처·버전·적재 행 수를 확인한다.
+
+```sql
+SELECT filename, catalog_url, catalog_modified, sha256, loaded_rows
+FROM early_closure_v1.source_file
+ORDER BY filename;
+```
+
+| 테이블 | 단위와 범위 | 주요 열 |
+| --- | --- | --- |
+| `source_file` | 분석에 사용한 원본 1개 | 파일명·출처 URL·수정일·한국 시각 기준 다운로드 날짜·SHA-256·적재 행 수. 인허가는 가정한 관측 종료일과 원본·중복 진단 추가 |
+| `permit` | 2023~2025년 휴게음식점 커피숍의 정리한 인허가 1건 | `source_year`, `record_no`, `opened`, `closed`, `district_id`, `district`, `dong`, `stable_location`, `status` |
+| `sales` | 2022~2023년 행정동·분기·커피·음료(`CS100010)) | `quarter`, `area`, `industry`, `sales_name`, 거래 건수 `transactions`, 추정매출액(원) `sales_won` |
+| `stores` | 2022~2023년 행정동·분기·커피·음료(`CS100010)) | `quarter`, `area`, `industry`, `store_name`, 전체 점포 `stores`, 개업 `openings`, 폐업 `closures` 및 공표율(%) `opening_pct`, `closure_pct` |
+| `district` | 참고 경계의 자치구 1곳 | `district_code`, `district` |
+
+각 분석 테이블의 `source_file`은 `source_file.filename`에 대응한다. 인허가 번호·업소명·상세 주소는 DB 공유 자료에서 제외했다. `record_no`는 해당 버전과 연도 안에서만 쓰는 행 번호다. 날짜·수치 결측은 SQL `NULL`로 조회된다. 폐업 분모를 계산할 때는 `eligible` 상태, 파일의 관측 종료일과 6개월·12개월의 관찰기간을 함께 적용한다. [분석 방법과 해석 범위](../analysis/coffee-early-closure.md)
+
+예를 들어 다음 쿼리로 2023년·2024년의 12개월 결과를 대조한다. 예상값은 각각 199/1,516건과 128/1,225건이다.
+
+```sql
+SELECT p.source_year,
+       count(*) FILTER (WHERE p.closed <= p.opened + interval '12 months') AS early_closed,
+       count(*) AS observed
+FROM early_closure_v1.permit AS p
+JOIN early_closure_v1.source_file AS f ON f.filename = p.source_file
+WHERE p.source_year IN (2023, 2024) AND p.status = 'eligible'
+  AND p.opened + interval '12 months' <= f.observation_cutoff
+  AND (p.closed IS NULL OR p.closed <= f.observation_cutoff)
+GROUP BY p.source_year
+ORDER BY p.source_year;
+```
+
+## 조기 폐업 분석 자료 초기 적재
+
+새 DB에 고정 버전 `early_closure_v1`을 초기 적재할 때 사용한다. [기존 노트북의 입력과 분석용 환경](development.md#서울-커피숍-조기-폐업-분석)을 준비하고 저장소 루트에서 실행한다. 지정 서버의 DB 컨테이너를 운영할 권한이 필요하다.
+
+```sh
+(
+  set -e
+  load_sql=$(mktemp)
+  trap 'rm -f "$load_sql"' EXIT
+  python -m scripts.load_early_closure > "$load_sql"
+  ssh -o BatchMode=yes -o ConnectTimeout=7 -o StrictHostKeyChecking=yes data@100.120.80.79 \
+    'cd ~/.local/share/trading-area-project/infra/server && docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d trading -f -' < "$load_sql"
+)
+```
+
+적재기는 원본 해시를 확인하고 기존 분석 로더로 자료를 정리한다. 파일별 적재 행 수가 일치하면 같은 트랜잭션에서 읽기 권한을 부여하고 커밋한다. 이미 스키마가 있거나 검증에 실패하면 기존 DB 상태를 보존한다. 적재 후 [읽기 계정으로 원본 목록과 분석 집계](#조기-폐업-분석-자료-조회)를 대조한다.
+
 ## 2025년 통계분석 재현
 
 Tailscale SSH 접근 권한과 서버 호스트 키가 등록된 기기에서 저장소 루트의 다음 명령을 실행한다. 팀 서버의 `dashboard` 계정으로 집계하며, 한 읽기 전용 스냅샷 안에서 실행한다.

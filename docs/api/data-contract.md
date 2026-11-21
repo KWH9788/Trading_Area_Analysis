@@ -15,6 +15,8 @@
 
 2025년 행정동별 생활인구의 원본 열·저장 테이블·공통 조회 뷰는 [서버 분석 자료](../analysis/2025-server-inputs.md)에서 정의한다.
 
+조기 폐업 분석용 인허가·행정동 통계와 파일별 출처·해시는 팀 DB의 별도 스키마에서 조회한다. [공유 자료의 단위와 열](../operations/project-server.md#조기-폐업-분석-자료-조회)
+
 공식 출처: [서울 실시간 도시데이터](https://data.seoul.go.kr/dataList/OA-21285/A/1/datasetView.do), [서울시 추정매출 데이터](https://data.seoul.go.kr/dataList/OA-15572/F/1/datasetView.do), [서울시 인증키 안내](https://data.seoul.go.kr/together/mypage/actkeyMain.do).
 
 ## 공개 샘플로 확인한 필드 (2026-11-11)

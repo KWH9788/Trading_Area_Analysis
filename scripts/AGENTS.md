@@ -11,6 +11,7 @@
 | `test-team-workflow.ps1` | 임시 로컬 Git 저장소와 GitHub 모의 응답으로 협업 흐름 검증 |
 | `benchmark_dashboard.py` | 루프백의 분기·인구 API 응답 검증과 준비 요청 제외 지연·오류율 기준 측정. DB 쓰기·원천 수집 없음 |
 | `load_living_population_2025.py` | 서버의 2025년 생활인구 원본 ZIP을 `living_file.kind`에 따라 내국인·외국인 테이블에 초기 적재. [서버 운영](../docs/operations/project-server.md#2025년-생활인구-원본-적재) |
+| `load_early_closure.py` | 해시를 확인한 조기 폐업 분석 입력에서 팀 PostgreSQL 적재용 트랜잭션 생성. [서버 운영](../docs/operations/project-server.md#조기-폐업-분석-자료-초기-적재) |
 
 협업 테스트는 시스템 임시 폴더에 고유한 Git 저장소를 만들며 진단을 위해 경로를 출력하고 보관합니다. GitHub에는 쓰지 않습니다. 실제 Publish·Complete는 원격 쓰기 작업이므로 요청 범위와 운영 활성화 상태를 먼저 확인합니다.
 
