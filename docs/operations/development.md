@@ -471,4 +471,4 @@ python -m nbconvert --to notebook --execute --output-dir workspace/new-store-dat
 python -m nbconvert --to notebook --execute --output-dir workspace/coffee-early-closure analysis/notebooks/coffee_early_closure.ipynb
 ```
 
-기본값은 12개월이다. `COFFEE_CLOSURE_MONTHS`를 `6`으로 지정한 후 같은 명령을 실행하면 6개월 결과를 확인한다. 그림 세 장과 집계 CSV는 각각 `workspace/coffee-early-closure/12m/`과 `workspace/coffee-early-closure/6m/`에 생성된다.
+기본값은 12개월이다. `COFFEE_CLOSURE_MONTHS`를 `6`으로 지정한 후 같은 명령을 실행하면 6개월 결과를 확인한다. 그림 네 장과 집계 CSV는 각각 `workspace/coffee-early-closure/12m/`과 `workspace/coffee-early-closure/6m/`에 생성된다. `closure-group-distributions.png`는 폐업 기록 유무별 지표 분포를 보여주고, `closure-group-summary.csv`는 지표별 중앙값과 표본 수를 담는다.

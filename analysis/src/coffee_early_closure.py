@@ -121,11 +121,14 @@ def grouped_rates(data, by):
     return counts.assign(lower=(mid - half).clip(0, 1), upper=(mid + half).clip(0, 1))
 
 
-def compare_indicators(permits, indicators):
+def link_prior_indicators(permits, indicators):
     keys = ["district", "dong_key"]
     stores = permits.loc[permits.stable_location & permits.dong.notna()].copy()
     stores["dong_key"] = normalize_dong(stores.dong)
-    stores = stores.merge(indicators[keys + ["area", *METRICS]], on=keys, how="left", validate="many_to_one")
+    return stores.merge(indicators[keys + ["area", *METRICS]], on=keys, how="left", validate="many_to_one")
+
+
+def compare_indicators(stores, indicators):
     rows = []
     for metric in METRICS:
         low, high = indicators[metric].quantile([0.25, 0.75])
@@ -138,4 +141,4 @@ def compare_indicators(permits, indicators):
                          "with_value": stores[metric].notna().sum()})
     result = pd.DataFrame(rows)
     result["rate"] = result.closed.div(result.total.where(result.total.gt(0)))
-    return result, len(stores), stores.area.notna().sum()
+    return result
