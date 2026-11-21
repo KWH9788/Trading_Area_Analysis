@@ -72,7 +72,7 @@ git status --short
 
 ## Project Context
 
-목표는 예비 창업자의 서울 후보 상권 비교를 돕는 것이다. 창업 성공을 보장하는 서비스가 아니다. 현재 구현과 검증 상태는 [로드맵](docs/planning/roadmap.md)을 따른다.
+목표는 예비 창업자의 서울 후보 상권 비교를 돕는 것이다. 창업 성공을 보장하는 서비스가 아니다. 분석과 시스템 구현은 각각 한 명이 맡아 병행한다. 진행 상태와 인계 지점은 [프로젝트 로드맵](docs/planning/roadmap.md)에서 확인한다.
 
 ## Standards & References
 
@@ -87,8 +87,8 @@ git status --short
 | 작업 | 먼저 읽을 문서 |
 | --- | --- |
 | 목표·진행 상황 | [핵심 기준](docs/planning/core-decisions.md), [로드맵](docs/planning/roadmap.md), [열린 과제](docs/planning/open-issues.md) |
-| 분석 | [분석 스토리](docs/planning/analysis-story.md), [분석 지침](analysis/AGENTS.md) |
-| 데이터·API | [데이터 명세](docs/api/data-contract.md), [백엔드 지침](backend/AGENTS.md) |
-| 시스템·인프라 | [아키텍처](docs/architecture/overview.md), [인프라 지침](infra/AGENTS.md) |
-| 화면 | [프런트엔드 지침](frontend/AGENTS.md) |
+| 분석 | [분석 로드맵](docs/planning/analysis-roadmap.md), [분석 스토리](docs/planning/analysis-story.md), [분석 지침](analysis/AGENTS.md) |
+| 데이터·API | [시스템 구현 로드맵](docs/planning/system-roadmap.md), [데이터 명세](docs/api/data-contract.md), [백엔드 지침](backend/AGENTS.md) |
+| 시스템·인프라 | [시스템 구현 로드맵](docs/planning/system-roadmap.md), [아키텍처](docs/architecture/overview.md), [인프라 지침](infra/AGENTS.md) |
+| 화면 | [시스템 구현 로드맵](docs/planning/system-roadmap.md), [프런트엔드 지침](frontend/AGENTS.md) |
 | 개발 환경·검증 | [개발 환경](docs/operations/development.md), [테스트](tests/AGENTS.md), [품질 평가](evals/AGENTS.md) |

@@ -30,4 +30,4 @@
 
 ## 저장소 책임 구분
 
-`backend/`는 수집·저장·조회, `frontend/`는 지도·비교 화면, `analysis/`는 탐색·검증을 담당합니다. `configs/`와 `infra/`는 공통 설정과 실행 환경을 분리합니다. `tests/`는 연동·전체 흐름 검사, `evals/`는 데이터·분석 품질 평가, `scripts/`는 실행 보조 절차를 관리합니다. `data/`의 입력 데이터와 `workspace/`의 생성물은 로컬에 보관합니다. 표본 수집·적재·조회 파이프라인과 검사가 있으며 확대 범위는 [로드맵](../planning/roadmap.md)을 따릅니다. [팀 Git 운영](../operations/team-github.md)을 따릅니다.
+`backend/`는 수집·저장·조회, `frontend/`는 지도·비교 화면, `analysis/`는 탐색·검증을 담당합니다. `configs/`와 `infra/`는 공통 설정과 실행 환경을 분리합니다. `tests/`는 연동·전체 흐름 검사, `evals/`는 데이터·분석 품질 평가, `scripts/`는 실행 보조 절차를 관리합니다. `data/`의 입력 데이터와 `workspace/`의 생성물은 로컬에 보관합니다. 표본 수집·적재·조회 파이프라인과 검사가 있으며 확대 범위는 [시스템 구현 로드맵](../planning/system-roadmap.md)을 따릅니다. [팀 Git 운영](../operations/team-github.md)을 따릅니다.

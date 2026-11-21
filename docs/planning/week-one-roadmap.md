@@ -2,7 +2,7 @@
 
 갱신: 2026-11-05. 역할·인원·담당자·교대 순서를 가정하지 않는다. D1~D5는 5개 작업일의 목표 순서이며 시작일과 일일 가용 시간은 미정이다. 날짜가 지나도 선행 완료 조건을 충족하지 못하면 해당 단계부터 계속한다.
 
-D1의 원천 확인과 최소 환경 검증은 [구현 기록](../implementation/2026-11-11-d1-source-investigation.md)에 정리한다. 실제 분기 적재와 인구 이력은 D2·D3에 남아 있다. 이 문서는 실행 계획이며 전체 구현 완료 기록이 아니다. [전체 로드맵](roadmap.md), [프로젝트 철학](analysis-story.md), [TA-001~TA-005](core-decisions.md)를 따른다.
+D1의 원천 확인과 최소 환경 검증은 [구현 기록](../implementation/2026-11-11-d1-source-investigation.md)에 정리한다. 실제 분기 적재와 인구 이력은 D2·D3에 남아 있다. 이 문서는 실행 계획이며 전체 구현 완료 기록이 아니다. [시스템 구현 로드맵](system-roadmap.md), [프로젝트 철학](analysis-story.md), [TA-001~TA-005](core-decisions.md)를 따른다.
 
 ## 이번 주 목표와 범위
 

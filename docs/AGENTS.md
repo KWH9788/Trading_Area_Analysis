@@ -2,7 +2,7 @@
 
 | 분류 | 문서 |
 | --- | --- |
-| planning | [핵심 기준](planning/core-decisions.md), [분석 스토리](planning/analysis-story.md), [비교 명세](planning/comparison-scope.md), [로드맵](planning/roadmap.md), [1주 구현 체크리스트](planning/week-one-roadmap.md), [열린 과제](planning/open-issues.md) |
+| planning | [핵심 기준](planning/core-decisions.md), [분석 스토리](planning/analysis-story.md), [비교 명세](planning/comparison-scope.md), [공통 로드맵](planning/roadmap.md), [분석 로드맵](planning/analysis-roadmap.md), [시스템 구현 로드맵](planning/system-roadmap.md), [1주 구현 체크리스트](planning/week-one-roadmap.md), [열린 과제](planning/open-issues.md) |
 | architecture | [시스템 구조](architecture/overview.md) |
 | api | [데이터 명세](api/data-contract.md), [상권 대시보드 조회 API](api/dashboard-api.md) |
 | analysis | [D11 두 상권의 2025년 커피·음료 비교](analysis/2025-coffee-comparison.md), [2025년 서버 자료 분석과 화면 지표](analysis/2025-server-results.md), [2025년 커피·음료 매출 요인 탐색](analysis/2025-coffee-sales-factors.md) |
