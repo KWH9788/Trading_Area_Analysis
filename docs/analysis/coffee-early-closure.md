@@ -66,4 +66,4 @@
 - **`prior-indicators.png`**의 막대 옆 숫자는 조기 폐업 건수와 비교 대상 점포 수다. 노트북 3절에서 자료 연결 수와 지표별 차이를 확인한다.
 - **`closure-group-distributions.png`**는 폐업 기록 유무별 분포를 연도별 동일 축에 겹쳐 그린다. 노트북 4절에서 그림과 지표별 표본 수·중앙값을 재현한다.
 
-[실행 노트북](../../analysis/notebooks/coffee_early_closure.ipynb) · [입력 준비, 재현 명령과 그림 위치](../operations/development.md#서울-커피숍-조기-폐업-분석)
+팀 DB에서는 정제한 분석 입력을 SQL로 조회할 수 있다. 기존 노트북은 아래의 로컬 원본 준비 절차를 따른다. [팀 DB 조회](../operations/project-server.md#조기-폐업-분석-자료-조회) · [실행 노트북](../../analysis/notebooks/coffee_early_closure.ipynb) · [재현 명령과 그림 위치](../operations/development.md#서울-커피숍-조기-폐업-분석)

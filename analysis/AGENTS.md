@@ -4,7 +4,7 @@
 
 [루트 지침](../AGENTS.md), [분석 로드맵](../docs/planning/analysis-roadmap.md), [분석 스토리](../docs/planning/analysis-story.md), [데이터 명세](../docs/api/data-contract.md)를 확인한다.
 
-2025년 서울 전체의 추정매출·점포·행정동별 생활인구는 서버 DB에서 조회한다. 생활인구의 내국인·외국인 테이블, 공통 조회 뷰, 자료 정의와 누락은 [2025년 상권 분석에 사용할 서버 자료](../docs/analysis/2025-server-inputs.md)를 확인한다.
+2025년 서울 전체의 추정매출·점포·행정동별 생활인구에 쓰는 테이블과 뷰는 [2025년 상권 분석에 사용할 서버 자료](../docs/analysis/2025-server-inputs.md)를 확인한다. 조기 폐업 분석은 팀 DB에서 정제된 입력을 조회하거나 로컬 원본 파일로 기존 노트북을 재현할 수 있다. [조기 폐업 DB 조회](../docs/operations/project-server.md#조기-폐업-분석-자료-조회) · [분석 입력 공유 상태](../docs/planning/analysis-roadmap.md#분석-입력-공유)
 
 ## Tech Stack & Constraints
 
