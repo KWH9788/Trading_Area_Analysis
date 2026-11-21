@@ -477,4 +477,6 @@ python -m nbconvert --to notebook --execute --output-dir workspace/coffee-early-
 
 ### 로컬 원본으로 재현
 
-[입력 명세](../../evals/early-closure-v1.json)의 8개 파일을 내려받아 `data/raw/` 아래에 준비한다. 원본의 SHA-256을 확인해 읽는다. 분석 환경에서 `COFFEE_CLOSURE_INPUT`을 `files`로 설정한 뒤 같은 노트북을 실행한다. macOS·Linux는 실행 명령 앞에 `COFFEE_CLOSURE_INPUT=files`를 붙이고, PowerShell은 `$env:COFFEE_CLOSURE_INPUT = 'files'`로 설정한다. DB 실행으로 돌아갈 때는 변수를 해제하거나 `db`로 설정한다. 같은 관찰 기간의 출력 경로는 두 입력 방식이 사용하므로 결과를 대조할 때는 먼저 실행한 결과를 따로 보관한다.
+[입력 명세](../../evals/early-closure-v1.json)의 8개 파일을 내려받아 `data/raw/` 아래에 준비한다. 원본의 SHA-256을 확인해 읽는다. 자치구 경계 파일을 읽으려면 `pyshp`가 필요하다. [설치 버전](#상권-경계-준비)
+
+분석 환경에서 `COFFEE_CLOSURE_INPUT`을 `files`로 설정한 뒤 같은 노트북을 실행한다. macOS·Linux는 실행 명령 앞에 `COFFEE_CLOSURE_INPUT=files`를 붙이고, PowerShell은 `$env:COFFEE_CLOSURE_INPUT = 'files'`로 설정한다. DB 실행으로 돌아갈 때는 변수를 해제하거나 `db`로 설정한다. 같은 관찰 기간의 출력 경로는 두 입력 방식이 사용하므로 결과를 대조할 때는 먼저 실행한 결과를 따로 보관한다.

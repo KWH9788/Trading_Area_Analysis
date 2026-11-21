@@ -8,9 +8,6 @@ from zipfile import ZipFile
 
 import matplotlib.pyplot as plt
 import pandas as pd
-from pyproj import CRS
-import shapefile
-from shapely.geometry import shape
 
 from analysis.src.coffee_boundary_audit import checked_file
 from analysis.src.coffee_location_scope import audit_indicators
@@ -47,6 +44,10 @@ def read_statistics(path, encoding, quarters, industry, fields):
 
 
 def read_areas(path, expected_crs):
+    from pyproj import CRS
+    import shapefile
+    from shapely.geometry import shape
+
     with ZipFile(path) as archive:
         files = {Path(name).suffix: archive.read(name) for name in archive.namelist()}
     crs = CRS.from_wkt(files[".prj"].decode("ascii"))

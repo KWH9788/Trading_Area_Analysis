@@ -7,7 +7,6 @@ from zipfile import ZipFile
 
 import numpy as np
 import pandas as pd
-import shapefile
 
 from analysis.src.coffee_boundary_audit import checked_file
 from analysis.src.coffee_location_scope import audit_indicators
@@ -84,6 +83,8 @@ def classify(permits, cutoff, months):
 
 
 def district_reference(path):
+    import shapefile
+
     with ZipFile(path) as archive:
         dbf, = [name for name in archive.namelist() if name.endswith(".dbf")]
         cpg, = [name for name in archive.namelist() if name.endswith(".cpg")]
