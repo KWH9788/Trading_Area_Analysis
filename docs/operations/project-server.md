@@ -19,6 +19,38 @@ docker compose exec db sh -c 'PGPASSWORD="$READER_PASSWORD" psql -h 127.0.0.1 -U
 
 `trading=>` 프롬프트에서 `SELECT * FROM seoul_2025.sales LIMIT 10;`으로 조회하고 `\q`로 종료한다. 생활인구 조회 뷰·원본 열·파일 위치는 [2025년 분석 자료](../analysis/2025-server-inputs.md)에서 확인한다.
 
+## 행정동 경계 적재와 공통 자료 조회
+
+`dong_raw.dong_boundaries`는 서울시 행정동 영역 ZIP의 코드별 경계다. `dong_code`가 기본키이며 `geometry_wkb`는 원본 좌표계 EPSG:5181의 WKB(도형 바이너리)다. 원천 속성, 서울시 목록 갱신일, ZIP SHA-256을 함께 보관한다. ZIP 위치와 통계 조회 테이블은 [공통 RAW](../planning/roadmap.md#분석시스템-공통-raw-선정)에 있다.
+
+[팀 서버 DB 조회](#팀-서버-db-조회)의 읽기 계정에서 아래처럼 조회한다. 매출·점포를 서로 결합할 때는 행정동 코드, 분기, 서비스 업종 코드가 모두 같아야 한다. 생활인구는 관측일과 시간으로 필터링한 뒤 행정동 코드로 경계를 조회한다.
+
+```sql
+SELECT d.dong_name, s."당월_매출_금액", t."전체_점포_수"
+FROM dong_raw.dong_boundaries d
+JOIN dong_raw.sales_2026 s ON s."행정동_코드" = d.dong_code
+JOIN dong_raw.stores_2026 t USING ("행정동_코드", "기준_년분기_코드", "서비스_업종_코드")
+WHERE d.dong_code = '11110515'
+  AND s."기준_년분기_코드" = '20262' AND s."서비스_업종_코드" = 'CS100010';
+
+SELECT p."일자", p."시간", d.dong_name, p."생활인구합계"
+FROM dong_raw.population_250m p
+LEFT JOIN dong_raw.dong_boundaries d ON d.dong_code = btrim(p."행정동코드")
+WHERE btrim(p."행정동코드") = '11110515'
+  AND p."일자" = '20261031' AND p."시간" = '14';
+```
+
+경계를 다시 적재하려면 SHP를 읽을 수 있는 Python 환경(`pyshp`, `pyproj`, `shapely`)에서 저장소 루트의 원본 ZIP을 사용한다. SQL은 원본 도형을 담으므로 임시 파일로 둔다. 팀 서버의 `trading` DB에 관리자 권한으로 실행한다. 같은 원본을 다시 실행하면 추가 행이 0개다.
+
+```sh
+load_sql=$(mktemp)
+.venv/bin/python scripts/load_dong_boundaries.py > "$load_sql" &&
+  ssh -o BatchMode=yes data@100.120.80.79 \
+    'cd ~/.local/share/trading-area-project/infra/server && docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d trading -f -' < "$load_sql"
+```
+
+코드 대조 범위와 미일치 목록은 [경계 적재 검증 기록](../implementation/2026-11-21-dong-boundaries.md)에 있다.
+
 ## 조기 폐업 분석 자료 조회
 
 [팀 서버 DB 조회](#팀-서버-db-조회)와 같은 Tailscale SSH 경로에서 `dashboard` 읽기 계정으로 `trading`의 `early_closure_v1`을 사용한다. 아래 문장으로 원본 파일 8개의 출처·버전·적재 행 수를 확인한다.
