@@ -34,3 +34,22 @@
 - 필터 오류 또는 필수 값 누락은 HTTP 400 `invalid_filter`다. 조회 DB 오류는 HTTP 503 `database_unavailable`, 저장 JSON 구문 오류는 HTTP 500 `stored_data_error`다.
 
 DB 오류에는 연결 획득·트랜잭션 시작·끊긴 연결의 롤백 실패가 포함된다. `dashboard` 프로필의 연결 획득 대기는 2초이며 전체 HTTP·SQL 실행 시간의 상한은 아니다. 복구·중지·재개와 실측 범위는 [운영 안내](../operations/dashboard-handoff.md)를 따른다.
+
+## 행정동 비교 검증 API
+
+대시보드 프로필의 `/api/dongs`는 팀 DB에 적재한 250m 기반 행정동별 내국인 생활인구와 분기 업종 참고 지표를 읽는다. 현재 관측 장소를 조회하는 `/api/population`은 별도다. 필터 오류는 HTTP 400과 `invalid_filter`, DB 오류는 HTTP 503과 `database_unavailable`로 응답한다.
+
+| GET 경로 | 요청과 결과 |
+| --- | --- |
+| `/api/dongs/catalog` | 두 업종 자료의 최신 공통 분기 `quarter`, 유효한 전체 점포 수가 있는 업종 `industries`, 원천 연령 구간 `ages` |
+| `/api/dongs/population` | `age=20,25&sex=female&weekday=6&start=14&end=17` 형식. 연령은 구간 시작 나이, 요일은 ISO 월=1~일=7, 성별은 `all`, `female`, `male`. 시작 포함·종료 제외, 최대 종료 24시 |
+| `/api/dongs/industry` | `quarter=20262&industry=CS100010` 형식. 행정동별 전체 점포 수 `stores`(개)와 추정매출 `sales`(원). 값별 `null`은 누락 |
+| `/api/dongs/boundaries` | 검증한 서울시 참고 경계의 WGS84 GeoJSON. Feature ID는 행정동 코드. 파일 누락 시 HTTP 404 |
+
+인구 응답의 `periodStart`와 `periodEnd`는 양 끝을 포함한 56일이다. `ageDays`는 한국 시간 기준 최신 적재 관측일 후 경과 일수다. 최신 관측월의 코드표를 사용하고 이름이 연결되지 않은 관측 코드는 코드로 제공한다.
+
+유효일은 선택한 모든 시간에 대상 연령·성별과 내국인 합계가 수치로 관측된 날이다. 선택 교차 셀의 `*`는 결측으로 처리한다. 유효한 시간 평균을 일평균으로, 유효 일평균을 요일 평균으로, 선택 요일 평균을 같은 비중으로 합친다. `targetShare`는 같은 유효 관측에서 구한 타겟 평균을 내국인 생활인구 평균으로 나눈 비율(1은 100%)이며, 분모가 0이면 `null`이다.
+
+`dongs`의 각 동에서 `status`는 `ok`, `insufficient_weekdays`, `missing` 중 하나다. 유효일 0개인 선택 요일이 있으면 전체 `targetMean`과 `targetShare`는 `null`이다. `weekdays`는 요일별 평균과 유효일 수·마지막 유효일을 포함한다. 전체 선택 조건에서 유효일이 0개인 경우에만 같은 원천의 공통 기간 이전 자료를 같은 조건으로 찾아, 요일별 가장 최근 유효 일평균을 `previous`에 날짜와 함께 반환한다. 실제 0은 수치 0으로 반환한다.
+
+업종의 분기 값은 해당 행정동·업종의 전체 분기를 나타낸다. 고객층이나 영업 요일·시간 필터는 인구에 적용한다. 개·폐업률과 분석 담당자가 채택할 통계량은 인계 후 적용한다. [자료 범위와 검증](../implementation/2026-11-21-dong-dashboard.md)

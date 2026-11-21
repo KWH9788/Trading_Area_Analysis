@@ -503,3 +503,20 @@ Remove-Item Env:DONG_FLOW_SCENARIO
 ```
 
 [노트북](../../analysis/notebooks/dong_flow_exploration.ipynb) 파라미터 셀에서 업종·동·성별·복수 연령층·복수 요일·시간을 변경할 수 있다. 기본 실행은 청운효자동 여성 20·30대의 토·일 14~17시를 계산하며, `masked`는 같은 업종·요일·시간에서 창신2동 여성 0~9세를 계산한다. 기본 그림은 `workspace/dong-flow-exploration/figures/`, 변경 조건 그림은 그 안의 `masked/`에 저장된다. 실행본과 입력 CSV도 같은 Git 제외 작업 폴더에 보관한다. [후보별 근거와 수치](../analysis/dong-flow-exploration.md)
+
+## 행정동 비교 검증 화면
+
+프로젝트 분석 환경에 [경계 점검용 패키지](#상권-경계-준비)를 설치한다. [입력 명세](../../evals/seoul-demand-validation-v1.json)의 `areas` ZIP을 명세 경로에 둔 후 저장소 루트에서 실행한다.
+
+```sh
+python scripts/prepare_dong_boundaries.py data/processed/dong-boundaries.geojson
+node --check frontend/src/dongs.js
+cd backend
+sh gradlew bootJar
+```
+
+검증용 대시보드는 [팀 DB 확인](project-server.md#행정동-비교-검증-환경)에 적힌 읽기 전용 테이블이 있는 PostgreSQL과 [대시보드 프로필](#d8d9-api와-대시보드)이 필요하다. 실행 후 `/dongs.html`을 연다. 참고 경계 파일은 Git에서 제외되며, 파일이 없으면 행정동 목록에서 수치를 확인할 수 있다.
+
+자동 검사는 기존 PostgreSQL 백엔드 테스트에 `DONG_TEST_DB=1`을 추가해 실행한다. CI와 같이 테스트용으로 분리한 빈 데이터베이스에 연결한다. 테스트는 트랜잭션 안에서 `dong_raw` 스키마의 합성 자료를 만들고 롤백한다.
+
+브라우저에서는 복수 연령·토요일 14~17시를 적용하고 지도에서 두 동을 차례로 가리킨다. 필터가 유지되며 상세가 달라지는지 확인한다. 업종만 바꿔 지도 범례·채색은 같고 상세 지표만 바뀌는지 비교한다. 참고 경계에 없는 동은 선택 목록에서 조회한다. [검증 사례](../implementation/2026-11-21-dong-dashboard.md)

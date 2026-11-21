@@ -13,6 +13,7 @@
 | `load_living_population_2025.py` | 서버의 2025년 생활인구 원본 ZIP을 `living_file.kind`에 따라 내국인·외국인 테이블에 초기 적재. [서버 운영](../docs/operations/project-server.md#2025년-생활인구-원본-적재) |
 | `load_early_closure.py` | 해시를 확인한 조기 폐업 분석 입력에서 팀 PostgreSQL 적재용 트랜잭션 생성. [서버 운영](../docs/operations/project-server.md#조기-폐업-분석-자료-초기-적재) |
 | `load_dong_boundaries.py` | 공식 행정동 영역 ZIP의 해시·좌표계·도형·코드를 확인해 팀 PostgreSQL 적재용 트랜잭션 생성. [서버 운영](../docs/operations/project-server.md#행정동-경계-적재와-공통-자료-조회) |
+| `prepare_dong_boundaries.py` | 해시를 검증한 서울시 참고 경계를 행정동 비교용 WGS84 GeoJSON으로 변환. [실행 안내](../docs/operations/development.md#행정동-비교-검증-화면) |
 | `load_dong_codes.py` | 서울시 월별 행정동 코드 원본의 해시·월·코드를 확인해 서울 자료 적재용 트랜잭션 생성. [서버 운영](../docs/operations/project-server.md#월별-행정동-코드-조회와-적재) |
 
 협업 테스트는 시스템 임시 폴더에 고유한 Git 저장소를 만들며 진단을 위해 경로를 출력하고 보관합니다. GitHub에는 쓰지 않습니다. 실제 Publish·Complete는 원격 쓰기 작업이므로 요청 범위와 운영 활성화 상태를 먼저 확인합니다.
