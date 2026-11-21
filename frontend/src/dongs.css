@@ -72,14 +72,33 @@
   margin-bottom: 5px; color: #075d51; font-size: .76rem; font-weight: 750;
 }
 .text-button { background: #e3f4ee; border: 0; min-height: 28px; padding: 0 8px; color: #075d51; font-size: .75rem; }
-#dong-detail { color: var(--text); font-size: .85rem; line-height: 1.5; }
-#dong-detail h3 { color: var(--ink); font-size: 1.1rem; margin: 0 0 7px; }
-#dong-detail .metric-group { margin-top: 13px; }
-#dong-detail dl { margin: 5px 0 0; }
-#dong-detail dl div { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
-#dong-detail dt { font-size: .8rem; }
-#dong-detail dd { margin: 0; text-align: right; color: var(--ink); }
-#dong-detail .sources { margin-top: 8px; }
+.dong-metrics { color: var(--text); font-size: .85rem; line-height: 1.5; }
+.dong-metrics h3 { color: var(--ink); font-size: 1.1rem; margin: 0 0 7px; }
+.dong-metrics .metric-group { margin-top: 13px; }
+.dong-metrics dl { margin: 5px 0 0; }
+.dong-metrics dl + dl { margin-top: 0; }
+.dong-metrics dl div { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.dong-metrics dt { font-size: .8rem; }
+.dong-metrics dd { margin: 0; text-align: right; color: var(--ink); }
+.dong-metrics .sources { margin-top: 8px; }
+
+
+.dong-preview {
+  position: absolute; z-index: 6; top: 0; left: 0; width: min(336px, calc(100% - 16px));
+  max-height: calc(100% - 16px); padding: 10px 12px; overflow: hidden; pointer-events: none;
+  border: 1px solid #9ebdb3; border-radius: 11px; background: #fff; box-shadow: 0 8px 24px #213e383b;
+}
+.preview-label { margin-bottom: 3px; color: #075d51; font-size: .73rem; font-weight: 750; }
+.dong-preview .dong-metrics dl div { padding-block: 2px; }
+.dong-preview .metric-group { margin-top: 8px; }
+.dong-preview .industry-metrics th, .dong-preview .industry-metrics td { padding-block: 3px; }
+.dong-preview .population-observations:has(> :nth-child(5)) {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px;
+}
+.dong-preview .population-observations:has(> :nth-child(5)) div {
+  display: block; padding-block: 1px; line-height: 1.25;
+}
+.dong-preview .population-observations:has(> :nth-child(5)) :is(dt, dd) { font-size: .72rem; text-align: left; }
 
 .map-key { position: absolute; z-index: 1; bottom: 16px; left: 18px; width: min(360px, calc(100vw - 92px)); padding: 9px 12px; }
 .map-key summary { cursor: pointer; font-size: .9rem; font-weight: 800; }
@@ -112,7 +131,7 @@
   .map-panel:has(.panel-toggle[aria-expanded="false"]) h2 { font-size: .83rem; }
 }
 
-#dong-detail h4 { margin: 0 0 4px; color: var(--ink); font-size: .85rem; }
+.dong-metrics h4 { margin: 0 0 4px; color: var(--ink); font-size: .85rem; }
 .industry-metrics { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
 .industry-metrics th, .industry-metrics td { vertical-align: middle; padding: 5px 4px; border-bottom: 1px solid #e0eae6; }
 .industry-metrics thead th { font-size: .68rem; color: var(--text); white-space: nowrap; }
