@@ -7,7 +7,6 @@ from zipfile import ZipFile
 
 import numpy as np
 import pandas as pd
-import shapefile
 
 from analysis.src.coffee_boundary_audit import checked_file
 from analysis.src.coffee_location_scope import audit_indicators
@@ -84,6 +83,8 @@ def classify(permits, cutoff, months):
 
 
 def district_reference(path):
+    import shapefile
+
     with ZipFile(path) as archive:
         dbf, = [name for name in archive.namelist() if name.endswith(".dbf")]
         cpg, = [name for name in archive.namelist() if name.endswith(".cpg")]
@@ -100,6 +101,10 @@ def prior_indicators(root, spec, year, districts):
     quarter = (f"{year - 1}2",)
     sales = read_statistics(load_file(root, spec, f"sales-{year-1}.zip"), spec["encoding"], quarter, "CS100010", SALES)
     stores = read_statistics(load_file(root, spec, f"stores-{year-1}.zip"), spec["encoding"], quarter, "CS100010", STORES)
+    return combine_prior_statistics(sales, stores, districts)
+
+
+def combine_prior_statistics(sales, stores, districts):
     metrics = sales.join(stores, how="outer").reset_index()
     metrics["name"] = metrics.sales_name.combine_first(metrics.store_name)
     valid = audit_indicators(metrics)

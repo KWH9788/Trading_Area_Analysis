@@ -465,10 +465,18 @@ python -m nbconvert --to notebook --execute --output-dir workspace/new-store-dat
 
 ## 서울 커피숍 조기 폐업 분석
 
-[입력 명세](../../evals/early-closure-v1.json)의 8개 파일을 `data/raw/` 아래 명세에 적힌 경로에 확보한다. 각 `url`은 서울시 원본 파일 링크다. 입력을 읽을 때 SHA-256을 확인한다. 분석용 Python 환경에서 실행한다.
+기본 입력은 팀 PostgreSQL의 `early_closure_v1`이다. 분석 환경에서 Tailscale에 연결하고 OpenSSH로 [팀 서버 SSH 접속](project-server.md#팀-서버-db-조회)이 되는지 먼저 확인한다. 노트북은 등록된 서버 호스트 키를 사용하고 서버 쪽에서 기존 `dashboard` 계정으로 조회한다. 로컬에는 저장소의 [입력 명세](../../evals/early-closure-v1.json)가 필요하다. DB의 원본 해시 목록·파일별 행 수·관측 종료일을 확인하며 접속 오류나 버전 불일치는 노트북에 표시한다.
+
+저장소 루트에서 분석용 Python 환경을 활성화하고 [노트북](../../analysis/notebooks/coffee_early_closure.ipynb)을 새 커널로 전체 실행한다. 일괄 실행은 다음과 같다.
 
 ```text
 python -m nbconvert --to notebook --execute --output-dir workspace/coffee-early-closure analysis/notebooks/coffee_early_closure.ipynb
 ```
 
 기본값은 12개월이다. `COFFEE_CLOSURE_MONTHS`를 `6`으로 지정한 후 같은 명령을 실행하면 6개월 결과를 확인한다. 그림 네 장과 집계 CSV는 각각 `workspace/coffee-early-closure/12m/`과 `workspace/coffee-early-closure/6m/`에 생성된다. `closure-group-distributions.png`는 폐업 기록 유무별 지표 분포를 보여주고, `closure-group-summary.csv`는 지표별 중앙값과 표본 수를 담는다.
+
+### 로컬 원본으로 재현
+
+[입력 명세](../../evals/early-closure-v1.json)의 8개 파일을 내려받아 `data/raw/` 아래에 준비한다. 원본의 SHA-256을 확인해 읽는다. 자치구 경계 파일을 읽으려면 `pyshp`가 필요하다. [설치 버전](#상권-경계-준비)
+
+분석 환경에서 `COFFEE_CLOSURE_INPUT`을 `files`로 설정한 뒤 같은 노트북을 실행한다. macOS·Linux는 실행 명령 앞에 `COFFEE_CLOSURE_INPUT=files`를 붙이고, PowerShell은 `$env:COFFEE_CLOSURE_INPUT = 'files'`로 설정한다. DB 실행으로 돌아갈 때는 변수를 해제하거나 `db`로 설정한다. 같은 관찰 기간의 출력 경로는 두 입력 방식이 사용하므로 결과를 대조할 때는 먼저 실행한 결과를 따로 보관한다.

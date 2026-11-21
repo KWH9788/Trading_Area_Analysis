@@ -7,10 +7,6 @@ import re
 from zipfile import ZipFile
 
 import pandas as pd
-from pypdf import PdfReader
-from pyproj import CRS
-import shapefile
-from shapely.geometry import shape
 
 
 def checked_file(raw, entry):
@@ -22,6 +18,8 @@ def checked_file(raw, entry):
 
 
 def read_list(raw, entry, *, include_district=False):
+    from pypdf import PdfReader
+
     pdf = PdfReader(checked_file(raw, entry))
     text = "\n".join(page.extract_text() for page in pdf.pages)
     records = []
@@ -44,6 +42,10 @@ def read_list(raw, entry, *, include_district=False):
 
 
 def read_reference(raw, entry, area_types=("A",)):
+    from pyproj import CRS
+    import shapefile
+    from shapely.geometry import shape
+
     with ZipFile(checked_file(raw, entry)) as archive:
         files = {Path(name).suffix: archive.read(name) for name in archive.namelist()}
     if CRS.from_wkt(files[".prj"].decode("ascii")).to_authority() != ("EPSG", "5181"):
