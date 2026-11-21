@@ -510,7 +510,8 @@ Remove-Item Env:DONG_FLOW_SCENARIO
 
 ```sh
 python scripts/prepare_dong_boundaries.py data/processed/dong-boundaries.geojson
-node --check frontend/src/dongs.js
+node --input-type=module --check < frontend/src/dongs.js
+node --test frontend/tests/dong-map.test.mjs
 cd backend
 sh gradlew bootJar
 ```
@@ -519,4 +520,6 @@ sh gradlew bootJar
 
 자동 검사는 기존 PostgreSQL 백엔드 테스트에 `DONG_TEST_DB=1`을 추가해 실행한다. CI와 같이 테스트용으로 분리한 빈 데이터베이스에 연결한다. 테스트는 트랜잭션 안에서 `dong_raw` 스키마의 합성 자료를 만들고 롤백한다.
 
-브라우저에서는 복수 연령·토요일 14~17시를 적용하고 지도에서 두 동을 차례로 가리킨다. 필터가 유지되며 상세가 달라지는지 확인한다. 업종만 바꿔 지도 범례·채색은 같고 상세 지표만 바뀌는지 비교한다. 참고 경계에 없는 동은 선택 목록에서 조회한다. [검증 사례](../implementation/2026-11-21-dong-dashboard.md)
+PC에서 휠이나 확대·축소 버튼으로 확대 수준을 조절하고 지도를 드래그해 이동한다. ‘전체’ 버튼으로 서울 전체 보기로 돌아온다. 지도에 키보드 포커스가 있으면 방향키로 이동하고 `+`, `-`로 확대·축소한다. 필터·상세 패널은 제목줄을 드래그하거나 이동 손잡이에 포커스를 둔 뒤 방향키로 옮긴다. 제목줄의 버튼으로 각 패널을 접고 펼친다.
+
+복수 연령·토요일 14~17시를 적용하고 두 동을 차례로 가리켜 필터가 유지되며 미리보기가 바뀌는지 확인한다. 동을 클릭한 뒤 다른 동에 커서를 올려도 상세가 유지되는지 확인한다. ‘고정 해제’로 미리보기로 돌아간다. 업종만 바꿔 지도 범례·채색은 같고 상세 지표만 바뀌는지 비교한다. 참고 경계에 없는 동은 선택 목록에서 조회한다. [시각화 검증 기록](../implementation/2026-11-21-fullscreen-dong-map.md) · [팀 DB 원천 대조](../implementation/2026-11-21-dong-dashboard.md)

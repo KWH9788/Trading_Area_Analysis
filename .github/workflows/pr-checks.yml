@@ -70,6 +70,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test the dong map viewport
+        run: |
+          node --input-type=module --check < frontend/src/dongs.js
+          node --test frontend/tests/dong-map.test.mjs
       - name: Install Python dependencies for collection and analysis
         run: python -m pip install -r requirements.txt
       - name: Test collection probes and secret handling

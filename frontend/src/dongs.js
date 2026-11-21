@@ -1,9 +1,11 @@
+import { mountDongMap } from "./dong-map.mjs";
+
 const find = (selector) => document.querySelector(selector);
 const form = find("#dong-filters");
 const industry = find("#industry");
 const dongSelect = find("#dong");
-const canvas = find("#dong-map");
-const context = canvas.getContext("2d");
+const frame = find("#dong-frame");
+const detailPanel = find("#detail-panel");
 const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
 const people = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 2 });
 const units = new Intl.NumberFormat("ko-KR");
@@ -16,8 +18,8 @@ let catalog;
 let areas = new Map();
 let metrics = new Map();
 let features = [];
-let paths = [];
-let selected;
+let hovered;
+let pinned;
 let step = 1;
 let populationRequest;
 let industryRequest;
@@ -72,68 +74,12 @@ function renderLegend() {
   }));
 }
 
-function draw() {
-  const bounds = canvas.getBoundingClientRect();
-  const ratio = window.devicePixelRatio || 1;
-  canvas.width = Math.round(bounds.width * ratio);
-  canvas.height = Math.round(bounds.height * ratio);
-  if (!canvas.width || !canvas.height || !features.length) return;
-  const polygons = features.filter((feature) => areas.has(feature.id)).map((feature) => ({
-    code: feature.id,
-    rings: feature.geometry.type === "Polygon" ? feature.geometry.coordinates : feature.geometry.coordinates.flat(),
-  }));
-  const coordinates = polygons.flatMap(({ rings }) => rings.flat());
-  if (!coordinates.length) {
-    paths = [];
-    return;
-  }
-  let west = Infinity;
-  let north = -Infinity;
-  let east = -Infinity;
-  let south = Infinity;
-  for (const [x, y] of coordinates) {
-    west = Math.min(west, x);
-    east = Math.max(east, x);
-    south = Math.min(south, y);
-    north = Math.max(north, y);
-  }
-  const xFactor = Math.cos((north + south) * Math.PI / 360);
-  const spanX = (east - west) * xFactor;
-  const spanY = north - south;
-  const fit = Math.min(canvas.width / spanX, canvas.height / spanY) * 0.92;
-  const left = (canvas.width - spanX * fit) / 2;
-  const top = (canvas.height - spanY * fit) / 2;
-  paths = polygons.map(({ code, rings }) => {
-    const path = new Path2D();
-    for (const ring of rings) {
-      ring.forEach(([x, y], index) => {
-        path[index === 0 ? "moveTo" : "lineTo"](left + (x - west) * xFactor * fit, top + (north - y) * fit);
-      });
-      path.closePath();
-    }
-    return { code, path };
-  });
-  paint();
-}
-
-function paint() {
-  context.clearRect(0, 0, canvas.width, canvas.height);
-  context.lineWidth = 0.7 * (window.devicePixelRatio || 1);
-  context.strokeStyle = "#fff";
-  for (const { code, path } of paths) {
-    const area = areas.get(code);
-    context.fillStyle = area.status === "ok"
-      ? area.targetMean === 0 ? statusColors.zero : colors[Math.min(colors.length - 1, Math.ceil(area.targetMean / step) - 1)]
-      : statusColors[area.status];
-    context.fill(path, "evenodd");
-    context.stroke(path);
-  }
-  const active = paths.find(({ code }) => code === selected);
-  if (active) {
-    context.lineWidth = 2.5 * (window.devicePixelRatio || 1);
-    context.strokeStyle = "#163349";
-    context.stroke(active.path);
-  }
+function fillFor(code) {
+  const area = areas.get(code);
+  if (!area) return undefined;
+  if (area.status !== "ok") return statusColors[area.status];
+  if (area.targetMean === 0) return statusColors.zero;
+  return colors[Math.min(colors.length - 1, Math.ceil(area.targetMean / step) - 1)];
 }
 
 function populationText(value) {
@@ -152,10 +98,13 @@ function row(list, label, value) {
 }
 
 function renderDetail() {
-  const area = areas.get(selected);
+  const area = areas.get(pinned ?? hovered);
   const panel = find("#dong-detail");
+  find("#detail-selection").hidden = !area;
+  find("#detail-state").textContent = pinned ? "상세 고정됨" : "미리보기";
+  find("#unpin").hidden = !pinned;
   if (!area) {
-    panel.textContent = "지도에 커서를 올리거나 목록에서 행정동을 선택하세요.";
+    panel.textContent = "지도에서 동을 가리키면 미리 보고 클릭하면 상세를 고정합니다.";
     return;
   }
   const title = document.createElement("h3");
@@ -201,18 +150,95 @@ function renderDetail() {
   panel.replaceChildren(title, group, business);
 }
 
-function select(code) {
-  if (code === selected) return;
-  selected = code;
-  dongSelect.value = code ?? "";
-  paint();
+function refreshSelection() {
+  dongSelect.value = pinned ?? "";
+  map.select(pinned ?? hovered, Boolean(pinned));
   renderDetail();
+}
+
+function preview(code) {
+  if (pinned || code === hovered) return;
+  hovered = code;
+  refreshSelection();
+}
+
+function pin(code) {
+  pinned = code;
+  hovered = undefined;
+  if (code) {
+    setPanelExpanded(detailPanel, true);
+    raisePanel(detailPanel);
+  }
+  refreshSelection();
+}
+
+const map = mountDongMap(frame, { fillFor, preview, pin });
+const panels = [...document.querySelectorAll(".map-panel")];
+
+function raisePanel(panel) {
+  for (const candidate of panels) candidate.classList.toggle("is-front", candidate === panel);
+}
+
+function setPanelExpanded(panel, expanded) {
+  const button = panel.querySelector(".panel-toggle");
+  const name = panel.querySelector("h2").textContent;
+  button.setAttribute("aria-expanded", String(expanded));
+  button.setAttribute("aria-label", `${name} ${expanded ? "접기" : "펼치기"}`);
+  panel.querySelector(".panel-body").hidden = !expanded;
+}
+
+function movePanel(panel, x, y) {
+  const padding = 8;
+  const right = frame.clientWidth - panel.offsetWidth - padding;
+  const bottom = frame.clientHeight - panel.offsetHeight - padding;
+  panel.style.right = "auto";
+  panel.style.left = `${Math.max(padding, Math.min(right, x))}px`;
+  panel.style.top = `${Math.max(padding, Math.min(bottom, y))}px`;
+}
+
+for (const panel of panels) {
+  const header = panel.querySelector(".panel-header");
+  const grip = panel.querySelector(".panel-grip");
+  const toggle = panel.querySelector(".panel-toggle");
+  let drag;
+  toggle.addEventListener("click", () => setPanelExpanded(panel, toggle.getAttribute("aria-expanded") !== "true"));
+  panel.addEventListener("pointerdown", () => raisePanel(panel));
+  panel.addEventListener("focusin", () => raisePanel(panel));
+  header.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || drag || event.target.closest(".panel-toggle")) return;
+    drag = {
+      id: event.pointerId, x: event.clientX - panel.offsetLeft, y: event.clientY - panel.offsetTop,
+    };
+    header.classList.add("is-dragging");
+    header.setPointerCapture(event.pointerId);
+  });
+  header.addEventListener("pointermove", (event) => {
+    if (drag?.id === event.pointerId) movePanel(panel, event.clientX - drag.x, event.clientY - drag.y);
+  });
+  header.addEventListener("lostpointercapture", (event) => {
+    if (drag?.id !== event.pointerId) return;
+    drag = undefined;
+    header.classList.remove("is-dragging");
+  });
+  grip.addEventListener("keydown", (event) => {
+    const offsets = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] };
+    const offset = offsets[event.key];
+    if (!offset) return;
+    event.preventDefault();
+    movePanel(panel, panel.offsetLeft + offset[0], panel.offsetTop + offset[1]);
+  });
+  const keepVisible = new ResizeObserver(() => {
+    if (panel.style.left) movePanel(panel, panel.offsetLeft, panel.offsetTop);
+  });
+  keepVisible.observe(panel);
+  keepVisible.observe(frame);
+  if (window.matchMedia("(max-width: 760px)").matches) setPanelExpanded(panel, false);
 }
 
 function updateCoverage() {
   const mapped = features.filter((feature) => areas.has(feature.id)).length;
   find("#coverage").textContent = areas.size
-    ? `참고 경계 연결 ${mapped}/${areas.size}개 동 · 경계가 없는 동은 행정동 선택 목록에서 확인하세요.` : "";
+    ? `참고 경계 연결 ${mapped}/${areas.size}개 동 · 경계가 없는 동은 목록에서 조회` : "";
 }
 
 async function loadPopulation(event) {
@@ -237,9 +263,9 @@ async function loadPopulation(event) {
   find("#period").textContent = "조건에 맞는 자료를 불러오는 중입니다.";
   find("#applied").textContent = "";
   areas.clear();
-  paths = [];
-  paint();
-  renderDetail();
+  hovered = undefined;
+  map.render();
+  refreshSelection();
   find("#coverage").textContent = "";
   find("#dong-legend").replaceChildren();
   dongSelect.disabled = true;
@@ -247,7 +273,7 @@ async function loadPopulation(event) {
     const result = await json(`/api/dongs/population?${params}`, request.signal);
     if (populationRequest !== request) return;
     find("#period").textContent = result.periodEnd
-      ? `${result.periodStart} ~ ${result.periodEnd} · 최신 자료 ${result.ageDays}일 전`
+      ? `공통 8주 ${result.periodStart} ~ ${result.periodEnd} · 최신 자료 ${result.ageDays}일 전`
       : "적재된 생활인구 자료가 없습니다.";
     const ageLabel = catalog.ages.filter((age) => ages.includes(String(age.from))).map((age) => age.label).join(", ");
     const sexLabel = { all: "전체", female: "여성", male: "남성" }[data.get("sex")];
@@ -260,12 +286,11 @@ async function loadPopulation(event) {
       new Option([area.district, area.name ?? area.code].filter(Boolean).join(" "), area.code)
     )));
     dongSelect.disabled = !areas.size;
-    if (!areas.has(selected)) selected = undefined;
-    dongSelect.value = selected ?? "";
+    if (!areas.has(pinned)) pinned = undefined;
     if (areas.size) renderLegend();
-    draw();
+    map.render();
     updateCoverage();
-    renderDetail();
+    refreshSelection();
   } catch (error) {
     if (error.name !== "AbortError") find("#period").textContent = "생활인구를 조회하지 못했습니다. 조건을 다시 적용하세요.";
   }
@@ -295,26 +320,27 @@ async function loadIndustry() {
 
 form.addEventListener("submit", loadPopulation);
 industry.addEventListener("change", loadIndustry);
-dongSelect.addEventListener("change", () => select(dongSelect.value));
-canvas.addEventListener("pointermove", (event) => {
-  const bounds = canvas.getBoundingClientRect();
-  const x = (event.clientX - bounds.left) * canvas.width / bounds.width;
-  const y = (event.clientY - bounds.top) * canvas.height / bounds.height;
-  const hit = paths.find(({ path }) => context.isPointInPath(path, x, y, "evenodd"));
-  if (hit) select(hit.code);
+dongSelect.addEventListener("change", () => pin(dongSelect.value || undefined));
+find("#unpin").addEventListener("click", () => {
+  pin(undefined);
+  dongSelect.focus({ preventScroll: true });
 });
-new ResizeObserver(draw).observe(find("#dong-frame"));
+
+function unavailableMap() {
+  find("#map-message").textContent = "참고 경계를 불러오지 못했습니다. 목록에서 행정동을 확인할 수 있습니다.";
+}
 
 json("/api/dongs/boundaries").then((collection) => {
-  features = collection.features;
-  canvas.hidden = false;
-  find("#map-message").hidden = true;
-  draw();
-  updateCoverage();
-  renderDetail();
-}).catch(() => {
-  find("#map-message").textContent = "참고 경계를 불러오지 못했습니다. 목록에서 행정동을 확인할 수 있습니다.";
-});
+  const available = map.setBoundaries(collection.features);
+  if (available) {
+    features = collection.features;
+    find("#map-message").hidden = true;
+    updateCoverage();
+    renderDetail();
+  } else {
+    unavailableMap();
+  }
+}).catch(unavailableMap);
 
 json("/api/dongs/catalog").then((result) => {
   catalog = result;
