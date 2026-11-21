@@ -13,7 +13,7 @@
 
 1·2단계 검토 대기 · [후보별 근거, 그림 및 재현 노트북](../analysis/dong-flow-exploration.md)
 
-3단계 · [업종 표시 항목 B안, 지표 명세와 열린 질문](../analysis/dong-industry-stats.md)
+3단계 · [업종 표시 항목 B안, 지표 명세와 추세선 기준](../analysis/dong-industry-stats.md)
 
 4단계 · [팀 DB 적재·대조 기록](../implementation/2026-11-21-dong-industry-stats.md) · [개발 인계](../analysis/dong-industry-stats.md#개발-인계)
 

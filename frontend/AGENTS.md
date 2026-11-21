@@ -25,4 +25,4 @@ D9 첫 버전은 HTML·CSS·JavaScript와 Canvas를 사용한다. Spring Boot가
 
 ## 폴더 구성과 구현 상태
 
-`src/`에는 두 후보 상권 비교, 참고 경계 지도와 별도 인구 현황 화면이 있습니다. 행정동 비교 검증 화면의 지도 탐색·이동식 패널·업종 참고 지표는 [행정동 비교 실행](../docs/operations/development.md#행정동-비교-검증-화면)을 따릅니다. 첫 버전은 [실행과 결과 확인](../docs/operations/development.md#d8d9-api와-대시보드)에 있습니다.
+`src/`에는 두 후보 상권 비교, 참고 경계 지도와 별도 인구 현황 화면이 있습니다. 행정동 비교 검증 화면의 지도 탐색·이동식 패널·분기 업종 지표는 [행정동 비교 실행](../docs/operations/development.md#행정동-비교-검증-화면)을 따릅니다. 첫 버전은 [실행과 결과 확인](../docs/operations/development.md#d8d9-api와-대시보드)에 있습니다.
