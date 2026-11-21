@@ -1,4 +1,5 @@
 import { mountDongMap } from "./dong-map.mjs";
+import { industryMetricsTable, quarterLabel } from "./dong-industry-metrics.mjs";
 
 const find = (selector) => document.querySelector(selector);
 const form = find("#dong-filters");
@@ -8,7 +9,6 @@ const frame = find("#dong-frame");
 const detailPanel = find("#detail-panel");
 const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
 const people = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 2 });
-const units = new Intl.NumberFormat("ko-KR");
 const percent = new Intl.NumberFormat("ko-KR", { style: "percent", maximumFractionDigits: 2 });
 const colors = ["#c6e8d9", "#86ceb5", "#4aae92", "#217f69", "#0a5146"];
 const statusColors = { zero: "#fff7d1", insufficient_weekdays: "#9b8cb2", missing: "#c9cdd1" };
@@ -16,7 +16,7 @@ const statusLabels = { zero: "0명", insufficient_weekdays: "선택 요일 자�
 
 let catalog;
 let areas = new Map();
-let metrics = new Map();
+let industryDetail;
 let features = [];
 let hovered;
 let pinned;
@@ -124,19 +124,29 @@ function renderDetail() {
     }
   }
 
-  const quarter = catalog?.quarter;
-  const business = document.createElement("div");
+  const business = document.createElement("section");
   business.className = "metric-group";
-  const heading = document.createElement("strong");
+  const heading = document.createElement("h4");
+  const quarter = industryDetail?.quarters.at(-1);
   const chosen = industry.selectedOptions[0]?.textContent;
-  heading.textContent = quarter
-    ? `${chosen} · ${quarter.slice(0, 4)}년 ${quarter.at(-1)}분기 참고 지표` : "업종 참고 지표";
-  const values = document.createElement("dl");
-  const entry = metrics.get(area.code);
-  const stores = entry?.stores;
-  const sales = entry?.sales;
-  row(values, "전체 점포 수", industryStatus || (stores == null ? "자료 없음" : `${units.format(stores)}개`));
-  row(values, "추정매출", industryStatus || (sales == null ? "자료 없음" : `${units.format(sales)}원`));
+  heading.textContent = quarter ? `${chosen} · ${quarterLabel(quarter)}` : "분기 업종 지표";
+  business.append(heading);
+  if (industryStatus || !quarter || !industryDetail.items.length) {
+    const state = document.createElement("p");
+    state.setAttribute("role", "status");
+    state.textContent = industryStatus || "자료 없음";
+    business.append(state);
+  } else {
+    const { items, quarters, dongs } = industryDetail;
+    const entry = dongs.get(area.code);
+    business.append(industryMetricsTable(items, quarters, entry));
+    if (entry?.smallDenominator) {
+      const warning = document.createElement("p");
+      warning.className = "metric-warning";
+      warning.textContent = "점포 수가 적어 변동이 큼";
+      business.append(warning);
+    }
+  }
   const sources = document.createElement("p");
   sources.className = "meta sources";
   const storeSource = document.createElement("a");
@@ -146,7 +156,7 @@ function renderDetail() {
   salesSource.href = "https://data.seoul.go.kr/dataList/OA-22175/S/1/datasetView.do";
   salesSource.textContent = "서울시 추정매출";
   sources.append("출처 ", storeSource, " · ", salesSource);
-  business.append(heading, values, sources);
+  business.append(sources);
   panel.replaceChildren(title, group, business);
 }
 
@@ -298,22 +308,22 @@ async function loadPopulation(event) {
 
 async function loadIndustry() {
   const code = industry.value;
-  if (!catalog.quarter || !code) return;
+  if (!code) return;
   industryRequest?.abort();
   const request = new AbortController();
   industryRequest = request;
-  metrics = new Map();
+  industryDetail = undefined;
   industryStatus = "불러오는 중";
   renderDetail();
   try {
-    const params = new URLSearchParams({ quarter: catalog.quarter, industry: code });
-    const rows = await json(`/api/dongs/industry?${params}`, request.signal);
+    const params = new URLSearchParams({ industry: code });
+    const result = await json(`/api/dongs/industry-detail?${params}`, request.signal);
     if (industryRequest !== request) return;
-    metrics = new Map(rows.map((entry) => [entry.code, entry]));
+    industryDetail = { ...result, dongs: new Map(result.dongs.map((entry) => [entry.code, entry])) };
     industryStatus = "";
   } catch (error) {
-    if (error.name === "AbortError") return;
-    industryStatus = "조회 실패";
+    if (industryRequest !== request || error.name === "AbortError") return;
+    industryStatus = "업종 지표 조회 실패";
   }
   renderDetail();
 }

@@ -1,6 +1,8 @@
 package kr.seoul.trading;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -118,5 +120,59 @@ class DongDashboardPostgresTests {
         assertEquals(90L, metrics.get(1).sales());
         assertEquals(0L, metrics.get(2).stores());
         assertNull(metrics.get(2).sales());
+    }
+
+    @Test
+    void detailUsesVisibleItemsAndKeepsEightConsecutiveQuarterSlots() {
+        jdbc.execute("CREATE SCHEMA dong_stats");
+        jdbc.execute("""
+                CREATE TABLE dong_stats.industry_display_items (
+                    metric_key text, display_name text, unit text, display_order integer, visible boolean
+                );
+                INSERT INTO dong_stats.industry_display_items VALUES
+                    ('transactions', '거래 건수', '건', 2, true),
+                    ('sales', '추정매출', '원', 1, true),
+                    ('opening_rate', '개업률', '%', 3, true),
+                    ('franchises', '프랜차이즈 점포 수', '개', 4, false);
+                CREATE TABLE dong_stats.industry_quarter (
+                    dong_code text, quarter integer, industry text,
+                    openings bigint, closings bigint, total_stores bigint, small_denominator boolean,
+                    sales bigint, transactions bigint, opening_rate numeric, closing_rate numeric,
+                    per_transaction numeric, franchises bigint,
+                    sales_percentile numeric, transactions_percentile numeric, total_stores_percentile numeric,
+                    opening_rate_percentile numeric, closing_rate_percentile numeric,
+                    per_transaction_percentile numeric, franchises_percentile numeric
+                );
+                INSERT INTO dong_stats.industry_quarter
+                    (dong_code, quarter, industry, sales, transactions, total_stores, opening_rate,
+                     openings, closings, small_denominator, sales_percentile, opening_rate_percentile)
+                VALUES ('11110515', 20242, 'CS100010', 7, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+                       ('11110515', 20243, 'CS100010', 50, NULL, NULL, NULL, NULL, NULL, NULL, 20, NULL),
+                       ('11110515', 20251, 'CS100010', 0, NULL, NULL, NULL, NULL, NULL, NULL, 10, NULL),
+                       ('11110515', 20262, 'CS100010', 120, 10, 8, 25, 2, 0, true, 90.25, 33.75),
+                       ('11230515', 20262, 'CS100010', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+                       ('11110515', 20263, 'CS100001', 1, NULL, NULL, NULL, NULL, NULL, NULL, 50, NULL);
+                """);
+
+        var detail = industry.detail("CS100010", null);
+        assertEquals(List.of(20243, 20244, 20251, 20252, 20253, 20254, 20261, 20262), detail.quarters());
+        assertEquals(List.of("sales", "transactions", "opening_rate"),
+                detail.items().stream().map(DongIndustry.DisplayItem::key).toList());
+        var dong = detail.dongs().getFirst();
+        assertEquals("11110515", dong.code());
+        assertEquals(8L, dong.totalStores());
+        assertEquals(2L, dong.openings());
+        assertEquals(0L, dong.closings());
+        assertTrue(dong.smallDenominator());
+        assertEquals(new BigDecimal("90.25"), dong.metrics().get("sales").percentile());
+        assertEquals(Arrays.asList(BigDecimal.valueOf(50), null, BigDecimal.ZERO, null, null, null, null,
+                BigDecimal.valueOf(120)), dong.metrics().get("sales").trend());
+        assertEquals(BigDecimal.valueOf(25), dong.metrics().get("opening_rate").value());
+        assertNull(detail.dongs().getLast().metrics().get("sales").value());
+        assertNull(detail.dongs().getLast().metrics().get("sales").percentile());
+        assertEquals(BigDecimal.ZERO, industry.detail("CS100010", "20251").dongs()
+                .getFirst().metrics().get("sales").value());
+        assertTrue(industry.detail("CS999999", null).quarters().isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> industry.detail("CS100010", "20265"));
     }
 }

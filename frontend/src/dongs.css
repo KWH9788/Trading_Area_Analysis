@@ -111,3 +111,19 @@
   .map-panel:has(.panel-toggle[aria-expanded="false"]) { width: max-content; }
   .map-panel:has(.panel-toggle[aria-expanded="false"]) h2 { font-size: .83rem; }
 }
+
+#dong-detail h4 { margin: 0 0 4px; color: var(--ink); font-size: .85rem; }
+.industry-metrics { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.industry-metrics th, .industry-metrics td { vertical-align: middle; padding: 5px 4px; border-bottom: 1px solid #e0eae6; }
+.industry-metrics thead th { font-size: .68rem; color: var(--text); white-space: nowrap; }
+.industry-metrics thead th:first-child, .industry-metrics tbody th { padding-left: 0; text-align: left; }
+.industry-metrics thead th:nth-child(2) { width: 64px; }
+.industry-metrics thead th:last-child { width: 68px; }
+.industry-metrics tbody th { font-size: .73rem; font-weight: 650; }
+.industry-metrics strong { display: block; color: var(--ink); font-size: .79rem; overflow-wrap: anywhere; }
+.industry-metrics td { text-align: center; font-size: .72rem; }
+.industry-metrics meter { display: block; width: 100%; height: 5px; margin-top: 2px; accent-color: #167566; }
+.industry-metrics meter::-webkit-meter-bar { background: #e2ece8; border: 0; }
+.industry-metrics meter::-webkit-meter-optimum-value { background: #167566; border-radius: 9px; }
+.industry-metrics .metric-trend { width: 100%; height: 25px; }
+.metric-warning { margin-top: 6px; color: #744000; font-size: .75rem; font-weight: 700; }

@@ -53,6 +53,12 @@ public class DongDashboardApi {
         return industry.read(quarter, industryCode);
     }
 
+    @GetMapping("/industry-detail")
+    public DongIndustry.Detail industryDetail(@RequestParam("industry") String industryCode,
+            @RequestParam(value = "quarter", required = false) String quarter) {
+        return industry.detail(industryCode, quarter);
+    }
+
     @GetMapping("/boundaries")
     public ResponseEntity<Resource> boundaries() {
         if (!Files.isRegularFile(boundaries) || !Files.isReadable(boundaries)) {
