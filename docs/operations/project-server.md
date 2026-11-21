@@ -65,6 +65,49 @@ WHERE p."일자" = '20261031' AND p."시간" = '14' AND c.dong_code = '11230515'
 
 재적재할 때는 [서울시 생활인구 안내](https://data.seoul.go.kr/dataVisual/seoul/seoulLivingPopulation.do)에서 내려받아 해시를 고정한 ZIP을 `data/raw/dong-code-reference/SEOUL_ADMI_202301_202610.zip`에 둔다. 저장소 루트에서 `python3 scripts/load_dong_codes.py`로 트랜잭션을 생성한 뒤 위 경계 적재와 같은 관리자 `psql` 절차로 적용한다. 지원하는 관측월과 도형 확인 상태는 [코드표 검증 기록](../implementation/2026-11-21-dong-codes.md)에 있다.
 
+## 행정동 분기 업종 통계 적재
+
+Tailscale SSH 접근과 관리자 실행이 가능한 기기에서 저장소 루트의 Git Bash 또는 POSIX 셸을 사용한다. 실행 명령은 초기 적재와 재적재에 공통이다. `psql -1`이 전체 실행을 한 트랜잭션에 담고 `ON_ERROR_STOP`으로 SQL 오류 시 롤백한다. 원천을 읽어 두 결과 테이블을 갱신하고 `dashboard`에 읽기 권한을 준다. 같은 원천의 재실행에서는 두 INSERT의 적용 행과 DELETE가 모두 0이며 기존 적재 시각과 표시 설정이 유지된다.
+
+```sh
+ssh -o BatchMode=yes -o ConnectTimeout=7 -o StrictHostKeyChecking=yes data@100.120.80.79 \
+  'cd ~/.local/share/trading-area-project/infra/server && docker compose exec -T db psql -X -1 -v ON_ERROR_STOP=1 -U postgres -d trading -f -' \
+  < infra/server/dong_industry_stats.sql
+```
+
+저장소 루트에서 분석 Python으로 읽기 계정 대조를 실행한다. 전 업종의 동 코드·키 중복·원천 관측 및 결측 수와 커피·음료의 값·전년 동기 대비·백분위를 확인한다. 출력에 현재 표시 설정과 개발 인계 사례가 포함된다.
+
+```powershell
+.venv/Scripts/python.exe -m analysis.src.verify_dong_industry_stats
+```
+
+팀 서버 PostgreSQL에서 합성 적재 SQL을 검사할 때는 아래처럼 실행한다. 합성 원천은 임시 테이블을 사용하고 격리된 결과 스키마는 롤백한다. 독립 PostgreSQL에서는 `DONG_STATS_TEST_DSN`으로 합성 검사 연결을 지정할 수 있다. [지표 정의와 개발 인계](../analysis/dong-industry-stats.md)
+
+```powershell
+$env:DONG_STATS_TEST_SSH = '1'
+.venv/Scripts/python.exe -m pytest -q analysis/tests/test_dong_industry_stats.py analysis/tests/test_dong_flow.py
+```
+
+### 업종 표시 프리셋 전환
+
+팀 DB의 관리자 `psql`에서 `preset`을 A, B, C 중 적용할 값으로 설정하고 아래 문장을 실행한다. UPDATE는 표시 여부를 바꾸며, 뒤의 SELECT에서 지표별 적용 결과를 확인한다. A/B/C 이외의 값은 설정을 갱신하지 않는다.
+
+```sql
+\set ON_ERROR_STOP on
+\set preset A
+
+BEGIN;
+UPDATE dong_stats.industry_display_items
+SET visible = (:'preset' = ANY(presets))
+WHERE :'preset' IN ('A', 'B', 'C')
+  AND visible IS DISTINCT FROM (:'preset' = ANY(presets));
+
+SELECT metric_key, display_name, visible
+FROM dong_stats.industry_display_items
+ORDER BY display_order;
+COMMIT;
+```
+
 ## 조기 폐업 분석 자료 조회
 
 [팀 서버 DB 조회](#팀-서버-db-조회)와 같은 Tailscale SSH 경로에서 `dashboard` 읽기 계정으로 `trading`의 `early_closure_v1`을 사용한다. 아래 문장으로 원본 파일 8개의 출처·버전·적재 행 수를 확인한다.

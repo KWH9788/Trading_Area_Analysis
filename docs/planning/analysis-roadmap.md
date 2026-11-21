@@ -13,6 +13,10 @@
 
 1·2단계 검토 대기 · [후보별 근거, 그림 및 재현 노트북](../analysis/dong-flow-exploration.md)
 
+3단계 · [업종 표시 항목 B안, 지표 명세와 열린 질문](../analysis/dong-industry-stats.md)
+
+4단계 · [팀 DB 적재·대조 기록](../implementation/2026-11-21-dong-industry-stats.md) · [개발 인계](../analysis/dong-industry-stats.md#개발-인계)
+
 지도 색상에 사용할 인구 집계와 필터 기준은 [시스템 구현 로드맵](system-roadmap.md)을 따른다. 개발 담당자는 같은 조건에서 DB·API·PC 지도 상세의 값과 단위를 대조한다.
 
 ---
