@@ -1,0 +1,52 @@
+{
+  "checked_on": "2026-11-21",
+  "reference_boundary_sha256": "969f7033bd3609a5fd586790f5b2cfedc638d7647ef45c78f9c75e1dabf79f68",
+  "reference_boundary_codes": 425,
+  "files": [
+    {
+      "file": "data/raw/dong-common-v1/stores-2025.zip",
+      "source": "OA-22172",
+      "download_seq": 7,
+      "sha256": "1eb65713ac04861ac54a765984e9a9072e55288fd1c715409f3cce22782d2e69",
+      "rows": 141218,
+      "period": [
+        "20251",
+        "20254"
+      ],
+      "observed_period_keys": 4,
+      "dong_count": 425,
+      "identical_codes_in_reference_boundary": 425,
+      "columns": 12
+    },
+    {
+      "file": "data/raw/dong-common-v1/LOCAL_PEOPLE_DONG_202606.zip",
+      "source": "OA-14991",
+      "download_seq": 2606,
+      "sha256": "27405c48758ea5d5a8b92fa04758ab77b6964bf2db78b4b0536a748f26dab9ec",
+      "rows": 305280,
+      "period": [
+        "20260601",
+        "20260630"
+      ],
+      "observed_period_keys": 30,
+      "dong_count": 424,
+      "identical_codes_in_reference_boundary": 418,
+      "columns": 32
+    },
+    {
+      "file": "data/raw/dong-common-v1/LOCAL_PEOPLE_DONG_202607.zip",
+      "source": "OA-14991",
+      "download_seq": 2607,
+      "sha256": "c2dbc97bb2d1018d27cede7d47a7b49eedd3a8f6abdd268616fffecbeae3f7bc",
+      "rows": 315456,
+      "period": [
+        "20260701",
+        "20260731"
+      ],
+      "observed_period_keys": 31,
+      "dong_count": 424,
+      "identical_codes_in_reference_boundary": 418,
+      "columns": 32
+    }
+  ]
+}
