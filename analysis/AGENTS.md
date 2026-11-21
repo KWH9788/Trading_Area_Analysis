@@ -2,7 +2,7 @@
 
 ## Module Context
 
-[루트 지침](../AGENTS.md), [분석 스토리](../docs/planning/analysis-story.md), [데이터 명세](../docs/api/data-contract.md)를 확인한다.
+[루트 지침](../AGENTS.md), [분석 로드맵](../docs/planning/analysis-roadmap.md), [분석 스토리](../docs/planning/analysis-story.md), [데이터 명세](../docs/api/data-contract.md)를 확인한다.
 
 2025년 서울 전체의 추정매출·점포·행정동별 생활인구는 서버 DB에서 조회한다. 생활인구의 내국인·외국인 테이블, 공통 조회 뷰, 자료 정의와 누락은 [2025년 상권 분석에 사용할 서버 자료](../docs/analysis/2025-server-inputs.md)를 확인한다.
 
@@ -37,7 +37,7 @@ Python 기준 버전은 `.python-version`, 직접 의존성은 `requirements.txt
 | `src/` | 재사용 가능한 전처리와 지표 계산 |
 | `tests/` | 계산·결측 처리·재현성 검증 |
 
-분석 보고서에 사용할 작업은 [로드맵의 과정 기록·시각화 완료 기준](../docs/planning/roadmap.md#분석-보고서-기록과-시각화-완료-기준)을 따른다. 그림을 재생성하는 코드는 분석 코드에, 생성한 그림은 로컬 작업 결과에 보관한다.
+분석 보고서에 사용할 작업은 [분석 로드맵의 개별 작업 완료 기준](../docs/planning/analysis-roadmap.md#개별-분석-작업의-완료-기준)을 따른다. 그림을 재생성하는 코드는 분석 코드에, 생성한 그림은 로컬 작업 결과에 보관한다.
 
 [커피·음료 매출 요인 실습 노트북](notebooks/coffee_sales_factors.ipynb)은 서버에서 추출한 분석표로 조건 변경과 검산을 수행한다. [실행 안내](../docs/operations/project-server.md#실습-노트북-실행)를 따른다.
 

@@ -6,7 +6,7 @@
 
 ## Tech Stack & Constraints
 
-로컬 PostgreSQL과 팀 서버를 Docker Compose로 구성한다. 운영 구성과 확인 결과는 [서버 운영](../docs/operations/project-server.md)에 있다. PostGIS·Redis 채택은 [로드맵의 검토 항목](../docs/planning/roadmap.md#계획서-기술의-채택-검토)을 따른다.
+로컬 PostgreSQL과 팀 서버를 Docker Compose로 구성한다. 운영 구성과 확인 결과는 [서버 운영](../docs/operations/project-server.md)에 있다. PostGIS·Redis 채택은 [시스템 구현 로드맵의 검토 항목](../docs/planning/system-roadmap.md#계획서-기술의-채택-검토)을 따른다.
 
 ## Implementation Patterns
 

@@ -52,9 +52,9 @@ Trading_Area_Analysis/
 
 ## 개발 시작
 
-작업 지침은 [AGENTS.md](AGENTS.md), 필수 기준은 [핵심 기준](docs/planning/core-decisions.md)을 확인합니다. 다음 작업은 [로드맵](docs/planning/roadmap.md)과 [확인 과제](docs/planning/open-issues.md)를 따릅니다.
+작업 지침은 [AGENTS.md](AGENTS.md), 필수 기준은 [핵심 기준](docs/planning/core-decisions.md)을 확인합니다. 다음 작업은 [분석 로드맵](docs/planning/analysis-roadmap.md)과 [시스템 구현 로드맵](docs/planning/system-roadmap.md)에서 확인합니다. [두 작업이 만나는 지점](docs/planning/roadmap.md#두-작업이-만나는-지점) · [확인 과제](docs/planning/open-issues.md)
 
-분석용 Python과 백엔드·DB 준비 및 검증 명령은 [개발 환경 안내](docs/operations/development.md)에 있습니다. 로컬 대시보드는 Spring Boot에서 HTML·CSS·JavaScript를 제공합니다. 대시보드·수집기·분석·PostgreSQL은 팀 서버에 배포했습니다. 계획서 기술의 채택 여부는 [로드맵의 검토 항목](docs/planning/roadmap.md#계획서-기술의-채택-검토)을 따릅니다. [프로젝트 서버 운영](docs/operations/project-server.md)
+분석용 Python과 백엔드·DB 준비 및 검증 명령은 [개발 환경 안내](docs/operations/development.md)에 있습니다. 로컬 대시보드는 Spring Boot에서 HTML·CSS·JavaScript를 제공합니다. 대시보드·수집기·분석·PostgreSQL은 팀 서버에 배포했습니다. 계획서 기술의 채택 여부는 [시스템 구현 로드맵의 검토 항목](docs/planning/system-roadmap.md#계획서-기술의-채택-검토)을 따릅니다. [프로젝트 서버 운영](docs/operations/project-server.md)
 
 ## 데이터와 해석
 
