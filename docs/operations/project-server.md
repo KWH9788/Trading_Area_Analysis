@@ -88,6 +88,26 @@ $env:DONG_STATS_TEST_SSH = '1'
 .venv/Scripts/python.exe -m pytest -q analysis/tests/test_dong_industry_stats.py analysis/tests/test_dong_flow.py
 ```
 
+### 업종 표시 프리셋 전환
+
+팀 DB의 관리자 `psql`에서 `preset`을 A, B, C 중 적용할 값으로 설정하고 아래 문장을 실행한다. UPDATE는 표시 여부를 바꾸며, 뒤의 SELECT에서 지표별 적용 결과를 확인한다. A/B/C 이외의 값은 설정을 갱신하지 않는다.
+
+```sql
+\set ON_ERROR_STOP on
+\set preset A
+
+BEGIN;
+UPDATE dong_stats.industry_display_items
+SET visible = (:'preset' = ANY(presets))
+WHERE :'preset' IN ('A', 'B', 'C')
+  AND visible IS DISTINCT FROM (:'preset' = ANY(presets));
+
+SELECT metric_key, display_name, visible
+FROM dong_stats.industry_display_items
+ORDER BY display_order;
+COMMIT;
+```
+
 ## 조기 폐업 분석 자료 조회
 
 [팀 서버 DB 조회](#팀-서버-db-조회)와 같은 Tailscale SSH 경로에서 `dashboard` 읽기 계정으로 `trading`의 `early_closure_v1`을 사용한다. 아래 문장으로 원본 파일 8개의 출처·버전·적재 행 수를 확인한다.
