@@ -209,7 +209,7 @@ ssh data@100.120.80.79 'cd ~/.local/share/trading-area-project/infra/server && d
 
 ## 시작과 확인
 
-서버의 배포 경로는 `~/.local/share/trading-area-project`다. 다음 명령은 그 안의 `infra/server`에서 실행한다.
+서버의 배포 경로는 `~/.local/share/trading-area-project`다. 아래는 기존 구성의 시작 명령이다. 시연 대시보드를 다시 띄울 때는 [졸업작품 시연 배포](#졸업작품-시연-배포)의 Compose 명령을 사용한다.
 
 ```sh
 docker compose up -d --wait db dashboard
@@ -306,3 +306,27 @@ python -m jupyterlab analysis/notebooks/coffee_sales_factors.ipynb
 운영 대시보드의 기존 서비스와 별개로 검증용 JAR를 팀 DB에 연결한다. `dashboard` 읽기 계정이 `dong_raw.population_250m`, `dong_raw.dong_codes`, `dong_raw.stores_2026`, `dong_raw.sales_2026`, `dong_stats.industry_quarter`, `dong_stats.industry_display_items`를 조회할 수 있어야 한다. 250m 이전 인구 테이블과 정각 수집 인구는 행정동 집계의 입력에서 제외한다.
 
 참고 경계 생성, 검증 페이지 주소와 확인 조건은 [개발 환경](development.md#행정동-비교-검증-화면)을 따른다. 공식 경계 적재 및 기간 대응, 사용자 과제는 [시스템 구현 로드맵](../planning/system-roadmap.md#현재-구현-상태)에서 관리한다.
+
+## 졸업작품 시연 배포
+
+팀 Tailscale에 연결한 PC에서 [상권콕 시연 화면](http://100.120.80.79:18090/dongs.html)을 연다. 공통 8주 인구와 분기 업종 지표를 제공한다. 시연 기준은 2023년 참고 경계로 연결된 지도 422개 동과 목록 427개 동이다.
+
+`compose.demo.yaml`은 대시보드의 JAR와 GeoJSON을 서버 배포 폴더의 `releases/dong-demo/current/`에서 읽기 전용으로 마운트한다. `current`는 배포한 소스 커밋 이름의 디렉터리를 가리킨다. 정각 수집기는 기존 경로의 JAR를 사용한다. 대시보드는 기존 팀 주소와 18090 포트를 사용한다. [실제 시연 검증 기록](../implementation/2026-11-21-dong-demo-deployment.md)
+
+갱신하려면 [개발 환경](development.md#행정동-비교-검증-화면)에서 JAR와 GeoJSON을 생성한다. 배포 폴더의 `releases/dong-demo/<커밋 SHA>/`에 `service.jar`, `dong-boundaries.geojson`과 해시 목록을 전송해 대조한다. 해당 커밋의 `infra/server/compose.demo.yaml`도 같은 서버 경로에 둔다. 아래 명령은 서버 배포 폴더의 `infra/server`에서 실행한다. `release_id`에는 전송과 해시 확인을 마친 커밋 SHA를 사용한다.
+
+```sh
+release_dir=../../releases/dong-demo
+test -f "$release_dir/$release_id/service.jar" && test -f "$release_dir/$release_id/dong-boundaries.geojson" &&
+  ln -s "$release_id" "$release_dir/.next" &&
+  mv -Tf "$release_dir/.next" "$release_dir/current" &&
+  docker compose -f compose.yaml -f compose.hourly.yaml -f compose.demo.yaml \
+    up -d --no-deps --force-recreate --wait --wait-timeout 30 dashboard
+```
+
+시연 주소에서 필터 변경, 지도 확대, 동 미리보기와 고정, 기준 분기 지표와 추세선을 확인한다. 경계가 없는 동은 목록에서 조회한다. API가 응답하지 않으면 위 Compose 파일 조합으로 `logs --tail 50 dashboard`를 실행한다. 직전 시연 버전으로 돌아가려면 `release_id`를 직전 버전으로 지정하고 다시 적용한다. 시연 전 대시보드를 복구할 때는 기존 JAR로 다음을 실행한다.
+
+```sh
+docker compose -f compose.yaml -f compose.hourly.yaml \
+  up -d --no-deps --force-recreate --wait --wait-timeout 30 dashboard
+```
