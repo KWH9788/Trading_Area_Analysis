@@ -138,7 +138,7 @@ def input_versions(workspace=WORKSPACE):
 
 
 def representative_dongs(quarters):
-    """2025년 커피 거래가 네 분기 모두 있는 동의 연간 합계를 기준으로 고른다."""
+    """선택 업종이 바뀌어도 비교선은 2025년 커피(CS100010) 네 분기 거래 합계로 고정한다."""
     sample = quarters.loc[
         quarters["industry"].eq("CS100010") & quarters["quarter"].str.startswith("2025")
     ]
@@ -188,7 +188,13 @@ def quarter_coverage(values):
         observed = values[metric]
         counts = pd.DataFrame({
             "observed": observed.notna(), "unavailable": observed.isna(), "zeros": observed.eq(0),
-        }).groupby(level="quarter").sum()
+        })
+        if metric in RATE_COUNTS:
+            # False는 검산 불일치다. 검산에 필요한 입력이 없으면 미판정이다.
+            mismatch = values[f"{metric}_match"].eq(False).fillna(False)
+            counts["unavailable"] &= ~mismatch
+            counts["rate_mismatch"] = mismatch
+        counts = counts.groupby(level="quarter").sum()
         denominator = DENOMINATORS.get(metric)
         if denominator:
             base = values[denominator]

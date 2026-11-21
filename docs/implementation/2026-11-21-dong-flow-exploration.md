@@ -30,6 +30,8 @@ Windows PowerShell, Python 3.13.5, pandas 2.2.3, Matplotlib 3.10.3, pytest 9.2.0
 
 팀 DB의 독립 SQL로 DF-A2의 추정매출 4,403,365,282원, 거래 350,831건, 전체 점포 124개, 개업 10건, 폐업 7건을 직접 확인했다. DF-B3의 요일 동등 가중 타겟 6,184.993333명과 공휴일 제외 6,283.560764명, DF-B4의 9월 27일 15시와 10월 17일 14시 `*`를 대조했다. 로컬 증거는 `workspace/dong-flow-exploration/`의 `default.ipynb`, `masked.ipynb`, 각 조건의 `*-verification.txt`, `independent-check.csv`에 있다. `figures/`와 `figures/masked/`의 PNG 5장씩은 각 노트북의 표시 출력과 바이트 단위로 일치했다. [그림과 수치 연결](../analysis/dong-flow-exploration.md)
 
+후속 리뷰에서 토요일 평균 7,115.304583명을 소수 둘째 자리인 7,115.30명으로 표시하고 공표율 검산 불일치를 별도 집계했다. 합성 검사 9개와 기본 조건 새 커널 실행은 모두 종료 코드 0이다. 기존 커피 분기 지표와 관측 범위, 대표 동은 이전 버전과 일치했고 개·폐업률 검산 불일치는 18개 분기에서 각각 0건이었다. 기본 노트북 재실행본 `workspace/dong-flow-exploration/review-default.ipynb`의 인구 표와 PNG 5장은 이전 기본 실행본과 일치했다.
+
 ## 미완료와 한계
 
 원천 행별 수집 시각, 분기별 적용 경계와 매출·점포의 추정 모집단, 개·폐업률 공식 반올림 절차, 두 인구 원천의 장기 비교 가능성은 미확인이다. 확인한 수치와 그림은 검토 대기 중인 후보 근거다. 표시 항목 결정과 DB 적재는 로드맵의 후속 단계다.

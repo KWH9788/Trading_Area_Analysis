@@ -6,6 +6,7 @@ import pandas as pd
 from analysis.src.dong_flow import (
     hourly_panel,
     population_summary,
+    quarter_coverage,
     quarterly_metrics,
     target_columns,
 )
@@ -110,3 +111,27 @@ class DongFlowTests(unittest.TestCase):
         assert values.at["20231", "sales_yoy"] == 80
         assert np.isnan(values.at["20231", "transactions_yoy"])
         assert np.isnan(values.at["20222", "sales"])
+
+    def test_rate_coverage_distinguishes_mismatch_from_missing(self):
+        base = {"quarter": "20221", "industry": "CS100010", "sales": 1000,
+                "transactions": 10, "total_stores": 10, "ordinary_stores": 10,
+                "franchises": 0, "openings": 2, "closings": 0, "closing_rate": 0}
+        quarter_data = pd.DataFrame([
+            {**base, "dong_code": "11110515", "opening_rate": 20},
+            {**base, "dong_code": "11110680", "opening_rate": 30},
+            {**base, "dong_code": "11110690", "opening_rate": np.nan},
+        ])
+        values = quarterly_metrics(quarter_data, "CS100010", quarter_data["dong_code"])
+        mismatch_key = ("20221", "11110680")
+        assert values.at[mismatch_key, "opening_rate_raw"] == 30
+        assert not values.at[mismatch_key, "opening_rate_match"]
+        assert np.isnan(values.at[mismatch_key, "opening_rate"])
+        assert pd.isna(values.at[("20221", "11110690"), "opening_rate_match"])
+        assert np.isnan(values.at[mismatch_key, "opening_rate_percentile"])
+
+        coverage = quarter_coverage(values)
+        counts = coverage.loc[("opening_rate", "20221")]
+        assert counts["observed"] == 1
+        assert counts["unavailable"] == 1
+        assert counts["rate_mismatch"] == 1
+        assert coverage.at[("closing_rate", "20221"), "rate_mismatch"] == 0
