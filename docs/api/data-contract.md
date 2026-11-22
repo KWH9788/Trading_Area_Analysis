@@ -17,6 +17,8 @@
 
 지도용 행정동 내국인 생활인구(250m)는 서울시·KT의 같은 자료에서 월별 파일 이력과 Open API 최신분을 연결한다. 원천 `YMD`, `TT`, `H_DNG_CD`는 한국 시간의 관측일·시간대·행정동 코드다. `SPOP`과 `M00`~`M70`, `F00`~`F70`의 각 연령 구간은 추정 인원(명)이며 공개 파일의 합계·성별×연령 열에 대응한다. 가린 값 `*`는 보존한다. [공식 데이터셋](https://data.seoul.go.kr/dataList/OA-23016/S/1/datasetView.do) · [적재 기준](../operations/project-server.md#행정동-생활인구-일별-갱신)
 
+지도용 분기 업종 자동 적재는 서울시 행정동 추정매출 `VwsmAdstrdSelngW`와 점포 `VwsmAdstrdStorW`를 사용한다. `STDR_YYQU_CD`로 다음 분기를 요청하고, 각 원천에서 동일 분기·행정동·업종의 유일성을 검사한다. 2026년 이후 원천의 기존 열 이름으로 저장하며, `SIMILR_INDUTY_STOR_CO`는 `전체_점포_수`에 대응한다. 공개 파일의 과거 이력과 원천별 누락 허용 기준을 유지한다. [매출](https://data.seoul.go.kr/dataList/OA-22175/S/1/datasetView.do) · [점포](https://data.seoul.go.kr/dataList/OA-22172/S/1/datasetView.do) · [분기 원천·지표 적재](../operations/project-server.md#행정동-분기-업종-통계-자동-갱신)
+
 조기 폐업 분석용 인허가·행정동 통계와 파일별 출처·해시는 팀 DB의 별도 스키마에서 조회한다. [공유 자료의 단위와 열](../operations/project-server.md#조기-폐업-분석-자료-조회)
 
 공식 출처: [서울 실시간 도시데이터](https://data.seoul.go.kr/dataList/OA-21285/A/1/datasetView.do), [서울시 추정매출 데이터](https://data.seoul.go.kr/dataList/OA-15572/F/1/datasetView.do), [서울시 인증키 안내](https://data.seoul.go.kr/together/mypage/actkeyMain.do).

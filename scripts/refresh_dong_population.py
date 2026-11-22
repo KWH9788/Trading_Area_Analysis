@@ -28,9 +28,13 @@ class RefreshError(Exception):
 
 
 def fetch_page(key, day, first, last):
+    return request_page(key, SERVICE, day.strftime("%Y%m%d"), first, last)
+
+
+def request_page(key, service, period, first, last):
     connection = HTTPConnection("openapi.seoul.go.kr", 8088, timeout=20)
     try:
-        connection.request("GET", f"/{key}/json/{SERVICE}/{first}/{last}/{day:%Y%m%d}/")
+        connection.request("GET", f"/{key}/json/{service}/{first}/{last}/{period}/")
         with connection.getresponse() as response:
             if response.status != 200:
                 raise RefreshError(f"source HTTP {response.status}")
@@ -126,14 +130,9 @@ def refresh(connection, key, today, fetch=fetch_page):
         day += timedelta(days=1)
 
 
-def main():
+def run_job(args, job, run_at):
     import psycopg
 
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--key-file", type=Path, required=True)
-    parser.add_argument("--daily", action="store_true")
-    parser.add_argument("--acknowledge-http", action="store_true", required=True)
-    args = parser.parse_args()
     try:
         key = read_key(args.key_file)
         url, user, password = database_config(os.environ)
@@ -145,7 +144,7 @@ def main():
         status = 0
         try:
             with psycopg.connect(url, user=user, password=password, autocommit=True, connect_timeout=10) as connection:
-                refresh(connection, key, datetime.now(SEOUL).date())
+                job(connection, key, datetime.now(SEOUL).date())
         except (RefreshError, psycopg.Error, ValueError) as exc:
             detail = str(exc) if isinstance(exc, RefreshError) else type(exc).__name__
             print(f"refresh failed: {detail}", file=sys.stderr, flush=True)
@@ -153,8 +152,17 @@ def main():
         if not args.daily:
             return status
         now = datetime.now(SEOUL)
-        next_run = datetime.combine(now.date() + timedelta(days=1), time(9), SEOUL)
+        next_run = datetime.combine(now.date() + timedelta(days=1), run_at, SEOUL)
+        print(f"next scheduled run: {next_run.isoformat(timespec='minutes')}", flush=True)
         sleep((next_run - now).total_seconds())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--key-file", type=Path, required=True)
+    parser.add_argument("--daily", action="store_true")
+    parser.add_argument("--acknowledge-http", action="store_true", required=True)
+    return run_job(parser.parse_args(), refresh, time(9))
 
 
 if __name__ == "__main__":

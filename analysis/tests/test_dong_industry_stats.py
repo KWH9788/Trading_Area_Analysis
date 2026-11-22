@@ -56,7 +56,7 @@ def fixture_query():
     {load}
     UPDATE {schema}.industry_quarter SET loaded_at = '2000-01-01T00:00:00Z';
     UPDATE {schema}.industry_display_items SET visible = 'A' = ANY(presets);
-    DROP TABLE source_sales, source_stores, next_industry_quarter;
+    DROP TABLE industry_window, source_sales, source_stores, next_industry_quarter;
     {load}
     SELECT json_build_object(
         'rows', (SELECT json_object_agg(dong_code, to_jsonb(q))

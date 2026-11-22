@@ -62,6 +62,19 @@ VALUES
     ('franchises', '프랜차이즈 점포 수', '개', 7, false, ARRAY['C'])
 ON CONFLICT (metric_key) DO NOTHING;
 
+-- BEGIN QUARTER CALCULATION
+CREATE TEMP TABLE industry_window ON COMMIT DROP AS
+WITH requested AS (
+    SELECT nullif(current_setting('trading.industry_refresh_quarter', true), '')::integer AS quarter
+), available AS (
+    SELECT "기준_년분기_코드"::integer AS quarter FROM dong_raw.sales_2026
+    INTERSECT
+    SELECT "기준_년분기_코드"::integer FROM dong_raw.stores_2026
+)
+SELECT requested.quarter AS target, coalesce(requested.quarter, greatest(20262, max(available.quarter))) AS last_quarter
+FROM requested LEFT JOIN available ON requested.quarter IS NULL
+GROUP BY requested.quarter;
+
 -- dong_flow_quarters.sql의 원천 열 대응과 동·분기·업종 키를 사용한다.
 CREATE TEMP TABLE source_sales ON COMMIT DROP AS
 WITH sales_rows AS (
@@ -77,7 +90,7 @@ SELECT "행정동_코드"::text AS dong_code, "기준_년분기_코드"::integer
        "서비스_업종_코드"::text AS industry, "서비스_업종_코드_명" AS industry_name,
        "당월_매출_금액"::bigint AS sales, "당월_매출_건수"::bigint AS transactions, source
 FROM sales_rows
-WHERE "기준_년분기_코드"::integer BETWEEN 20221 AND 20262
+WHERE "기준_년분기_코드"::integer BETWEEN 20221 AND (SELECT last_quarter FROM industry_window)
   AND "기준_년분기_코드"::integer % 10 BETWEEN 1 AND 4;
 
 CREATE TEMP TABLE source_stores ON COMMIT DROP AS
@@ -98,7 +111,7 @@ SELECT "행정동_코드"::text AS dong_code, "기준_년분기_코드"::integer
        "폐업_률"::numeric AS closing_rate, "폐업_점포_수"::bigint AS closings,
        "프랜차이즈_점포_수"::bigint AS franchises, source
 FROM store_rows
-WHERE "기준_년분기_코드"::integer BETWEEN 20221 AND 20262
+WHERE "기준_년분기_코드"::integer BETWEEN 20221 AND (SELECT last_quarter FROM industry_window)
   AND "기준_년분기_코드"::integer % 10 BETWEEN 1 AND 4;
 
 ALTER TABLE source_sales ADD PRIMARY KEY (dong_code, quarter, industry);
@@ -109,8 +122,10 @@ ANALYZE source_stores;
 CREATE TEMP TABLE next_industry_quarter ON COMMIT DROP AS
 WITH quarters AS (
     SELECT year * 10 + quarter AS quarter
-    FROM generate_series(2022, 2026) AS year CROSS JOIN generate_series(1, 4) AS quarter
-    WHERE year * 10 + quarter <= 20262
+    FROM industry_window
+    CROSS JOIN generate_series(coalesce((target - 10) / 10, 2022), last_quarter / 10) AS year
+    CROSS JOIN generate_series(1, 4) AS quarter
+    WHERE year * 10 + quarter BETWEEN coalesce(target - 10, 20221) AND last_quarter
 ), dongs AS (
     SELECT dong_code FROM source_sales
     UNION SELECT dong_code FROM source_stores
@@ -270,6 +285,7 @@ SELECT
         opening_rate_percentile, closing_rate_percentile, per_transaction_percentile, franchises_percentile,
         value_missing_reasons, yoy_missing_reasons
 FROM next_industry_quarter
+-- END QUARTER INSERT SOURCE
 ON CONFLICT (dong_code, quarter, industry) DO UPDATE SET (
         industry_name, openings, closings, small_denominator, sales_source, stores_source, sales, transactions,
         total_stores, opening_rate, closing_rate, per_transaction, franchises, sales_yoy, transactions_yoy,

@@ -512,6 +512,12 @@ Remove-Item Env:DONG_FLOW_SCENARIO
 python -m unittest discover -s tests/integration -p test_dong_population_refresh.py -v
 ```
 
+분기 자동 갱신의 DB 검사는 같은 조건의 격리 DSN을 `DONG_INDUSTRY_REFRESH_TEST_DSN`으로 전달한다. 신규 분기 공개와 기존 분기 보존을 함께 대조한다.
+
+```powershell
+python -m unittest discover -s tests/integration -p test_dong_industry_refresh.py -v
+```
+
 프로젝트 분석 환경에 [경계 점검용 패키지](#상권-경계-준비)를 설치한다. [입력 명세](../../evals/seoul-demand-validation-v1.json)의 `areas` ZIP을 명세 경로에 둔 후 저장소 루트에서 실행한다.
 
 ```sh

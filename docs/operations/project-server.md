@@ -88,6 +88,8 @@ docker compose exec -T db psql -U postgres -d trading -c \
 
 첫 실행 뒤 이력의 최신 관측일과 `/api/dongs/population` 응답의 `periodEnd`가 일치하는지 대조한다. 반복 실행에서 이미 적재된 날의 행 수와 증거 기록이 유지되는지 확인한다. 일시 중지에는 같은 Compose 파일 조합으로 `stop dong-population-daily`를 사용한다. [구현 및 검증 범위](../implementation/2026-11-22-dong-population-refresh.md)
 
+2026-11-22에 시연 JAR와 일별 서비스를 적용했다. 첫 실행은 11월 1~18일 184,464행을 추가했고 지도 API의 최신 관측일이 11월 18일로 바뀌었다. [운영 확인 기록](../implementation/2026-11-22-daily-dong-refresh-operations.md)
+
 ## 행정동 분기 업종 통계 적재
 
 Tailscale SSH 접근과 관리자 실행이 가능한 기기에서 저장소 루트의 Git Bash 또는 POSIX 셸을 사용한다. 실행 명령은 초기 적재와 재적재에 공통이다. `psql -1`이 전체 실행을 한 트랜잭션에 담고 `ON_ERROR_STOP`으로 SQL 오류 시 롤백한다. 원천을 읽어 두 결과 테이블을 갱신하고 `dashboard`에 읽기 권한을 준다. 같은 원천의 재실행에서는 두 INSERT의 적용 행과 DELETE가 모두 0이며 기존 적재 시각과 표시 설정이 유지된다.
@@ -130,6 +132,24 @@ FROM dong_stats.industry_display_items
 ORDER BY display_order;
 COMMIT;
 ```
+
+## 행정동 분기 업종 통계 자동 갱신
+
+기존 분기 자료와 가공 지표가 있는 팀 DB에서 시작한다. 서비스는 시작 시 한 번, 이후 한국 시간 매일 오전 9시 15분에 현재 DB의 다음 완료 분기를 확인한다. 서울시 매출·점포 API에 같은 분기를 요청한다. 둘 중 하나라도 공개 전이면 기존 분기가 계속 조회된다. 기존 분기의 공식 정정은 수동 확인 대상으로 둔다. [매출 원천](https://data.seoul.go.kr/dataList/OA-22175/S/1/datasetView.do) · [점포 원천](https://data.seoul.go.kr/dataList/OA-22172/S/1/datasetView.do)
+
+두 원천의 페이지별 건수·분기·키를 검증한 뒤 원천과 가공 지표를 같은 트랜잭션에 추가한다. 기존 지표 산식과 표시 설정을 재사용한다. 원천이나 지표 검증에 실패하면 두 원천과 지표의 추가를 모두 롤백한다. 성공한 분기만 `dong_stats.industry_quarter_refresh`에 원천별 행 수, 지표 행 수, 수집 시각과 적재 시각을 남긴다.
+
+서버 `infra/server`에 새 Compose와 마이그레이션, 갱신된 `dong_industry_stats.sql`을 둔다. `scripts/`에는 업종 갱신기와 같은 버전의 생활인구 갱신기를 둔다. 서울시 키와 HTTP 전송 조건은 [생활인구 운영 절차](#행정동-생활인구-일별-갱신)를 따른다. API는 요청당 최대 1,000행을 사용한다. 2026년 2분기와 같은 크기라면 공개 확인 2회와 전체 매출 17회·점포 36회가 필요하다.
+
+```sh
+docker compose exec -T db psql -X -1 -v ON_ERROR_STOP=1 -U postgres -d trading < dong_industry_refresh.sql
+docker compose -f compose.yaml -f compose.dong-industry.yaml up -d --build --no-deps dong-industry-daily
+docker compose -f compose.yaml -f compose.dong-industry.yaml logs --tail 30 dong-industry-daily
+docker compose exec -T db psql -U postgres -d trading -c \
+  'SELECT * FROM dong_stats.industry_quarter_refresh ORDER BY quarter DESC LIMIT 4;'
+```
+
+새 분기가 공개된 뒤에는 적재 이력과 `/api/dongs/catalog` 기준 분기, `/api/dongs/industry-detail`의 최신 분기를 대조한다. 공개 대기 중에는 로그가 `waiting for both releases`를 표시하고 기존 분기가 조회된다. 일시 중지는 같은 Compose 조합으로 `stop dong-industry-daily`를 실행한다. 매출·점포 원천과 가공 지표를 수동으로 갱신할 때는 위 자동 서비스를 잠시 중지하고 [수동 적재 절차](#행정동-분기-업종-통계-적재)를 따른다.
 
 ## 조기 폐업 분석 자료 조회
 
