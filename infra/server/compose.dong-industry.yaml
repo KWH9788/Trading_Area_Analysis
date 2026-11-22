@@ -1,0 +1,20 @@
+services:
+  dong-industry-daily:
+    extends:
+      file: compose.yaml
+      service: collector
+    restart: unless-stopped
+    volumes:
+      - type: bind
+        source: ./.env.seoul-population-key
+        target: /run/secrets/seoul-population-key
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./dong_industry_stats.sql
+        target: /app/dong_industry_stats.sql
+        read_only: true
+        bind:
+          create_host_path: false
+    command: ["python", "scripts/refresh_dong_industry.py", "--acknowledge-http", "--daily", "--key-file", "/run/secrets/seoul-population-key", "--stats-sql", "/app/dong_industry_stats.sql"]

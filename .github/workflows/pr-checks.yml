@@ -101,6 +101,10 @@ jobs:
         env:
           DONG_POPULATION_TEST_DSN: postgresql://trading_test:local-test-only@127.0.0.1:5432/trading_test
         run: python -m unittest discover -s tests/integration -p 'test_dong_population_refresh.py' -v
+      - name: Test incremental industry publication with PostgreSQL
+        env:
+          DONG_INDUSTRY_REFRESH_TEST_DSN: postgresql://trading_test:local-test-only@127.0.0.1:5432/trading_test
+        run: python -m unittest discover -s tests/integration -p 'test_dong_industry_refresh.py' -v
       - name: Test PostgreSQL collector coordination
         env:
           D3_TEST_DB: '1'
