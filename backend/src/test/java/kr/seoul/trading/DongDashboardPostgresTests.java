@@ -87,6 +87,19 @@ class DongDashboardPostgresTests {
         assertTrue(saturday.get(4).previous().isEmpty());
         assertThrows(IllegalArgumentException.class, () -> population.read(List.of(21), "female", List.of(6), 14, 16));
         assertThrows(IllegalArgumentException.class, () -> population.read(List.of(20), "female", List.of(6), 17, 14));
+
+        jdbc.execute("""
+                INSERT INTO dong_raw.population_250m VALUES
+                    ('20261101', '14', '11110001', '80', '20', '20'),
+                    ('20261101', '14', '11110006', '60', '10', '10');
+                INSERT INTO dong_raw.dong_codes VALUES ('202612', '11110006', '미래 동 이름', '테스트구');
+                """);
+        var refreshed = population.read(List.of(20, 25), "female", List.of(7), 14, 15);
+        assertEquals(LocalDate.of(2026, 11, 1), refreshed.periodEnd());
+        assertEquals("균등 가중", refreshed.dongs().getFirst().name());
+        assertEquals(40, refreshed.dongs().getFirst().targetMean().intValueExact());
+        assertEquals("11110006", refreshed.dongs().getLast().code());
+        assertNull(refreshed.dongs().getLast().name());
     }
 
     @Test

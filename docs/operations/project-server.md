@@ -65,6 +65,29 @@ WHERE p."일자" = '20261031' AND p."시간" = '14' AND c.dong_code = '11230515'
 
 재적재할 때는 [서울시 생활인구 안내](https://data.seoul.go.kr/dataVisual/seoul/seoulLivingPopulation.do)에서 내려받아 해시를 고정한 ZIP을 `data/raw/dong-code-reference/SEOUL_ADMI_202301_202610.zip`에 둔다. 저장소 루트에서 `python3 scripts/load_dong_codes.py`로 트랜잭션을 생성한 뒤 위 경계 적재와 같은 관리자 `psql` 절차로 적용한다. 지원하는 관측월과 도형 확인 상태는 [코드표 검증 기록](../implementation/2026-11-21-dong-codes.md)에 있다.
 
+## 행정동 생활인구 일별 갱신
+
+지도용 250m 생활인구 과거 파일을 적재한 DB에서 시작한다. 일별 서비스는 시작 시 한 번, 이후 한국 시간 매일 오전 9시에 실행한다. 마지막으로 적재된 관측일 다음 날부터 날짜별로 조회하고, 한 실행에서 최대 31일을 처리한다. 소스가 아직 해당 날짜를 제공하지 않으면 다음 실행에서 같은 날부터 확인한다. 서울시 공개 목록은 Open API의 최근 2개월 제공을 안내하므로, 그 범위를 넘긴 공백은 같은 250m 월별 파일로 먼저 채운다. [서울시 원천과 이용 조건](https://data.seoul.go.kr/dataList/OA-23016/S/1/datasetView.do)
+
+하루의 모든 페이지에서 관측일·건수·동별 24개 시간과 중복 여부를 대조한다. 검사를 마친 날을 기존 `dong_raw.population_250m`에 추가하고 `dong_raw.population_250m_refresh`에 관측일·수집 시각·적재 시각·행 수를 같은 트랜잭션으로 남긴다. 누락·충돌·호출 오류가 있는 날은 중단하고 이후 날짜를 건너뛰어 적재하지 않는다. 역사 자료의 `*`와 같은 값은 결측으로 유지한다. 최신 관측월 코드표의 적재가 늦으면 조회 API는 이전 등록 코드표를 사용한다.
+
+팀 운영에서 먼저 조회 JAR에 최신 관측월 코드표 처리 변경을 배포한다. 서버의 `infra/server`에서 관리 계정으로 마이그레이션을 한 트랜잭션으로 적용한다. 이 과정은 정규화한 날짜·시간·행정동 키에 유일 인덱스를 만들고 기존 수집 계정에 대상 테이블 읽기·삽입 권한을 준다.
+
+```sh
+docker compose exec -T db psql -U postgres -d trading -1 -v ON_ERROR_STOP=1 < dong_population_refresh.sql
+```
+
+서울시 명세의 요청 주소는 HTTP이며 키는 URL 경로에 포함된다. 서버의 기존 서울시 키 파일 `.env.seoul-population-key`는 읽기 전용으로 마운트한다. 전송 조건과 인증키 호출 한도를 확인한 환경에서 갱신 서비스를 시작한다. 한 페이지는 최대 1,000행이며 공개 표본의 10,248행을 기준으로 하루치 조회에 11회가 필요하다. 실행·오류 로그에는 키와 URL을 기록하지 않는다.
+
+```sh
+docker compose -f compose.yaml -f compose.dong-population.yaml up -d --build --no-deps dong-population-daily
+docker compose -f compose.yaml -f compose.dong-population.yaml logs --tail 30 dong-population-daily
+docker compose exec -T db psql -U postgres -d trading -c \
+  'SELECT observed_on, row_count, collected_at, loaded_at FROM dong_raw.population_250m_refresh ORDER BY observed_on DESC LIMIT 7;'
+```
+
+첫 실행 뒤 이력의 최신 관측일과 `/api/dongs/population` 응답의 `periodEnd`가 일치하는지 대조한다. 반복 실행에서 이미 적재된 날의 행 수와 증거 기록이 유지되는지 확인한다. 일시 중지에는 같은 Compose 파일 조합으로 `stop dong-population-daily`를 사용한다. [구현 및 검증 범위](../implementation/2026-11-22-dong-population-refresh.md)
+
 ## 행정동 분기 업종 통계 적재
 
 Tailscale SSH 접근과 관리자 실행이 가능한 기기에서 저장소 루트의 Git Bash 또는 POSIX 셸을 사용한다. 실행 명령은 초기 적재와 재적재에 공통이다. `psql -1`이 전체 실행을 한 트랜잭션에 담고 `ON_ERROR_STOP`으로 SQL 오류 시 롤백한다. 원천을 읽어 두 결과 테이블을 갱신하고 `dashboard`에 읽기 권한을 준다. 같은 원천의 재실행에서는 두 INSERT의 적용 행과 DELETE가 모두 0이며 기존 적재 시각과 표시 설정이 유지된다.

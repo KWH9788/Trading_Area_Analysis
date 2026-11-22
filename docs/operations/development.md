@@ -506,6 +506,12 @@ Remove-Item Env:DONG_FLOW_SCENARIO
 
 ## 행정동 비교 검증 화면
 
+일별 생활인구 갱신은 합성 API 응답을 사용해 검사한다. PostgreSQL 적재 검사는 스키마와 역할을 만들 수 있는 격리된 테스트 DB의 DSN을 `DONG_POPULATION_TEST_DSN`으로 전달한다. 운영 실행은 [서버 운영](project-server.md#행정동-생활인구-일별-갱신)을 따른다.
+
+```powershell
+python -m unittest discover -s tests/integration -p test_dong_population_refresh.py -v
+```
+
 프로젝트 분석 환경에 [경계 점검용 패키지](#상권-경계-준비)를 설치한다. [입력 명세](../../evals/seoul-demand-validation-v1.json)의 `areas` ZIP을 명세 경로에 둔 후 저장소 루트에서 실행한다.
 
 ```sh
