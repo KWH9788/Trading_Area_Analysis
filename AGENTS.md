@@ -72,7 +72,7 @@ git status --short
 
 ## Project Context
 
-상권콕은 처음 창업을 준비하는 사람이 한 지도에서 핵심 지표를 비교해 서울의 입지 후보를 빠르게 좁히도록 돕는다. [기획 배경](docs/planning/analysis-story.md#기획-배경)에서 서비스의 역할과 지표 범위를 확인한다. 분석과 시스템 구현은 각각 한 명이 맡아 병행한다. 진행 상태와 인계 지점은 [프로젝트 로드맵](docs/planning/roadmap.md)에서 확인한다.
+상권콕은 처음 창업을 준비하는 사람이 한 지도에서 핵심 지표를 비교해 서울의 입지 후보를 빠르게 좁히도록 돕는다. 사용자는 선정한 후보를 소상공인365 같은 기존 플랫폼에서 상세 분석한다. 프로젝트 소개는 [첫 사용 흐름](docs/planning/analysis-story.md#첫-사용-흐름)을 따른다. 분석과 시스템 구현은 각각 한 명이 맡아 병행한다. 진행 상태와 인계 지점은 [프로젝트 로드맵](docs/planning/roadmap.md)에서 확인한다.
 
 ## Standards & References
 
