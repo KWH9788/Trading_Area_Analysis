@@ -1,14 +1,11 @@
 # 시스템 구조
 
 ```text
-분기 통계 API 표본·공개 파일 → 적재 → PostgreSQL → 조회 API → 대시보드
-행정동 생활인구(250m) 월별 파일·일별 Open API → PostgreSQL → 8주 집계·조회 → 행정동 지도
-현재 인구 API → Python 수집기 → PostgreSQL 관측 이력 → 조회 API
-                                      ↓
-                              탐색·분석·검증
+분기 업종 공개 파일·Open API → 검증·지표 가공 → PostgreSQL → 조회 API → 지도 상세
+행정동 생활인구(250m) 월별 파일·Open API → 검증·적재 → PostgreSQL → 8주 집계·조회 API → 지도 색상·상세
 ```
 
-현재 대시보드는 Java 21·Spring Boot 4.0.9·JDBC로 PostgreSQL 17을 조회한다. Spring Boot가 화면과 API를 같은 서버에서 제공하고, 지도는 두 상권의 WGS84 GeoJSON을 읽는다. 팀 서버는 Docker Compose로 배포했다. 운영 인구 수집기는 별도 서비스로 실행하며 DB에 정각 예약을 기록해 중복 실행을 제어한다. Spring Batch·PostGIS·Redis 채택은 필요성과 효과를 확인한 뒤 결정한다. [서버 운영](../operations/project-server.md#d13-정각-인구-수집) [D8·D9 검증 기록](../implementation/2026-11-19-d8-d9-dashboard.md)
+현재 대시보드는 Java 21·Spring Boot 4.0.9·JDBC로 PostgreSQL 17을 조회한다. Spring Boot가 화면과 API를 같은 서버에서 제공하고, 행정동 지도는 WGS84 GeoJSON 경계를 읽는다. 팀 서버는 Docker Compose로 대시보드와 Python 갱신 서비스를 운영한다. Spring Batch·PostGIS·Redis 채택은 필요성과 효과를 확인한 뒤 결정한다. [서버 운영](../operations/project-server.md) · [시연 검증 기록](../implementation/2026-11-21-dong-demo-deployment.md)
 
 행정동 지도용 생활인구 갱신기는 같은 250m 자료의 새 관측일을 조회해, 이미 월별 파일을 적재한 `dong_raw.population_250m`에 하루 단위로 추가한다. [행정동 생활인구 갱신 운영](../operations/project-server.md#행정동-생활인구-일별-갱신)
 
@@ -26,7 +23,7 @@
 
 | 목표 | 구현 시 남길 검증 근거 |
 | --- | --- |
-| 호출 예산 안에서 수집 | 장소 수·수집 주기·페이징·재시도를 포함한 예상 호출량과 실제 호출 기록. 캐시는 사용자 조회로 인한 외부 호출을 줄이지만 정기 수집 호출량을 없애지 않음 |
+| 호출 예산 안에서 수집 | 대상 기간·수집 주기·페이징·재시도를 포함한 예상 호출량과 실제 호출 기록. 정기 수집 호출량과 사용자 조회를 따로 측정 |
 | 중단 후 안전한 재실행 | 수집 중 실패·재시작·동일 입력 재수집 시 누락과 중복 여부, 부분 성공의 식별 및 복구 결과 |
 | 외부 장애와 사용자 조회 분리 | 원천 API 지연·호출 제한·장애 상황에서 DB·캐시 조회 동작, 관측 시각·오래된 값·오류 상태 표시. 사용자의 반복 조회가 외부 API 호출 증가로 이어지는지 확인 |
 | 근거 있는 성능 개선 | 데이터 건수·공간 분포·동시 요청 수·실행 환경·캐시 적중 여부를 고정한 조회 및 공간 연산의 개선 전후 측정. 처리량·응답 시간 분포·오류율을 기록하고 측정 범위 밖의 성능을 보장하지 않음 |

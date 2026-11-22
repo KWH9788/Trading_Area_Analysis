@@ -79,6 +79,15 @@ docker compose exec -T db psql -U postgres -d trading -1 -v ON_ERROR_STOP=1 < do
 
 서울시 명세의 요청 주소는 HTTP이며 키는 URL 경로에 포함된다. 서버의 기존 서울시 키 파일 `.env.seoul-population-key`는 읽기 전용으로 마운트한다. 전송 조건과 인증키 호출 한도를 확인한 환경에서 갱신 서비스를 시작한다. 한 페이지는 최대 1,000행이며 공개 표본의 10,248행을 기준으로 하루치 조회에 11회가 필요하다. 실행·오류 로그에는 키와 URL을 기록하지 않는다.
 
+최초 설정이나 키 교체 시 서버 배포 경로의 `infra/server`에서 [서울 열린데이터광장 일반 인증키](https://data.seoul.go.kr/together/guide/useGuide.do)를 Bash 숨김 입력으로 저장한다. 기존 키가 있으면 그대로 사용한다.
+
+```sh
+umask 077
+read -rs -p '서울시 일반 인증키: ' seoul_key && test -n "$seoul_key" && printf '%s' "$seoul_key" > .env.seoul-population-key
+unset seoul_key
+chmod 600 .env.seoul-population-key
+```
+
 ```sh
 docker compose -f compose.yaml -f compose.dong-population.yaml up -d --build --no-deps dong-population-daily
 docker compose -f compose.yaml -f compose.dong-population.yaml logs --tail 30 dong-population-daily
@@ -261,35 +270,16 @@ docker compose logs --tail 50 dashboard
 docker compose run --rm --no-deps analysis
 ```
 
-대시보드와 DB는 재시작 정책이 적용된다. 분석은 실행할 때마다 보관한 원본에서 표와 차트를 만든다. 운영 중인 인구 수집기는 [D13 정각 인구 수집](#d13-정각-인구-수집)을 따른다. 15분 반복 수집의 수동 실행은 [개발 환경](development.md#d3-현재-인구-표본-수집적재)을 참고한다. 운영 수집기와 수동 수집기를 동시에 실행하면 먼저 DB 잠금을 얻은 쪽만 수집한다.
+대시보드와 DB는 재시작 정책이 적용된다. 분석은 실행할 때마다 보관한 원본에서 표와 차트를 만든다. 팀 서버의 데이터 갱신은 [행정동 생활인구 일별 갱신](#행정동-생활인구-일별-갱신)과 [행정동 분기 업종 통계 자동 갱신](#행정동-분기-업종-통계-자동-갱신)을 따른다.
 
 ## D13 정각 인구 수집
 
-서버의 프로젝트 경로에 `scripts/run_population_loop.py`와 `infra/server/compose.hourly.yaml`을 배포한다. 키는 [서울 열린데이터광장 일반 인증키](https://data.seoul.go.kr/together/guide/useGuide.do)다. 기존에 키가 저장되어 있으면 다시 입력할 필요가 없다. 최초 설정이나 키 교체 시 서버의 배포 디렉터리에서 Bash로 숨김 입력해 저장한다. 호출은 원천의 HTTP 주소를 사용한다.
+2026-11-22 팀 서버에서 장소별 인구 정각 수집 서비스 `population-hourly`를 중지했다. 기존 관측값은 [보관 이력 조회 API](../api/dashboard-api.md#인구-현황)에 남아 있다. 초기 배포와 검증은 [D13 구현 기록](../implementation/2026-11-20-d13-hourly-population.md)에서 확인할 수 있다.
 
 ```sh
 cd ~/.local/share/trading-area-project/infra/server
-umask 077
-read -rs -p '서울시 일반 인증키: ' seoul_key && test -n "$seoul_key" && printf '%s' "$seoul_key" > .env.seoul-population-key
-unset seoul_key
-chmod 600 .env.seoul-population-key
-docker compose -f compose.yaml -f compose.hourly.yaml up -d --no-deps --build --force-recreate population-hourly
+docker compose -f compose.yaml -f compose.hourly.yaml ps -a population-hourly
 ```
-
-키 파일은 컨테이너에 읽기 전용으로 마운트한다. 수집기는 광화문·덕수궁(`POI009`)에 대해 한국 시간 정각부터 첫 60초 사이에 한 번만 예약한다. 한 번의 예약에는 기존 수집기의 제한된 HTTP 재시도가 적용된다. 정각을 지나 복구되면 이전 시간대를 다시 호출하지 않으며, 이미 저장된 미적재 응답은 원본 재호출 없이 적재를 다시 시도한다.
-
-정각 이후 서버에서 다음 명령을 실행해 `scheduled`·`raw_run`·`status`·`calls`를 확인한다.
-
-```sh
-docker compose -f compose.yaml -f compose.hourly.yaml ps population-hourly
-docker compose -f compose.yaml -f compose.hourly.yaml logs --tail 30 population-hourly
-docker compose exec -T db psql -X -U postgres -d trading -c "SELECT started_at AT TIME ZONE 'Asia/Seoul' AS started_kst, status, failure_reason FROM collection_run WHERE source='population_hourly:POI009' ORDER BY started_at DESC LIMIT 5;"
-docker compose exec -T db psql -X -U postgres -d trading -c "SELECT source_run, observed_at AT TIME ZONE 'Asia/Seoul' AS observed_kst, collected_at AT TIME ZONE 'Asia/Seoul' AS collected_kst, outcome FROM population_import_run WHERE area_code='POI009' ORDER BY collected_at DESC LIMIT 5;"
-```
-
-로그의 `raw_run`과 DB의 `source_run`을 대조한다. [대시보드 인구 현황](http://100.120.80.79:18090/#population)에서 **다시 조회**를 눌러 원본 관측 시각과 마지막 적재 응답의 수집 시각도 대조한다. 원천 관측 시각은 수집 예약 시각보다 앞설 수 있다.
-
-관리자가 팀과 조율해 호스트 전체를 재부팅한 뒤에는 `/proc/sys/kernel/random/boot_id`가 바뀌었는지 확인한다. `docker compose -f compose.yaml -f compose.hourly.yaml ps`로 DB·대시보드·수집기가 복구됐는지, 화면이 열리는지, 다음 정각에 새 예약과 적재 기록이 남는지 확인한다.
 
 ## D12 가게 목록 배포 준비
 
@@ -301,7 +291,7 @@ docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d trading -f -
 docker compose build collector
 ```
 
-D12가 포함된 JAR를 배포한 뒤 [대시보드 시작 절차](#시작과-확인)를 따른다. 경계 파일을 준비한 서버에서 아래와 같이 한 상권씩 수집한다. 마지막 인자를 `3110003`으로 바꿔 두 번째 상권을 수집할 수 있다. 서울시 인구 수집은 [D13 운영 절차](#d13-정각-인구-수집)를 따른다.
+D12가 포함된 JAR를 배포한 뒤 [대시보드 시작 절차](#시작과-확인)를 따른다. 경계 파일을 준비한 서버에서 아래와 같이 한 상권씩 수집한다. 마지막 인자를 `3110003`으로 바꿔 두 번째 상권을 수집할 수 있다.
 
 ```sh
 docker compose run --rm collector sh -c '
@@ -346,7 +336,7 @@ python -m jupyterlab analysis/notebooks/coffee_sales_factors.ipynb
 
 ## 행정동 비교 검증 환경
 
-운영 대시보드의 기존 서비스와 별개로 검증용 JAR를 팀 DB에 연결한다. `dashboard` 읽기 계정이 `dong_raw.population_250m`, `dong_raw.dong_codes`, `dong_raw.stores_2026`, `dong_raw.sales_2026`, `dong_stats.industry_quarter`, `dong_stats.industry_display_items`를 조회할 수 있어야 한다. 250m 이전 인구 테이블과 정각 수집 인구는 행정동 집계의 입력에서 제외한다.
+운영 대시보드의 기존 서비스와 별개로 검증용 JAR를 팀 DB에 연결한다. `dashboard` 읽기 계정이 `dong_raw.population_250m`, `dong_raw.dong_codes`, `dong_raw.stores_2026`, `dong_raw.sales_2026`, `dong_stats.industry_quarter`, `dong_stats.industry_display_items`를 조회할 수 있어야 한다. 행정동 집계의 인구 입력은 `dong_raw.population_250m`이다.
 
 참고 경계 생성, 검증 페이지 주소와 확인 조건은 [개발 환경](development.md#행정동-비교-검증-화면)을 따른다. 공식 경계 적재 및 기간 대응, 사용자 과제는 [시스템 구현 로드맵](../planning/system-roadmap.md#현재-구현-상태)에서 관리한다.
 
@@ -354,7 +344,7 @@ python -m jupyterlab analysis/notebooks/coffee_sales_factors.ipynb
 
 팀 Tailscale에 연결한 PC에서 [상권콕 시연 화면](http://100.120.80.79:18090/dongs.html)을 연다. 공통 8주 인구와 분기 업종 지표를 제공한다. 시연 기준은 2023년 참고 경계로 연결된 지도 422개 동과 목록 427개 동이다.
 
-`compose.demo.yaml`은 대시보드의 JAR와 GeoJSON을 서버 배포 폴더의 `releases/dong-demo/current/`에서 읽기 전용으로 마운트한다. `current`는 배포한 소스 커밋 이름의 디렉터리를 가리킨다. 정각 수집기는 기존 경로의 JAR를 사용한다. 대시보드는 기존 팀 주소와 18090 포트를 사용한다. [실제 시연 검증 기록](../implementation/2026-11-21-dong-demo-deployment.md)
+`compose.demo.yaml`은 대시보드의 JAR와 GeoJSON을 서버 배포 폴더의 `releases/dong-demo/current/`에서 읽기 전용으로 마운트한다. `current`는 배포한 소스 커밋 이름의 디렉터리를 가리킨다. 대시보드는 기존 팀 주소와 18090 포트를 사용한다. [실제 시연 검증 기록](../implementation/2026-11-21-dong-demo-deployment.md)
 
 갱신하려면 [개발 환경](development.md#행정동-비교-검증-화면)에서 JAR와 GeoJSON을 생성한다. 배포 폴더의 `releases/dong-demo/<커밋 SHA>/`에 `service.jar`, `dong-boundaries.geojson`과 해시 목록을 전송해 대조한다. 해당 커밋의 `infra/server/compose.demo.yaml`도 같은 서버 경로에 둔다. 아래 명령은 서버 배포 폴더의 `infra/server`에서 실행한다. `release_id`에는 전송과 해시 확인을 마친 커밋 SHA를 사용한다.
 
@@ -363,14 +353,14 @@ release_dir=../../releases/dong-demo
 test -f "$release_dir/$release_id/service.jar" && test -f "$release_dir/$release_id/dong-boundaries.geojson" &&
   ln -s "$release_id" "$release_dir/.next" &&
   mv -Tf "$release_dir/.next" "$release_dir/current" &&
-  docker compose -f compose.yaml -f compose.hourly.yaml -f compose.demo.yaml \
+  docker compose -f compose.yaml -f compose.demo.yaml \
     up -d --no-deps --force-recreate --wait --wait-timeout 30 dashboard
 ```
 
 시연 주소에서 필터 변경, 지도 확대, 커서 옆 미리보기와 상세 패널의 동시 표시, 기준 분기 지표와 추세선을 확인한다. 경계가 없는 동은 목록에서 조회한다. API가 응답하지 않으면 위 Compose 파일 조합으로 `logs --tail 50 dashboard`를 실행한다. 직전 시연 버전으로 돌아가려면 `release_id`를 직전 버전으로 지정하고 다시 적용한다. 시연 전 대시보드를 복구할 때는 기존 JAR로 다음을 실행한다.
 
 ```sh
-docker compose -f compose.yaml -f compose.hourly.yaml \
+docker compose -f compose.yaml \
   up -d --no-deps --force-recreate --wait --wait-timeout 30 dashboard
 ```
 
