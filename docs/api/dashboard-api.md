@@ -14,6 +14,8 @@
 
 ## 인구 현황
 
+첫 대시보드의 보관 이력 조회용이다. 팀 서버의 정기 수집은 2026-11-22에 종료했다. [서버 운영 기록](../operations/project-server.md#d13-정각-인구-수집)
+
 `GET /api/population?place=POI009`
 
 장소 코드는 `POI`와 숫자 3자리다. `observation`의 `observedAt`, `min`, `max`는 최신 관측의 UTC 시각과 추정 인구 범위(명)다. `latestImportedResponse`의 `collectedAt`, `timeBasis`는 DB에 마지막으로 적재된 응답의 수집 시각과 시간 산정 기준이다. 관측과 적재 응답이 없으면 해당 객체는 각각 null이다.
@@ -37,7 +39,7 @@ DB 오류에는 연결 획득·트랜잭션 시작·끊긴 연결의 롤백 실�
 
 ## 행정동 비교 검증 API
 
-대시보드 프로필의 `/api/dongs`는 팀 DB에 적재한 250m 기반 행정동별 내국인 생활인구와 분기 업종 참고 지표를 읽는다. 현재 관측 장소를 조회하는 `/api/population`은 별도다. 필터 오류는 HTTP 400과 `invalid_filter`, DB 오류는 HTTP 503과 `database_unavailable`로 응답한다.
+대시보드 프로필의 `/api/dongs`는 팀 DB에 적재한 250m 기반 행정동별 내국인 생활인구와 분기 업종 참고 지표를 읽는다. 필터 오류는 HTTP 400과 `invalid_filter`, DB 오류는 HTTP 503과 `database_unavailable`로 응답한다.
 
 | GET 경로 | 요청과 결과 |
 | --- | --- |
