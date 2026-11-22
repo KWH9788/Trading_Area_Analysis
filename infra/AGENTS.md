@@ -26,6 +26,8 @@
 
 `server/compose.hourly.yaml`은 운영 인구 수집 서비스와 읽기 전용 키 파일을 정의합니다. 배포와 재부팅 검증은 [서버 운영](../docs/operations/project-server.md#d13-정각-인구-수집)을 따릅니다.
 
+`server/compose.dong-population.yaml`과 `server/dong_population_refresh.sql`은 행정동 생활인구 최신분을 기존 테이블에 이어 적재할 서비스와 DB 키·권한을 정의합니다. [실행과 검증](../docs/operations/project-server.md#행정동-생활인구-일별-갱신)을 따릅니다.
+
 `server/dong_industry_stats.sql`은 행정동 분기 업종 통계와 표시 설정을 적재합니다. [팀 서버 적재와 읽기 계정 대조](../docs/operations/project-server.md#행정동-분기-업종-통계-적재)를 따릅니다.
 
 `server/compose.demo.yaml`은 졸업작품 시연 대시보드의 실행 파일과 참고 경계 경로를 지정합니다. [시연 배포와 복구](../docs/operations/project-server.md#졸업작품-시연-배포)를 따릅니다.

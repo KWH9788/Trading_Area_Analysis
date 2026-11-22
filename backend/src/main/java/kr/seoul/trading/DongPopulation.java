@@ -76,15 +76,18 @@ public class DongPopulation {
                     GROUP BY code, observed_date
                     HAVING COUNT(*) = :hours AND COUNT(DISTINCT hour) = :hours
                         AND COUNT(target) = :hours AND COUNT(total) = :hours
-                ), dongs AS (
+                ), names AS (
                     SELECT c.dong_code AS code, c.dong_name, c.district_name
-                    FROM dong_raw.dong_codes c WHERE c.base_month = :month
+                    FROM dong_raw.dong_codes c WHERE c.base_month = (
+                        SELECT max(base_month) FROM dong_raw.dong_codes WHERE base_month <= :month
+                    )
+                ), dongs AS (
+                    SELECT code, dong_name, district_name FROM names
                     UNION ALL
                     SELECT DISTINCT btrim(p."행정동코드"), NULL, NULL
                     FROM dong_raw.population_250m p
                     WHERE p."일자" >= :firstDate AND p."일자" <= :latest AND NOT EXISTS (
-                        SELECT 1 FROM dong_raw.dong_codes c
-                        WHERE c.base_month = :month AND c.dong_code = btrim(p."행정동코드")
+                        SELECT 1 FROM names WHERE code = btrim(p."행정동코드")
                     )
                 ), by_day AS (
                     SELECT code, day, COUNT(*)::integer AS valid_days, MAX(observed_date) AS last_date,
