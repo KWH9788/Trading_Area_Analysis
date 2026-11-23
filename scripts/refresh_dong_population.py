@@ -130,7 +130,7 @@ def refresh(connection, key, today, fetch=fetch_page):
         day += timedelta(days=1)
 
 
-def run_job(args, job, run_at):
+def run_job(args, job, run_at, *, schedule_on_start_day=False):
     import psycopg
 
     try:
@@ -140,6 +140,7 @@ def run_job(args, job, run_at):
         print(f"configuration failed: {type(exc).__name__}", file=sys.stderr)
         return 1
 
+    startup_time = datetime.now(SEOUL) if schedule_on_start_day else None
     while True:
         status = 0
         try:
@@ -152,9 +153,12 @@ def run_job(args, job, run_at):
         if not args.daily:
             return status
         now = datetime.now(SEOUL)
-        next_run = datetime.combine(now.date() + timedelta(days=1), run_at, SEOUL)
+        next_run = datetime.combine(now.date(), run_at, SEOUL)
+        if startup_time is None or startup_time.date() != now.date() or startup_time >= next_run:
+            next_run += timedelta(days=1)
+        startup_time = None
         print(f"next scheduled run: {next_run.isoformat(timespec='minutes')}", flush=True)
-        sleep((next_run - now).total_seconds())
+        sleep(max(0, (next_run - now).total_seconds()))
 
 
 def main():
@@ -162,7 +166,7 @@ def main():
     parser.add_argument("--key-file", type=Path, required=True)
     parser.add_argument("--daily", action="store_true")
     parser.add_argument("--acknowledge-http", action="store_true", required=True)
-    return run_job(parser.parse_args(), refresh, time(9))
+    return run_job(parser.parse_args(), refresh, time(15), schedule_on_start_day=True)
 
 
 if __name__ == "__main__":

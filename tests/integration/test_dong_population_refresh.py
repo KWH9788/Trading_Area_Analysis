@@ -1,13 +1,15 @@
 import contextlib
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import io
 import os
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
+import refresh_dong_population as population
 from refresh_dong_population import FIELDS, SERVICE, RefreshError, collect_day, refresh, save_day
 
 DAY = date(2026, 11, 1)
@@ -53,6 +55,54 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(collect_day("test", DAY, lambda *args: {"RESULT": {"CODE": "INFO-200"}}), [])
         with self.assertRaises(RefreshError):
             collect_day("test", DAY, lambda *args: {"RESULT": {"CODE": "ERROR-337"}})
+
+
+class ScheduleTests(unittest.TestCase):
+    def test_startup_and_daily_schedule_in_korea_time(self):
+        for start_hour, start_minute, job_minutes, expected_runs in (
+            (9, 0, 1, ["2026-11-01T15:00+09:00", "2026-11-02T15:00+09:00"]),
+            (14, 59, 2, ["2026-11-01T15:00+09:00", "2026-11-02T15:00+09:00"]),
+            (15, 0, 1, ["2026-11-02T15:00+09:00"]),
+            (16, 0, 1, ["2026-11-02T15:00+09:00"]),
+        ):
+            with self.subTest(start=(start_hour, start_minute), job_minutes=job_minutes):
+                started_at = datetime(2026, 11, 1, start_hour, start_minute, tzinfo=population.SEOUL)
+                now = started_at
+                calls = []
+                waits = []
+
+                def collect(*args):
+                    nonlocal now
+                    calls.append(now)
+                    now += timedelta(minutes=job_minutes)
+
+                def sleep(seconds):
+                    nonlocal now
+                    waits.append(seconds)
+                    if len(waits) == len(expected_runs):
+                        raise KeyboardInterrupt
+                    now += timedelta(seconds=seconds)
+
+                output = io.StringIO()
+                argv = ["refresh_dong_population.py", "--daily", "--acknowledge-http", "--key-file", "unused"]
+                database = Mock(connect=Mock(return_value=contextlib.nullcontext()))
+                with (patch.dict(sys.modules, {"psycopg": database}),
+                      patch.object(sys, "argv", argv), patch.object(population, "read_key", return_value="test"),
+                      patch.object(population, "database_config", return_value=("db", "user", "test")),
+                      patch.object(population, "datetime", wraps=datetime) as clock,
+                      patch.object(population, "sleep", side_effect=sleep),
+                      patch.object(population, "refresh", side_effect=collect),
+                      contextlib.redirect_stdout(output), self.assertRaises(KeyboardInterrupt)):
+                    clock.now.side_effect = lambda tz: now.astimezone(tz)
+                    population.main()
+
+                self.assertEqual(output.getvalue().splitlines(),
+                                 [f"next scheduled run: {scheduled}" for scheduled in expected_runs])
+                self.assertEqual(len(calls), len(expected_runs))
+                self.assertEqual(calls[0], started_at)
+                if len(calls) == 2:
+                    expected_time = datetime.fromisoformat(expected_runs[0])
+                    self.assertEqual(calls[1], max(expected_time, started_at + timedelta(minutes=job_minutes)))
 
 
 @unittest.skipUnless(os.getenv("DONG_POPULATION_TEST_DSN"), "isolated PostgreSQL DSN not configured")
