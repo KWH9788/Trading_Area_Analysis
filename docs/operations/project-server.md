@@ -67,7 +67,9 @@ WHERE p."일자" = '20261031' AND p."시간" = '14' AND c.dong_code = '11230515'
 
 ## 행정동 생활인구 일별 갱신
 
-지도용 250m 생활인구 과거 파일을 적재한 DB에서 시작한다. 일별 서비스는 시작 시 한 번, 이후 한국 시간 매일 오전 9시에 실행한다. 마지막으로 적재된 관측일 다음 날부터 날짜별로 조회하고, 한 실행에서 최대 31일을 처리한다. 소스가 아직 해당 날짜를 제공하지 않으면 다음 실행에서 같은 날부터 확인한다. 서울시 공개 목록은 Open API의 최근 2개월 제공을 안내하므로, 그 범위를 넘긴 공백은 같은 250m 월별 파일로 먼저 채운다. [서울시 원천과 이용 조건](https://data.seoul.go.kr/dataList/OA-23016/S/1/datasetView.do)
+지도용 250m 생활인구 과거 파일을 적재한 DB에서 시작한다. 일별 서비스는 시작 즉시 한 번 수집하고 한국 시간 매일 오후 3시에 정기 수집한다. 오후 3시 전에 시작하면 같은 날 정기 수집도 실행한다. 시작 수집이 오후 3시를 넘기면 끝나는 즉시 정기 수집을 실행한다. 오후 3시 이후 또는 정각에 시작하면 다음 날 오후 3시를 예약한다. [서울 생활인구 갱신 FAQ](https://data.seoul.go.kr/dataVisual/seoul/seoulLivingPopulation.do) · [기반 250m 자료의 수집 시간 공지](https://data.seoul.go.kr/together/notice/datasetNoticeView.do?bbsCd=10008&ditcCd=&pageIndex=1&seq=cc2e66b3495e8b216ba1bb2966234327)
+
+마지막으로 적재된 관측일 다음 날부터 날짜별로 조회하고, 한 실행에서 최대 31일을 처리한다. 소스가 아직 해당 날짜를 제공하지 않으면 다음 실행에서 같은 날부터 확인한다. 서울시 공개 목록은 Open API의 최근 2개월 제공을 안내하므로, 그 범위를 넘긴 공백은 같은 250m 월별 파일로 먼저 채운다. [서울시 원천과 이용 조건](https://data.seoul.go.kr/dataList/OA-23016/S/1/datasetView.do)
 
 하루의 모든 페이지에서 관측일·건수·동별 24개 시간과 중복 여부를 대조한다. 검사를 마친 날을 기존 `dong_raw.population_250m`에 추가하고 `dong_raw.population_250m_refresh`에 관측일·수집 시각·적재 시각·행 수를 같은 트랜잭션으로 남긴다. 누락·충돌·호출 오류가 있는 날은 중단하고 이후 날짜를 건너뛰어 적재하지 않는다. 역사 자료의 `*`와 같은 값은 결측으로 유지한다. 최신 관측월 코드표의 적재가 늦으면 조회 API는 이전 등록 코드표를 사용한다.
 
@@ -96,6 +98,8 @@ docker compose exec -T db psql -U postgres -d trading -c \
 ```
 
 첫 실행 뒤 이력의 최신 관측일과 `/api/dongs/population` 응답의 `periodEnd`가 일치하는지 대조한다. 반복 실행에서 이미 적재된 날의 행 수와 증거 기록이 유지되는지 확인한다. 일시 중지에는 같은 Compose 파일 조합으로 `stop dong-population-daily`를 사용한다. [구현 및 검증 범위](../implementation/2026-11-22-dong-population-refresh.md)
+
+수집 스크립트만 갱신할 때는 서버 배포 경로의 `scripts/refresh_dong_population.py`를 교체한 뒤 같은 Compose 파일 조합으로 `restart dong-population-daily`를 실행한다. 재시작 로그에서 즉시 실행 결과와 `next scheduled run`의 시간대 및 시각을 확인한다.
 
 2026-11-22에 시연 JAR와 일별 서비스를 적용했다. 첫 실행은 11월 1~18일 184,464행을 추가했고 지도 API의 최신 관측일이 11월 18일로 바뀌었다. [운영 확인 기록](../implementation/2026-11-22-daily-dong-refresh-operations.md)
 
