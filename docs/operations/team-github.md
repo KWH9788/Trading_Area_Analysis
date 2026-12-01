@@ -64,22 +64,13 @@ Publish는 미선택 변경이 남으면 중단하고, 문서 검사와 협업 �
 
 경로 필터로 필수 검사를 생략하지 않습니다. 기능 테스트를 추가하면 job과 최종 gate의 needs·성공 조건을 갱신합니다. 서버 보호의 필수 검사 이름을 바꾸는 경우 보호 정책과 실제 서버 설정도 함께 갱신합니다. 현재 체크는 비밀정보 전체 탐지기나 전체 제품 동작·데이터 품질 보증이 아닙니다.
 
-## 자체 러너 실행 환경
+## GitHub 제공 러너 실행 환경
 
-PR 검사 5개는 저장소 전용 GitHub Actions 러너의 `self-hosted`, `Linux`, `ARM64`, `trading-ci` 레이블에 배정한다. 기존 검사 이름, GitHub App으로 확인하는 보호 정책, PostgreSQL 서비스와 필수 검사 조건을 적용한다. 협업 및 보호 스크립트는 Linux의 PowerShell 7에서 실행한다.
+`repository-checks`, `product-tests`, `required-checks`는 GitHub 제공 `ubuntu-24.04`에서 실행한다. `workflow-tests`와 `main-protection`은 `windows-latest`의 Windows PowerShell에서 실행한다. 초기 `ubuntu-latest`가 Ubuntu 26.04를 선택해 Python 3.13.5를 찾지 못했으므로 Linux 러너의 Ubuntu 버전을 고정한다.
 
-현재 구성은 호스트 파일과 SSH 에이전트를 공유하지 않는 macOS의 전용 Colima Ubuntu 24.04 VM과 VM 내부 Docker를 사용한다. 러너는 GitHub에 저장소 단위로 등록하며, 개인 인증·운영 DB·프로젝트 원본은 VM에 복사하지 않는다. 비공개 저장소의 포크 PR 워크플로 실행 정책은 비활성 상태를 전제로 한다. 같은 저장소에 코드를 푸시하는 계정은 이 러너에서 코드를 실행할 수 있으므로 저장소 쓰기 권한을 관리한다.
+필수 검사가 시작되지 않으면 GitHub Actions 실행 상세에서 결제 상태와 예산 한도 관련 오류를 확인한다. GitHub 제공 러너의 검사가 성공한 뒤 기존 PR 병합 절차를 따른다.
 
-VM 내부에 Git, GitHub CLI, PowerShell 7, Docker와 공식 Linux ARM64 GitHub Actions 러너가 필요하다. Python과 Java는 워크플로에서 설치한다. 러너 서비스는 `/opt/trading-ci-runner`에 설치하고 전용 계정으로 실행한다. Docker 서비스 컨테이너는 VM에서만 실행한다. 새 러너를 등록할 때는 저장소의 임시 등록 토큰을 사용하고 종료 후 폐기한다.
-
-```bash
-colima start trading-ci --vm-type vz --cpu 4 --memory 6 --disk 18 --mount none --mount-inotify=false --activate=false --ssh-config=false --port-forwarder none
-colima status --profile trading-ci
-colima ssh --profile trading-ci -- sudo /opt/trading-ci-runner/svc.sh status
-gh api repos/KWH9788/Trading_Area_Analysis/actions/runners --jq '.runners[] | {name, status, busy}'
-```
-
-호스트가 절전 상태이거나 VM이 꺼져 있으면 다음 검사가 대기할 수 있다. 작업 중에는 VM을 유지하고, 재시작 후 서비스와 GitHub의 `online` 상태를 모두 확인한다. 러너 구성이 바뀌기 전 만든 워크플로 실행을 재시도하면 원래 커밋의 워크플로가 사용된다. 기존 PR은 러너 전환을 병합한 main을 작업 브랜치에 반영해 새 커밋에서 실행한다.
+러너 구성 변경 이전의 실행을 재시도하면 원래 커밋의 워크플로를 사용한다. 기존 PR은 복원된 `main`을 작업 브랜치에 반영해 새 커밋에서 실행한다. [임시 자체 러너 도입·종료 기록](../implementation/2026-11-21-self-hosted-ci.md)
 
 ## 병합 확인과 정리
 
